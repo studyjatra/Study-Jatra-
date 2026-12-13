@@ -35,7 +35,7 @@ const yid=u=>(String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)||[])[
 async function route(){nav();const r=(location.hash||"#/").slice(2).split("?")[0];
  if(!configured){app.innerHTML=msg(t("setup"),1);return;}
  if(r==="out"){await signOut(auth);location.hash="#/";return;}
- ({"":home,login:()=>form(0),reg:()=>form(1),courses,course,my,exams,exam,results,study,profile,notices,assign,assignment,admin}[r]||home)();}
+ ({"":home,login:()=>form(0),reg:()=>form(1),courses,course,my,exams,exam,results,study,profile,notices,assign:assigns,assignment,admin}[r]||home)();}
 
 function home(){const si=S.site||{},ft=[["courses","#/courses","f1"],["exams","#/exams","f2"],["study","#/study","f3"],["my","#/my","f4"],["results","#/results","f5"]];
  app.innerHTML=(okH(si.banner)?`<div class="card" style="padding:0;overflow:hidden">${img(si.banner,190)}</div>`:"")+`<section class="hero"><h1>🚀 Study Jatra · স্টাডি যাত্রা</h1><p>${t("intro")}</p><p><b>${t("tag")}</b></p><a class="btn" href="#/courses">${t("courses")}</a>${S.user?"":`<a class="btn" href="#/reg">${t("reg")}</a>`}</section>
