@@ -97,16 +97,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script type="module">
 // ========== ১) আপনার Firebase কনফিগ এখানে বসান ==========
 const firebaseConfig = {
+  apiKey: "AIzaSyAe0RFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  authDomain: "study-jatra.firebaseapp.com",
+  projectId: "study-jatra",
+  storageBucket: "study-jatra.firebasestorage.app",
+  messagingSenderId: "368980393415",
+  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2",
+  measurementId: "G-7TJG6NB3N8"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
   apiKey: "PASTE_HERE", authDomain: "PASTE_HERE", projectId: "study-jatra",
   storageBucket: "PASTE_HERE", messagingSenderId: "PASTE_HERE", appId: "PASTE_HERE"
 };
 // =========================================================
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,addDoc,updateDoc,writeBatch,getDocs,query,where,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const $=id=>document.getElementById(id);
-const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 let me=null, editId=null, cache=[];
 
 function say(t,ok=true){const m=$("msg");m.textContent=t;m.className=ok?"ok":"err";setTimeout(()=>m.className="",5000)}
