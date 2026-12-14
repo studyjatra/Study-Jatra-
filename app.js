@@ -489,4 +489,25 @@ async function admin(){if(S.role!=="admin"){app.innerHTML=msg(t("noadm"),1);retu
  await loadSubs();const pre=new Set(sbj(cd));
  const fs=()=>{const first=!app.querySelector("#sbx input"),sel=first?pre:new Set([...app.querySelectorAll("#sbx input:checked")].map(x=>x.value)),l=subs($("#cl").value,$("#cg").value);$("#sbx").innerHTML=l.map(x=>`<label class="ck"><input type="checkbox" value="${esc(x)}" ${sel.has(x)?"checked":""}> ${esc(x)}</label>`).join("");if(first)$("#csb").value=[...pre].filter(x=>!l.includes(x)).join(", ");};$("#cl").onchange=fs;$("#cg").onchange=fs;fs();
  $("#sv").onclick=async()=>{const ti=$("#ct").value.trim();if(!ti)return;const pf=$("#cp").value.trim();
-  const data={title:ti,level:$("#cl").value,group:$("#cg").value,year:$("#cyr").value.trim(),subject:[...new Set([...app.querySelectorAll("#sbx input:checked")].map(x=>x.value).concat($("#csb").value.split(",").map(x=>x.trim()).filter(Boolean)))].join(", "),thumb:/^https:\/\//.test($("#cth2").value.t
+  const data={title:ti,level:$("#cl").value,group:$("#cg").value,year:$("#cyr").value.trim(),subject:[...new Set([...app.querySelectorAll("#sbx input:checked")].map(x=>x.value).concat($("#csb").value.split(",").map(x=>x.trim()).filter(Boolean)))].join(", "),thumb:/^https:\/\//.test($("#cth2").value.trim())?$("#cth2").value.trim():"",teacher:$("#cth").value.trim(),desc:$("#cd").value.trim(),youtube:$("#cy").value.trim(),pdf:/^https:\/\//.test(pf)?pf:""};
+  if(eid){await updateDoc(doc(db,"courses",eid),data);location.hash="#/admin";}else{await addDoc(collection(db,"courses"),{...data,archived:false,createdAt:serverTimestamp()});admin();}};
+ app.querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,"courses",b.dataset.id),{archived:b.dataset.a==="1"});admin();});
+ app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await ask(t("delq")))return;const id=b.dataset.del;
+  for(const l of (await getDocs(collection(db,"courses",id,"lessons"))).docs)await deleteDoc(l.ref);await deleteDoc(doc(db,"courses",id));admin();});
+ app.querySelectorAll("[data-f]").forEach(c=>c.onchange=async()=>{S.flags[c.dataset.f]=c.checked;await setDoc(doc(db,"settings","features"),{[c.dataset.f]:c.checked},{merge:true});});}
+
+{const st=document.createElement("style");st.textContent=`#nav{display:none;position:absolute;top:100%;left:8px;right:8px;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:8px;z-index:20}#nav.open{display:flex}#nav a{padding:12px;border-radius:10px;font-size:1rem}#menub{background:var(--line);color:var(--ink);padding:6px 12px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:none;background:var(--card);border-top:1px solid var(--line);z-index:15;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px #0000000f;gap:0}#tabs a{flex:1;text-align:center;padding:6px 2px;font-size:.7rem;color:var(--mut);text-decoration:none;border-radius:0}#tabs a b{display:block;font-size:1.25rem;font-weight:400;line-height:1.3}#tabs a.on{color:var(--pri);font-weight:700}body{padding-bottom:76px}
+.tile{display:block;text-decoration:none;color:inherit;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--sh);text-align:center;font-weight:600}.tile.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.chips a{white-space:nowrap;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}.chips a.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}`;document.head.append(st);
+ const tb=document.createElement("nav");tb.id="tabs";document.body.append(tb);
+ const mb=document.createElement("button");mb.id="menub";mb.textContent="☰";mb.setAttribute("aria-label","Menu");$("#lang").before(mb);mb.onclick=()=>$("#nav").classList.toggle("open");}
+$("#lang").onclick=()=>{S.lang=S.lang==="bn"?"en":"bn";localStorage.sjLang=S.lang;route();};
+$("#theme").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";localStorage.sjTheme=d.dataset.theme;};
+addEventListener("hashchange",route);
+if(configured){try{const f=await getDoc(doc(db,"settings","features"));S.flags=f.exists()?f.data():{};}catch{}
+ try{const w=await getDoc(doc(db,"settings","site"));S.site=w.exists()?w.data():{};}catch{}
+ onAuthStateChanged(auth,async u=>{S.user=u;S.role="student";S.prof=null;if(u){try{const d=await getDoc(doc(db,"users",u.uid));if(d.exists()){S.role=d.data().role;S.prof=d.data();}}catch{}try{await loadNotices();}catch{}}route();});}
+else route();
+//SJEND:103578
