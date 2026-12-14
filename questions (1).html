@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>প্রশ্নভান্ডার | Study Jatra Admin</title>
+<style>
+/* ডিজাইন বদলাতে চাইলে শুধু এই রঙগুলো বদলালেই হবে */
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--gold:#c9961a;--line:#dfe4ef;--ok:#157347;--bad:#b3261e;--r:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#182040;--ink:#eef1fb;--muted:#9aa5c4;--brand:#7da2ff;--line:#2a3560}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:18px}
+main{max-width:960px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:80px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+button{padding:10px 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;cursor:pointer;margin:12px 8px 0 0}
+button.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button.del{background:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q small{color:var(--muted)}
+.opt{margin:2px 0}.opt.right{color:var(--ok);font-weight:600}
+#msg{position:sticky;top:0;z-index:5;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none}
+#msg.ok{display:block;background:#dff3e7;color:#0b5132}#msg.err{display:block;background:#fde7e5;color:#7a1914}
+.hide{display:none!important}
+.opts{display:grid;gap:8px}
+.opts div{display:flex;gap:8px;align-items:center}.opts input[type=radio]{width:auto}
+</style>
+</head>
+<body>
+<header><b>Study Jatra • প্রশ্নভান্ডার</b><span id="who"></span></header>
+<main>
+<div id="msg" role="status"></div>
+
+<section id="login" class="card">
+  <h2>Admin লগইন</h2>
+  <label for="em">ইমেইল</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password">
+  <button id="btnLogin">লগইন করুন</button>
+</section>
+
+<div id="app" class="hide">
+  <section class="card">
+    <h2 id="formTitle">নতুন প্রশ্ন যোগ করুন</h2>
+    <div class="grid">
+      <div><label for="type">ধরন</label><select id="type"><option value="mcq">MCQ</option><option value="cq">CQ (সৃজনশীল)</option></select></div>
+      <div><label for="cls">শ্রেণি</label><input id="cls" placeholder="যেমন: SSC"></div>
+      <div><label for="sub">বিষয়</label><input id="sub" placeholder="যেমন: পদার্থবিজ্ঞান"></div>
+      <div><label for="chap">অধ্যায়</label><input id="chap" placeholder="যেমন: গতি"></div>
+      <div><label for="topic">টপিক</label><input id="topic"></div>
+      <div><label for="diff">কঠিনতা</label><select id="diff"><option value="easy">সহজ</option><option value="medium" selected>মাঝারি</option><option value="hard">কঠিন</option></select></div>
+    </div>
+    <label for="text">প্রশ্ন (CQ হলে উদ্দীপক ও ক-খ-গ-ঘ এখানে লিখুন)</label>
+    <textarea id="text"></textarea>
+    <label for="img">ছবির লিংক (ঐচ্ছিক)</label><input id="img" type="url" placeholder="https://...">
+    <div id="mcqBox">
+      <label>অপশন (সঠিক উত্তরের পাশে টিক দিন)</label>
+      <div class="opts">
+        <div><input type="radio" name="ans" value="0" aria-label="ক সঠিক" checked><input class="o" placeholder="ক"></div>
+        <div><input type="radio" name="ans" value="1" aria-label="খ সঠিক"><input class="o" placeholder="খ"></div>
+        <div><input type="radio" name="ans" value="2" aria-label="গ সঠিক"><input class="o" placeholder="গ"></div>
+        <div><input type="radio" name="ans" value="3" aria-label="ঘ সঠিক"><input class="o" placeholder="ঘ"></div>
+      </div>
+    </div>
+    <label for="exp">ব্যাখ্যা / সমাধান (ঐচ্ছিক)</label><textarea id="exp"></textarea>
+    <button id="btnSave">প্রশ্ন সংরক্ষণ করুন</button>
+    <button id="btnCancel" class="alt hide">বাতিল</button>
+  </section>
+
+  <section class="card">
+    <h2>CSV দিয়ে একসঙ্গে অনেক প্রশ্ন আপলোড</h2>
+    <p style="color:var(--muted);margin:0 0 8px">কলাম (প্রথম সারিতে হুবহু এই নামগুলো): type,class,subject,chapter,topic,difficulty,question,a,b,c,d,correct,explanation — correct-এ a/b/c/d লিখুন।</p>
+    <input id="csv" type="file" accept=".csv">
+    <button id="btnCsv" class="alt">আপলোড করুন</button>
+    <button id="btnTpl" class="alt">নমুনা CSV নামান</button>
+  </section>
+
+  <section class="card">
+    <h2>সংরক্ষিত প্রশ্ন (<span id="count">0</span>)</h2>
+    <div class="grid">
+      <input id="fq" placeholder="প্রশ্ন খুঁজুন" aria-label="খুঁজুন">
+      <input id="fs" placeholder="বিষয় অনুযায়ী" aria-label="বিষয়">
+      <select id="fst"><option value="active">সক্রিয়</option><option value="archived">আর্কাইভ</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+</div>
+</main>
+
+<script type="module">
+// ========== ১) আপনার Firebase কনফিগ এখানে বসান ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  authDomain: "study-jatra.firebaseapp.com",
+  projectId: "study-jatra",
+  storageBucket: "study-jatra.firebasestorage.app",
+  messagingSenderId: "368980393415",
+  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
+};
+// =========================================================
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,addDoc,updateDoc,writeBatch,getDocs,query,where,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+let me=null, editId=null, cache=[];
+
+function say(t,ok=true){const m=$("msg");m.textContent=t;m.className=ok?"ok":"err";setTimeout(()=>m.className="",5000)}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+$("btnLogin").onclick=async()=>{
+  try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}
+  catch(e){say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড আবার দেখুন।",false)}
+};
+
+onAuthStateChanged(auth,async u=>{
+  if(!u){me=null;$("login").classList.remove("hide");$("app").classList.add("hide");$("who").innerHTML="";return}
+  // শুধু admins/{uid} ডকুমেন্ট থাকলেই Admin
+  const a=await getDoc(doc(db,"admins",u.uid)).catch(()=>null);
+  if(!a||!a.exists()){say("এই অ্যাকাউন্ট Admin নয়।",false);await signOut(auth);return}
+  me=u;$("login").classList.add("hide");$("app").classList.remove("hide");
+  $("who").innerHTML=esc(u.email)+' <button class="alt" style="color:#fff;border-color:#fff;margin:0 0 0 8px" id="out">লগআউট</button>';
+  $("out").onclick=()=>signOut(auth);
+  load();
+});
+
+$("type").onchange=()=>$("mcqBox").classList.toggle("hide",$("type").value!=="mcq");
+
+function read(){
+  const type=$("type").value, text=$("text").value.trim();
+  const d={type,class:$("cls").value.trim(),subject:$("sub").value.trim(),chapter:$("chap").value.trim(),topic:$("topic").value.trim(),
+    difficulty:$("diff").value,text,imageUrl:$("img").value.trim(),explanation:$("exp").value.trim()};
+  if(!text) throw new Error("প্রশ্ন লিখুন।");
+  if(!d.class||!d.subject||!d.chapter) throw new Error("শ্রেণি, বিষয় ও অধ্যায় দিন।");
+  if(type==="mcq"){
+    d.options=[...document.querySelectorAll(".o")].map(i=>i.value.trim());
+    if(d.options.some(x=>!x)) throw new Error("চারটি অপশনই পূরণ করুন।");
+    d.correct=+document.querySelector('input[name=ans]:checked').value;
+  }
+  return d;
+}
+
+$("btnSave").onclick=async()=>{
+  try{
+    const d=read();
+    if(editId){await updateDoc(doc(db,"questions",editId),{...d,updatedAt:serverTimestamp(),updatedBy:me.uid});say("আপডেট হয়েছে।")}
+    else{await addDoc(collection(db,"questions"),{...d,status:"active",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:me.uid});say("প্রশ্ন সংরক্ষিত হয়েছে।")}
+    reset();load();
+  }catch(e){say(e.message||"সংরক্ষণ হয়নি।",false)}
+};
+$("btnCancel").onclick=reset;
+function reset(){editId=null;["text","img","exp","topic"].forEach(i=>$(i).value="");document.querySelectorAll(".o").forEach(i=>i.value="");
+  $("formTitle").textContent="নতুন প্রশ্ন যোগ করুন";$("btnCancel").classList.add("hide")}
+
+async function load(){
+  const st=$("fst").value;
+  const s=await getDocs(query(collection(db,"questions"),where("status","==",st),orderBy("createdAt","desc"),limit(300)))
+    .catch(e=>{say("প্রশ্ন লোড হয়নি: "+e.message,false);return null});
+  if(!s)return;
+  cache=s.docs.map(d=>({id:d.id,...d.data()}));render();
+}
+function render(){
+  const q=$("fq").value.trim().toLowerCase(), sb=$("fs").value.trim().toLowerCase();
+  const rows=cache.filter(x=>(!q||x.text.toLowerCase().includes(q))&&(!sb||(x.subject||"").toLowerCase().includes(sb)));
+  $("count").textContent=rows.length;
+  $("list").innerHTML=rows.length?rows.map(x=>`<div class="q"><small>${esc(x.type.toUpperCase())} • ${esc(x.class)} • ${esc(x.subject)} • ${esc(x.chapter)}</small>
+    <div>${esc(x.text)}</div>${x.type==="mcq"?x.options.map((o,i)=>`<div class="opt ${i===x.correct?"right":""}">${"কখগঘ"[i]}. ${esc(o)}</div>`).join(""):""}
+    <button class="alt" data-e="${x.id}">এডিট</button>
+    <button class="${x.status==="active"?"del":"alt"}" data-a="${x.id}">${x.status==="active"?"আর্কাইভ":"ফিরিয়ে আনুন"}</button></div>`).join("")
+    :'<p style="color:var(--muted)">কোনো প্রশ্ন নেই। উপরের ফর্ম বা CSV দিয়ে যোগ করুন।</p>';
+}
+["fq","fs"].forEach(i=>$(i).oninput=render);$("fst").onchange=load;
+
+$("list").onclick=async e=>{
+  const ed=e.target.dataset.e, ar=e.target.dataset.a;
+  if(ed){const x=cache.find(c=>c.id===ed);editId=ed;
+    $("type").value=x.type;$("type").onchange();$("cls").value=x.class;$("sub").value=x.subject;$("chap").value=x.chapter;$("topic").value=x.topic||"";
+    $("diff").value=x.difficulty;$("text").value=x.text;$("img").value=x.imageUrl||"";$("exp").value=x.explanation||"";
+    if(x.type==="mcq"){document.querySelectorAll(".o").forEach((i,k)=>i.value=x.options[k]);document.querySelector(`input[name=ans][value="${x.correct}"]`).checked=true}
+    $("formTitle").textContent="প্রশ্ন এডিট করছেন";$("btnCancel").classList.remove("hide");scrollTo({top:0,behavior:"smooth"})}
+  if(ar){const x=cache.find(c=>c.id===ar);
+    // মুছে ফেলা হয় না, শুধু আর্কাইভ হয় — পুরোনো পরীক্ষার ফল অক্ষত থাকে
+    await updateDoc(doc(db,"questions",ar),{status:x.status==="active"?"archived":"active",updatedAt:serverTimestamp()});load()}
+};
+
+// ---------- CSV ----------
+function parseCSV(t){const r=[];let row=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}
+    else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;row.push(c);c="";if(row.some(x=>x.trim()))r.push(row);row=[]}
+    else c+=ch}
+  if(c||row.length){row.push(c);r.push(row)}return r}
+$("btnCsv").onclick=async()=>{
+  const f=$("csv").files[0];if(!f)return say("আগে একটি CSV ফাইল বাছুন।",false);
+  const rows=parseCSV((await f.text()).replace(/^\uFEFF/,""));const h=rows.shift().map(x=>x.trim().toLowerCase());
+  const g=(r,k)=>(r[h.indexOf(k)]||"").trim();let ok=0,bad=[];
+  const items=rows.map((r,n)=>{
+    const type=g(r,"type").toLowerCase()||"mcq",text=g(r,"question");
+    if(!text||!g(r,"class")||!g(r,"subject")||!g(r,"chapter")){bad.push(n+2);return null}
+    const d={type,class:g(r,"class"),subject:g(r,"subject"),chapter:g(r,"chapter"),topic:g(r,"topic"),difficulty:g(r,"difficulty")||"medium",text,imageUrl:"",explanation:g(r,"explanation"),
+      status:"active",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:me.uid};
+    if(type==="mcq"){d.options=["a","b","c","d"].map(k=>g(r,k));d.correct="abcd".indexOf(g(r,"correct").toLowerCase());
+      if(d.options.some(x=>!x)||d.correct<0){bad.push(n+2);return null}}
+    return d}).filter(Boolean);
+  try{for(let i=0;i<items.length;i+=400){const b=writeBatch(db);items.slice(i,i+400).forEach(d=>b.set(doc(collection(db,"questions")),d));await b.commit();ok+=Math.min(400,items.length-i)}
+    say(`${ok}টি প্রশ্ন যোগ হয়েছে।`+(bad.length?` ভুল থাকায় বাদ গেছে, সারি: ${bad.join(", ")}`:""),!bad.length);load()}
+  catch(e){say("আপলোড হয়নি: "+e.message,false)}
+};
+$("btnTpl").onclick=()=>{
+  const t="\uFEFFtype,class,subject,chapter,topic,difficulty,question,a,b,c,d,correct,explanation\nmcq,SSC,পদার্থবিজ্ঞান,গতি,বেগ,easy,বেগের একক কোনটি?,m/s,kg,N,J,a,বেগের SI একক m/s\n";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="questions-sample.csv";a.click()};
+</script>
+</body>
+</html>
