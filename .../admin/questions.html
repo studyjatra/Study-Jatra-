@@ -106,12 +106,13 @@ const firebaseConfig = {
   measurementId: "G-7TJG6NB3N8"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-  apiKey: "PASTE_HERE", authDomain: "PASTE_HERE", projectId: "study-jatra",
-  storageBucket: "PASTE_HERE", messagingSenderId: "PASTE_HERE", appId: "PASTE_HERE"
-};
+  import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,addDoc,updateDoc,writeBatch,getDocs,query,where,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+
 // =========================================================
 
 let me=null, editId=null, cache=[];
