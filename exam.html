@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পরীক্ষা | Study Jatra</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--gold:#c9961a;--line:#dfe4ef;--ok:#157347;--bad:#b3261e;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#182040;--ink:#eef1fb;--muted:#9aa5c4;--brand:#7da2ff;--line:#2a3560}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+main{max-width:760px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:20px}label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit}
+button{padding:12px 18px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer;margin:10px 8px 0 0;font:inherit}
+button.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);margin:8px 0;padding:14px}
+.opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--bg))}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pal button{margin:0;width:42px;padding:8px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.pal .a{background:var(--ok);color:#fff}.pal .m{background:var(--gold);color:#fff}.pal .cur{outline:3px solid var(--brand)}
+#timer{font-weight:700;font-size:20px}.hide{display:none!important}.muted{color:var(--muted)}
+#msg{position:sticky;top:0;z-index:5;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none}
+#msg.ok{display:block;background:#dff3e7;color:#0b5132}#msg.err{display:block;background:#fde7e5;color:#7a1914}
+.big{font-size:34px;font-weight:700}img.qi{max-width:100%;border-radius:10px;margin:8px 0}
+.row{border-top:1px solid var(--line);padding:12px 0}
+</style></head><body>
+<header><b>Study Jatra • পরীক্ষা</b><span id="who"></span></header>
+<main><div id="msg" role="status"></div>
+
+<section id="auth" class="card hide"><h2>লগইন বা নতুন অ্যাকাউন্ট</h2>
+<label for="nm">নাম (নতুন অ্যাকাউন্টের জন্য)</label><input id="nm">
+<label for="em">ইমেইল</label><input id="em" type="email" autocomplete="username">
+<label for="pw">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pw" type="password" autocomplete="current-password">
+<button id="bIn">লগইন</button><button id="bUp" class="alt">নতুন অ্যাকাউন্ট খুলুন</button></section>
+
+<section id="list" class="hide">
+<div class="card"><h2>পরীক্ষা বাছুন</h2><div id="exams"></div></div>
+<div class="card"><h2>আমার আগের ফলাফল</h2><div id="hist"></div></div></section>
+
+<section id="intro" class="hide card"><h2 id="iT"></h2><p id="iD" class="muted"></p>
+<ul><li>সময় শেষ হলে উত্তর নিজে থেকেই জমা হবে।</li><li>প্রতিটি উত্তর নিজে থেকে সেভ হয়। পেজ রিফ্রেশ করলেও পরীক্ষা চলবে।</li><li>জমা দেওয়ার পর আর বদলানো যাবে না।</li></ul>
+<button id="bStart">পরীক্ষা শুরু করুন</button><button id="bBack" class="alt">ফিরে যান</button></section>
+
+<section id="run" class="hide">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span id="prog"></span><span id="timer"></span></div>
+<div class="card"><div id="q"></div><div id="opts"></div>
+<label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:16px"><input type="checkbox" id="mk" style="width:auto"> রিভিউয়ের জন্য চিহ্নিত করুন</label>
+<button id="bPrev" class="alt">আগের</button><button id="bNext">পরের</button></div>
+<div class="card"><div class="muted">সবুজ = উত্তর দেওয়া, হলুদ = রিভিউ</div><div class="pal" id="pal"></div>
+<button id="bSub">জমা দিন</button></div></section>
+
+<section id="res" class="hide">
+<div class="card"><h2 id="rT"></h2><div class="big" id="rS"></div><p id="rD"></p><button id="bHome">আরও পরীক্ষা দিন</button></div>
+<div class="card"><h2>উত্তর বিশ্লেষণ</h2><div id="an"></div></div></section>
+</main>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  authDomain: "study-jatra.firebaseapp.com",
+  projectId: "study-jatra",
+  storageBucket: "study-jatra.firebasestorage.app",
+  messagingSenderId: "368980393415",
+  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
+};
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,addDoc,getDocs,query,where,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id), app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const V=n=>["auth","list","intro","run","res"].forEach(v=>$(v).classList.toggle("hide",v!==n));
+function say(t,ok=true){const m=$("msg");m.textContent=t;m.className=ok?"ok":"err";setTimeout(()=>m.className="",5000)}
+let me,exams=[],S=null,tm=null,cur=null;
+
+/* ---- লগইন ---- */
+$("bIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড দেখুন।",false)}};
+$("bUp").onclick=async()=>{const n=$("nm").value.trim();if(!n)return say("আপনার নাম লিখুন।",false);
+  try{const c=await createUserWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value);await updateProfile(c.user,{displayName:n});location.reload()}
+  catch(e){say("অ্যাকাউন্ট হয়নি: ইমেইল ঠিক আছে কিনা ও পাসওয়ার্ড ৬ অক্ষরের কিনা দেখুন।",false)}};
+onAuthStateChanged(auth,u=>{
+  if(!u){me=null;$("who").innerHTML="";V("auth");return}
+  me=u;$("who").innerHTML=esc(u.displayName||u.email)+' <button class="alt" id="out" style="color:#fff;border-color:#fff;margin:0 0 0 8px;padding:6px 10px">লগআউট</button>';
+  $("out").onclick=()=>signOut(auth);home();
+});
+
+/* ---- তালিকা ---- */
+async function home(){
+  clearInterval(tm);V("list");
+  const s=await getDocs(query(collection(db,"exams"),where("status","==","published"))).catch(e=>{say("পরীক্ষা লোড হয়নি: "+e.message,false);return null});
+  if(s){exams=s.docs.map(d=>({id:d.id,...d.data()}));
+   $("exams").innerHTML=exams.length?exams.map(x=>`<div class="row"><b>${esc(x.title)}</b><br><span class="muted">${esc(x.subject)} • ${x.total}টি প্রশ্ন • ${x.durationMin} মিনিট</span><br><button data-id="${x.id}">দেখুন</button></div>`).join("")
+   :'<p class="muted">এখন কোনো পরীক্ষা নেই। শীঘ্রই আসছে।</p>'}
+  const h=await getDocs(query(collection(db,"attempts"),where("uid","==",me.uid),limit(30))).catch(()=>null);
+  if(h){const a=h.docs.map(d=>d.data()).sort((p,q)=>(q.submittedAt?.seconds||0)-(p.submittedAt?.seconds||0));
+   $("hist").innerHTML=a.length?a.map(x=>`<div class="row"><b>${esc(x.examTitle)}</b><br><span class="muted">নম্বর ${x.score} • সঠিক ${x.correct} • ভুল ${x.wrong}</span></div>`).join(""):'<p class="muted">এখনো কোনো পরীক্ষা দাওনি।</p>'}
+}
+$("exams").onclick=e=>{const id=e.target.dataset.id;if(!id)return;cur=exams.find(x=>x.id===id);
+  $("iT").textContent=cur.title;$("iD").textContent=`${cur.total}টি প্রশ্ন • ${cur.durationMin} মিনিট • ভুল উত্তরে ${cur.negative} নম্বর কাটা যাবে`;V("intro")};
+$("bBack").onclick=home;$("bHome").onclick=home;
+
+/* ---- পরীক্ষা ---- */
+const key=()=>`sj_run_${me.uid}_${cur.id}`;
+const save=()=>{try{localStorage.setItem(key(),JSON.stringify({start:S.start,ans:S.ans,mark:S.mark}))}catch(e){}};
+$("bStart").onclick=async()=>{
+  const r=await Promise.all(cur.questionIds.map(id=>getDoc(doc(db,"questions",id)).catch(()=>null)));
+  const qs=r.filter(d=>d&&d.exists()).map(d=>({id:d.id,...d.data()}));
+  if(!qs.length)return say("প্রশ্ন লোড হয়নি।",false);
+  let old=null;try{old=JSON.parse(localStorage.getItem(key()))}catch(e){}
+  S={qs,i:0,start:old?.start||Date.now(),ans:old?.ans||{},mark:old?.mark||{}};save();
+  V("run");draw();tick();tm=setInterval(tick,1000)};
+function tick(){const left=S.start+cur.durationMin*60000-Date.now();
+  if(left<=0){clearInterval(tm);submit(true);return}
+  const m=Math.floor(left/60000),s=Math.floor(left/1000)%60;$("timer").textContent=`⏱ ${m}:${String(s).padStart(2,"0")}`}
+function draw(){
+  const q=S.qs[S.i];$("prog").textContent=`প্রশ্ন ${S.i+1} / ${S.qs.length}`;
+  $("q").innerHTML=`<h2>${esc(q.text)}</h2>${q.imageUrl?`<img class="qi" src="${esc(q.imageUrl)}" alt="">`:""}`;
+  $("opts").innerHTML=q.options.map((o,k)=>`<button class="opt ${S.ans[q.id]===k?"sel":""}" data-k="${k}">${"কখগঘ"[k]}. ${esc(o)}</button>`).join("");
+  $("mk").checked=!!S.mark[q.id];
+  $("pal").innerHTML=S.qs.map((x,k)=>`<button data-j="${k}" class="${S.mark[x.id]?"m":S.ans[x.id]!=null?"a":""} ${k===S.i?"cur":""}">${k+1}</button>`).join("");
+}
+$("opts").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;S.ans[S.qs[S.i].id]=+k;save();draw()};
+$("mk").onchange=()=>{S.mark[S.qs[S.i].id]=$("mk").checked;save();draw()};
+$("pal").onclick=e=>{const j=e.target.dataset.j;if(j==null)return;S.i=+j;draw()};
+$("bNext").onclick=()=>{if(S.i<S.qs.length-1){S.i++;draw()}};
+$("bPrev").onclick=()=>{if(S.i>0){S.i--;draw()}};
+$("bSub").onclick=()=>submit(false);
+
+async function submit(auto){
+  const un=S.qs.filter(q=>S.ans[q.id]==null).length;
+  if(!auto&&!confirm(un?`${un}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?`:"জমা দিতে চান?"))return;
+  clearInterval(tm);let c=0,w=0,sk=0;
+  S.qs.forEach(q=>{const a=S.ans[q.id];if(a==null)sk++;else if(a===q.correct)c++;else w++});
+  const score=+(c-w*cur.negative).toFixed(2);
+  try{await addDoc(collection(db,"attempts"),{uid:me.uid,name:me.displayName||"",examId:cur.id,examTitle:cur.title,answers:S.ans,
+    correct:c,wrong:w,skipped:sk,score,total:S.qs.length,startedAt:S.start,submittedAt:serverTimestamp()});
+    try{localStorage.removeItem(key())}catch(e){}}
+  catch(e){say("ফল সংরক্ষণ হয়নি, তবে নিচে ফল দেখতে পারবেন: "+e.message,false)}
+  $("rT").textContent=cur.title;$("rS").textContent=`${score} নম্বর`;
+  $("rD").textContent=`সঠিক ${c} • ভুল ${w} • উত্তর দেওয়া হয়নি ${sk} • মোট ${S.qs.length}`;
+  $("an").innerHTML=S.qs.map((q,n)=>{const a=S.ans[q.id];
+    return `<div class="row"><b>${n+1}. ${esc(q.text)}</b>${q.options.map((o,k)=>`<div class="opt ${k===q.correct?"right":k===a?"wrong":""}" style="margin:4px 0;padding:8px">${"কখগঘ"[k]}. ${esc(o)}${k===q.correct?" ✔":k===a?" ✘ (তোমার উত্তর)":""}</div>`).join("")}
+    ${a==null?'<span class="muted">উত্তর দেওয়া হয়নি</span>':""}${q.explanation?`<p class="muted">ব্যাখ্যা: ${esc(q.explanation)}</p>`:""}</div>`}).join("");
+  V("res");scrollTo(0,0);
+}
+</script></body></html>
