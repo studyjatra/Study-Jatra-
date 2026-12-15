@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ফলাফল | Study Jatra Admin</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--gold:#c9961a;--line:#dfe4ef;--r:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#182040;--ink:#eef1fb;--muted:#9aa5c4;--brand:#7da2ff;--line:#2a3560}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+main{max-width:960px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:18px}label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+button{padding:10px 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;cursor:pointer;margin:12px 8px 0 0;font:inherit}
+button.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+#msg{padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;background:#fde7e5;color:#7a1914}.hide{display:none!important}
+</style></head><body>
+<header><b>Study Jatra • ফলাফল</b><span id="who"></span></header>
+<main><div id="msg" role="status"></div>
+<section id="login" class="card"><h2>Admin লগইন</h2>
+<label for="em">ইমেইল</label><input id="em" type="email"><label for="pw">পাসওয়ার্ড</label><input id="pw" type="password">
+<button id="bIn">লগইন করুন</button></section>
+<div id="app" class="hide">
+<section class="card"><h2>পরীক্ষা বাছুন</h2><select id="ex" aria-label="পরীক্ষা"></select>
+<button id="bCsv" class="alt">CSV নামান</button></section>
+<section class="card"><h2>ফল (<span id="cnt">0</span> জন)</h2><p id="avg" style="color:var(--muted)"></p>
+<div class="wrap"><table><thead><tr><th>#</th><th>নাম</th><th>নম্বর</th><th>সঠিক</th><th>ভুল</th><th>বাদ</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</div></main>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  authDomain: "study-jatra.firebaseapp.com",
+  projectId: "study-jatra",
+  storageBucket: "study-jatra.firebasestorage.app",
+  messagingSenderId: "368980393415",
+  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
+};
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,query,where,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id),app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function err(t){const m=$("msg");m.textContent=t;m.style.display="block";setTimeout(()=>m.style.display="none",6000)}
+let rows=[];
+$("bIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){err("লগইন হয়নি: "+(e.code||e.message))}};
+onAuthStateChanged(auth,async u=>{
+  if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
+  const a=await getDoc(doc(db,"admins",u.uid)).catch(()=>null);
+  if(!a||!a.exists()){err("এই অ্যাকাউন্ট Admin নয়।");await signOut(auth);return}
+  $("login").classList.add("hide");$("app").classList.remove("hide");
+  $("who").innerHTML=esc(u.email)+' <button class="alt" id="out" style="color:#fff;border-color:#fff;margin:0 0 0 8px">লগআউট</button>';$("out").onclick=()=>signOut(auth);
+  const s=await getDocs(query(collection(db,"exams"),orderBy("createdAt","desc"),limit(100))).catch(e=>{err(e.message);return null});
+  if(s){$("ex").innerHTML='<option value="">— বাছুন —</option>'+s.docs.map(d=>`<option value="${d.id}">${esc(d.data().title)}</option>`).join("")}
+});
+$("ex").onchange=async()=>{
+  const id=$("ex").value;if(!id){rows=[];draw();return}
+  const s=await getDocs(query(collection(db,"attempts"),where("examId","==",id),limit(500))).catch(e=>{err(e.message);return null});
+  if(!s)return;rows=s.docs.map(d=>d.data()).sort((a,b)=>b.score-a.score);draw()};
+function draw(){
+  $("cnt").textContent=rows.length;
+  $("avg").textContent=rows.length?`গড় নম্বর: ${(rows.reduce((t,r)=>t+r.score,0)/rows.length).toFixed(2)} • সর্বোচ্চ: ${rows[0].score}`:"";
+  $("tb").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name||"(নামহীন)")}</td><td>${r.score}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.skipped}</td></tr>`).join("")}
+$("bCsv").onclick=()=>{if(!rows.length)return err("আগে একটি পরীক্ষা বাছুন।");
+  const t="\uFEFFrank,name,score,correct,wrong,skipped\n"+rows.map((r,i)=>[i+1,`"${(r.name||"").replace(/"/g,'""')}"`,r.score,r.correct,r.wrong,r.skipped].join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="results.csv";a.click()};
+</script></body></html>
