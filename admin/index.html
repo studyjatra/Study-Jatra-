@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Study Jatra</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--line:#dfe4ef}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#182040;--ink:#eef1fb;--muted:#9aa5c4;--brand:#7da2ff;--line:#2a3560}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 16px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:20px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+a.c{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-decoration:none;color:inherit;min-height:150px;transition:transform .15s}
+a.c:hover,a.c:focus-visible{transform:translateY(-3px);outline:3px solid #c9961a}
+.i{font-size:40px}.t{font-weight:700;margin-top:6px}.d{color:var(--muted);font-size:14px}
+@media(prefers-reduced-motion:reduce){a.c{transition:none}}
+</style></head><body>
+<header>Study Jatra • Admin</header>
+<main><h1>কী করতে চান?</h1>
+<div class="grid">
+<a class="c" href="questions.html"><div class="i">❓</div><div class="t">প্রশ্নভান্ডার</div><div class="d">প্রশ্ন যোগ, এডিট, CSV আপলোড</div></a>
+<a class="c" href="exams.html"><div class="i">📝</div><div class="t">পরীক্ষা তৈরি</div><div class="d">প্রশ্ন বেছে পরীক্ষা বানান ও প্রকাশ করুন</div></a>
+<a class="c" href="results.html"><div class="i">📊</div><div class="t">ফলাফল</div><div class="d">Student-দের নম্বর দেখুন, CSV নামান</div></a>
+<a class="c" href="../exam.html"><div class="i">🎓</div><div class="t">Student পরীক্ষা পেজ</div><div class="d">Student যেভাবে দেখবে</div></a>
+</div></main></body></html>
