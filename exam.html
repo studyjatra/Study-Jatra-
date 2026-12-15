@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
 .big{font-size:34px;font-weight:700}img.qi{max-width:100%;border-radius:10px;margin:8px 0}
 .row{border-top:1px solid var(--line);padding:12px 0}
 </style></head><body>
-<header><b>Study Jatra • পরীক্ষা</b><span id="who"></span></header>
+<header><b>Study Jatra • পরীক্ষা</b><a href="progress.html" style="color:#fff">📊 আমার অগ্রগতি</a><span id="who"></span></header>
 <main><div id="msg" role="status"></div>
 
 <section id="auth" class="card hide"><h2>লগইন বা নতুন অ্যাকাউন্ট</h2>
@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
 <button id="bSub">জমা দিন</button></div></section>
 
 <section id="res" class="hide">
-<div class="card"><h2 id="rT"></h2><div class="big" id="rS"></div><p id="rD"></p><button id="bHome">আরও পরীক্ষা দিন</button></div>
+<div class="card"><h2 id="rT"></h2><div class="big" id="rS"></div><p id="rD"></p><button id="bHome">আরও পরীক্ষা দিন</button><button class="alt" onclick="location.href='progress.html'">আমার অগ্রগতি দেখুন</button></div>
 <div class="card"><h2>উত্তর বিশ্লেষণ</h2><div id="an"></div></div></section>
 </main>
 
@@ -72,10 +72,10 @@ function say(t,ok=true){const m=$("msg");m.textContent=t;m.className=ok?"ok":"er
 let me,exams=[],S=null,tm=null,cur=null;
 
 /* ---- লগইন ---- */
-$("bIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড দেখুন।",false)}};
+$("bIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){say("লগইন হয়নি: "+(e.code||e.message),false)}};
 $("bUp").onclick=async()=>{const n=$("nm").value.trim();if(!n)return say("আপনার নাম লিখুন।",false);
   try{const c=await createUserWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value);await updateProfile(c.user,{displayName:n});location.reload()}
-  catch(e){say("অ্যাকাউন্ট হয়নি: ইমেইল ঠিক আছে কিনা ও পাসওয়ার্ড ৬ অক্ষরের কিনা দেখুন।",false)}};
+  catch(e){say("অ্যাকাউন্ট হয়নি: "+(e.code||e.message),false)}};
 onAuthStateChanged(auth,u=>{
   if(!u){me=null;$("who").innerHTML="";V("auth");return}
   me=u;$("who").innerHTML=esc(u.displayName||u.email)+' <button class="alt" id="out" style="color:#fff;border-color:#fff;margin:0 0 0 8px;padding:6px 10px">লগআউট</button>';
