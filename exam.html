@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
 <button id="bSub">জমা দিন</button></div></section>
 
 <section id="res" class="hide">
-<div class="card"><h2 id="rT"></h2><div class="big" id="rS"></div><p id="rD"></p><button id="bHome">আরও পরীক্ষা দিন</button><button class="alt" onclick="location.href='progress.html'">আমার অগ্রগতি দেখুন</button></div>
+<div class="card"><h2 id="rT"></h2><div class="big" id="rS"></div><p id="rD"></p><button id="bHome">আরও পরীক্ষা দিন</button><button class="alt" onclick="location.href='progress.html'">আমার অগ্রগতি দেখুন</button><button class="alt" onclick="location.href='leaderboard.html'">🏆 লিডারবোর্ড</button></div>
 <div class="card"><h2>উত্তর বিশ্লেষণ</h2><div id="an"></div></div></section>
 </main>
 
@@ -64,7 +64,7 @@ const firebaseConfig = {
 };
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,addDoc,getDocs,query,where,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,addDoc,setDoc,getDocs,query,where,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id), app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const V=n=>["auth","list","intro","run","res"].forEach(v=>$(v).classList.toggle("hide",v!==n));
@@ -132,7 +132,9 @@ async function submit(auto){
   const score=+(c-w*cur.negative).toFixed(2);
   try{await addDoc(collection(db,"attempts"),{uid:me.uid,name:me.displayName||"",examId:cur.id,examTitle:cur.title,answers:S.ans,
     correct:c,wrong:w,skipped:sk,score,total:S.qs.length,startedAt:S.start,submittedAt:serverTimestamp()});
-    try{localStorage.removeItem(key())}catch(e){}}
+    try{localStorage.removeItem(key())}catch(e){}
+    // লিডারবোর্ড: প্রতি পরীক্ষায় শুধু প্রথমবারের ফল গোনা হয় (আবার দিলে এই লেখা নিজে থেকে বাদ যায়)
+    await setDoc(doc(db,"leaderboard",cur.id+"_"+me.uid),{uid:me.uid,examId:cur.id,examTitle:cur.title,name:me.displayName||"শিক্ষার্থী",score,total:S.qs.length,hidden:false,createdAt:serverTimestamp()}).catch(()=>{})}
   catch(e){say("ফল সংরক্ষণ হয়নি, তবে নিচে ফল দেখতে পারবেন: "+e.message,false)}
   $("rT").textContent=cur.title;$("rS").textContent=`${score} নম্বর`;
   $("rD").textContent=`সঠিক ${c} • ভুল ${w} • উত্তর দেওয়া হয়নি ${sk} • মোট ${S.qs.length}`;
