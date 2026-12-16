@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লিডারবোর্ড | Study Jatra</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--gold:#c9961a;--line:#dfe4ef;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#182040;--ink:#eef1fb;--muted:#9aa5c4;--brand:#7da2ff;--line:#2a3560}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header a{color:#fff}main{max-width:760px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:20px}label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit}
+button{padding:12px 18px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer;margin:10px 8px 0 0;font:inherit}
+.row{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.row.me{background:color-mix(in srgb,var(--gold) 15%,transparent);border-radius:10px;padding:12px 8px}
+.rk{min-width:42px;font-size:22px;text-align:center}.nm{flex:1}.sc{font-weight:700}.muted{color:var(--muted)}.hide{display:none!important}
+#msg{padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;background:#fde7e5;color:#7a1914}
+</style></head><body>
+<header><b>🏆 লিডারবোর্ড</b><a href="exam.html">← পরীক্ষা</a></header>
+<main><div id="msg" role="status"></div>
+<section id="login" class="card"><h2>লগইন</h2>
+<label for="em">ইমেইল</label><input id="em" type="email"><label for="pw">পাসওয়ার্ড</label><input id="pw" type="password">
+<button id="bIn">লগইন</button></section>
+<div id="app" class="hide">
+<section class="card"><label for="ex">পরীক্ষা বাছুন</label><select id="ex"></select>
+<p class="muted">প্রতি পরীক্ষায় প্রথমবারের নম্বর গোনা হয়।</p></section>
+<section class="card"><h2>শীর্ষ তালিকা</h2><div id="lb"></div><button id="bHide" class="hide"></button></section>
+</div></main>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  authDomain: "study-jatra.firebaseapp.com",
+  projectId: "study-jatra",
+  storageBucket: "study-jatra.firebasestorage.app",
+  messagingSenderId: "368980393415",
+  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
+};
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,updateDoc,getDocs,query,where,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id),app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function err(t){const m=$("msg");m.textContent=t;m.style.display="block";setTimeout(()=>m.style.display="none",6000)}
+let me,mine=null;
+$("bIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){err("লগইন হয়নি: "+(e.code||e.message))}};
+onAuthStateChanged(auth,async u=>{
+  if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
+  me=u;$("login").classList.add("hide");$("app").classList.remove("hide");
+  const s=await getDocs(query(collection(db,"exams"),where("status","==","published"))).catch(e=>{err(e.message);return null});
+  if(s)$("ex").innerHTML='<option value="">— বাছুন —</option>'+s.docs.map(d=>`<option value="${d.id}">${esc(d.data().title)}</option>`).join("")});
+$("ex").onchange=load;
+async function load(){
+  const id=$("ex").value;$("bHide").classList.add("hide");if(!id){$("lb").innerHTML="";return}
+  const s=await getDocs(query(collection(db,"leaderboard"),where("examId","==",id),limit(200))).catch(e=>{err(e.message);return null});
+  if(!s)return;
+  const r=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.score-a.score).slice(0,50);
+  mine=r.find(x=>x.uid===me.uid)||null;
+  const medal=i=>["🥇","🥈","🥉"][i]||i+1;
+  $("lb").innerHTML=r.length?r.map((x,i)=>`<div class="row ${x.uid===me.uid?"me":""}"><div class="rk">${medal(i)}</div>
+   <div class="nm">${x.hidden&&x.uid!==me.uid?'<span class="muted">লুকানো শিক্ষার্থী</span>':esc(x.name)}${x.uid===me.uid?" (তুমি)":""}</div><div class="sc">${x.score}/${x.total}</div></div>`).join("")
+   :'<p class="muted">এখনো কেউ পরীক্ষা দেয়নি। প্রথম হও!</p>';
+  if(mine){$("bHide").textContent=mine.hidden?"আমার নাম দেখান":"আমার নাম লুকান";$("bHide").classList.remove("hide")}
+}
+$("bHide").onclick=async()=>{if(!mine)return;
+  try{await updateDoc(doc(db,"leaderboard",mine.id),{hidden:!mine.hidden});load()}catch(e){err("বদলানো যায়নি: "+(e.code||e.message))}};
+</script></body></html>
