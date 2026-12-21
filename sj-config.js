@@ -1,7 +1,7 @@
 // Firebase কনফিগ — শুধু এই এক ফাইলে। সব পেজ এখান থেকে পড়ে।
 // apiKey অবশ্যই হুবহু কপি-পেস্ট করতে হবে (টাইপ করা বা ছবি দেখে লেখা চলবে না)।
 export const firebaseConfig = {
-  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  apiKey: "AIzaSyAe0RFE40g6xSPF7XyYe9ZoZFjWz087Wec",
   authDomain: "study-jatra.firebaseapp.com",
   projectId: "study-jatra",
   storageBucket: "study-jatra.firebasestorage.app",
