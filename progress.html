@@ -28,14 +28,7 @@ button{padding:12px 18px;border:0;border-radius:10px;background:var(--brand);col
 <section class="card"><h2>📕 ভুল প্রশ্নের খাতা</h2><label for="fc">অধ্যায় অনুযায়ী দেখুন</label><select id="fc"><option value="">সব অধ্যায়</option></select><div id="book"></div></section>
 </div></main>
 <script type="module">
-const firebaseConfig = {
-  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
-  authDomain: "study-jatra.firebaseapp.com",
-  projectId: "study-jatra",
-  storageBucket: "study-jatra.firebasestorage.app",
-  messagingSenderId: "368980393415",
-  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
-};
+import {firebaseConfig} from "./sj-config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,query,where,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
