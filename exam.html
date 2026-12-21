@@ -54,14 +54,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
 </main>
 
 <script type="module">
-const firebaseConfig = {
-  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
-  authDomain: "study-jatra.firebaseapp.com",
-  projectId: "study-jatra",
-  storageBucket: "study-jatra.firebasestorage.app",
-  messagingSenderId: "368980393415",
-  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
-};
+import {firebaseConfig} from "./sj-config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,addDoc,setDoc,getDocs,query,where,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -85,7 +78,7 @@ onAuthStateChanged(auth,u=>{
 /* ---- তালিকা ---- */
 async function home(){
   clearInterval(tm);V("list");
-  const s=await getDocs(query(collection(db,"exams"),where("status","==","published"))).catch(e=>{say("পরীক্ষা লোড হয়নি: "+e.message,false);return null});
+  const s=await getDocs(query(collection(db,"mcqExams"),where("status","==","published"))).catch(e=>{say("পরীক্ষা লোড হয়নি: "+e.message,false);return null});
   if(s){exams=s.docs.map(d=>({id:d.id,...d.data()}));
    $("exams").innerHTML=exams.length?exams.map(x=>`<div class="row"><b>${esc(x.title)}</b><br><span class="muted">${esc(x.subject)} • ${x.total}টি প্রশ্ন • ${x.durationMin} মিনিট</span><br><button data-id="${x.id}">দেখুন</button></div>`).join("")
    :'<p class="muted">এখন কোনো পরীক্ষা নেই। শীঘ্রই আসছে।</p>'}
