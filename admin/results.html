@@ -1,65 +1,108 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ফলাফল | Study Jatra Admin</title>
+<title>পরীক্ষা তৈরি | Study Jatra Admin</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--gold:#c9961a;--line:#dfe4ef;--r:12px}
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--muted:#667089;--brand:#1f3a8a;--gold:#c9961a;--line:#dfe4ef;--ok:#157347;--bad:#b3261e;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#182040;--ink:#eef1fb;--muted:#9aa5c4;--brand:#7da2ff;--line:#2a3560}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
 header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
 main{max-width:960px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
 h2{margin:0 0 12px;font-size:18px}label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 button{padding:10px 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;cursor:pointer;margin:12px 8px 0 0;font:inherit}
 button.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
-.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
-#msg{padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;background:#fde7e5;color:#7a1914}.hide{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold)}
+.pick{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}.pick input{width:auto;margin-top:6px}
+.pick small{color:var(--muted)}#list{max-height:420px;overflow:auto}
+#msg{position:sticky;top:0;z-index:5;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none}
+#msg.ok{display:block;background:#dff3e7;color:#0b5132}#msg.err{display:block;background:#fde7e5;color:#7a1914}.hide{display:none!important}
+.ex{border-top:1px solid var(--line);padding:10px 0}
 </style></head><body>
-<header><b>Study Jatra • ফলাফল</b><span id="who"></span></header>
+<header><b>Study Jatra • পরীক্ষা তৈরি</b><span id="who"></span></header>
 <main><div id="msg" role="status"></div>
 <section id="login" class="card"><h2>Admin লগইন</h2>
 <label for="em">ইমেইল</label><input id="em" type="email"><label for="pw">পাসওয়ার্ড</label><input id="pw" type="password">
-<button id="bIn">লগইন করুন</button></section>
+<button id="btnLogin">লগইন করুন</button></section>
+
 <div id="app" class="hide">
-<section class="card"><h2>পরীক্ষা বাছুন</h2><select id="ex" aria-label="পরীক্ষা"></select>
-<button id="bCsv" class="alt">CSV নামান</button></section>
-<section class="card"><h2>ফল (<span id="cnt">0</span> জন)</h2><p id="avg" style="color:var(--muted)"></p>
-<div class="wrap"><table><thead><tr><th>#</th><th>নাম</th><th>নম্বর</th><th>সঠিক</th><th>ভুল</th><th>বাদ</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="card"><h2>নতুন পরীক্ষা</h2>
+<div class="grid">
+<div><label for="t">পরীক্ষার নাম</label><input id="t" placeholder="যেমন: গতি অধ্যায় টেস্ট"></div>
+<div><label for="c">শ্রেণি</label><input id="c" placeholder="SSC"></div>
+<div><label for="s">বিষয়</label><input id="s"></div>
+<div><label for="d">সময় (মিনিট)</label><input id="d" type="number" min="1" value="20"></div>
+<div><label for="n">ভুল উত্তরে কাটা নম্বর</label><input id="n" type="number" step="0.05" min="0" value="0.25"></div>
+</div></section>
+
+<section class="card"><h2>প্রশ্ন বাছাই (<span id="sel">0</span> টি বাছা হয়েছে)</h2>
+<div class="grid"><input id="fs" placeholder="বিষয় দিয়ে ছাঁকুন" aria-label="বিষয়"><input id="fc" placeholder="অধ্যায় দিয়ে ছাঁকুন" aria-label="অধ্যায়">
+<input id="rn" type="number" min="1" placeholder="র‍্যান্ডম কয়টি?" aria-label="র‍্যান্ডম সংখ্যা"></div>
+<button class="alt" id="btnRand">র‍্যান্ডম বাছাই</button><button class="alt" id="btnClear">বাছাই মুছুন</button>
+<div id="list"></div>
+<button id="btnDraft" class="alt">খসড়া রাখুন</button><button id="btnPub">প্রকাশ করুন</button></section>
+
+<section class="card"><h2>সব পরীক্ষা</h2><div id="exams"></div></section>
 </div></main>
+
 <script type="module">
-const firebaseConfig = {
-  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
-  authDomain: "study-jatra.firebaseapp.com",
-  projectId: "study-jatra",
-  storageBucket: "study-jatra.firebasestorage.app",
-  messagingSenderId: "368980393415",
-  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
-};
+import {firebaseConfig} from "../sj-config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,query,where,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const $=id=>document.getElementById(id),app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+import {getFirestore,collection,doc,getDoc,addDoc,updateDoc,getDocs,query,where,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id), app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function err(t){const m=$("msg");m.textContent=t;m.style.display="block";setTimeout(()=>m.style.display="none",6000)}
-let rows=[];
-$("bIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){err("লগইন হয়নি: "+(e.code||e.message))}};
+function say(t,ok=true){const m=$("msg");m.textContent=t;m.className=ok?"ok":"err";setTimeout(()=>m.className="",5000)}
+let me, Q=[], picked=new Set();
+
+$("btnLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(e){say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড দেখুন।",false)}};
 onAuthStateChanged(auth,async u=>{
   if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
-  const a=await getDoc(doc(db,"admins",u.uid)).catch(()=>null);
-  if(!a||!a.exists()){err("এই অ্যাকাউন্ট Admin নয়।");await signOut(auth);return}
-  $("login").classList.add("hide");$("app").classList.remove("hide");
-  $("who").innerHTML=esc(u.email)+' <button class="alt" id="out" style="color:#fff;border-color:#fff;margin:0 0 0 8px">লগআউট</button>';$("out").onclick=()=>signOut(auth);
-  const s=await getDocs(query(collection(db,"exams"),orderBy("createdAt","desc"),limit(100))).catch(e=>{err(e.message);return null});
-  if(s){$("ex").innerHTML='<option value="">— বাছুন —</option>'+s.docs.map(d=>`<option value="${d.id}">${esc(d.data().title)}</option>`).join("")}
+  const a=await getDoc(doc(db,"users",u.uid)).catch(()=>null);
+  if(!a||!a.exists()||a.data().role!=="admin"){say("এই অ্যাকাউন্ট Admin নয়।",false);await signOut(auth);return}
+  me=u;$("login").classList.add("hide");$("app").classList.remove("hide");
+  $("who").innerHTML=esc(u.email)+' <button class="alt" style="color:#fff;border-color:#fff;margin:0 0 0 8px" id="out">লগআউট</button>';
+  $("out").onclick=()=>signOut(auth);
+  await loadQ();loadExams();
 });
-$("ex").onchange=async()=>{
-  const id=$("ex").value;if(!id){rows=[];draw();return}
-  const s=await getDocs(query(collection(db,"attempts"),where("examId","==",id),limit(500))).catch(e=>{err(e.message);return null});
-  if(!s)return;rows=s.docs.map(d=>d.data()).sort((a,b)=>b.score-a.score);draw()};
-function draw(){
-  $("cnt").textContent=rows.length;
-  $("avg").textContent=rows.length?`গড় নম্বর: ${(rows.reduce((t,r)=>t+r.score,0)/rows.length).toFixed(2)} • সর্বোচ্চ: ${rows[0].score}`:"";
-  $("tb").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name||"(নামহীন)")}</td><td>${r.score}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.skipped}</td></tr>`).join("")}
-$("bCsv").onclick=()=>{if(!rows.length)return err("আগে একটি পরীক্ষা বাছুন।");
-  const t="\uFEFFrank,name,score,correct,wrong,skipped\n"+rows.map((r,i)=>[i+1,`"${(r.name||"").replace(/"/g,'""')}"`,r.score,r.correct,r.wrong,r.skipped].join(",")).join("\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="results.csv";a.click()};
+
+async function loadQ(){
+  const s=await getDocs(query(collection(db,"questions"),where("status","==","active"),where("type","==","mcq"),limit(500))).catch(e=>{say("প্রশ্ন লোড হয়নি: "+e.message,false);return null});
+  if(s){Q=s.docs.map(d=>({id:d.id,...d.data()}));drawQ()}
+}
+const shown=()=>{const a=$("fs").value.trim().toLowerCase(),b=$("fc").value.trim().toLowerCase();
+  return Q.filter(q=>(!a||(q.subject||"").toLowerCase().includes(a))&&(!b||(q.chapter||"").toLowerCase().includes(b)))};
+function drawQ(){
+  const r=shown();$("sel").textContent=picked.size;
+  $("list").innerHTML=r.length?r.map(q=>`<label class="pick" style="color:inherit;font-size:16px"><input type="checkbox" data-id="${q.id}" ${picked.has(q.id)?"checked":""}>
+   <span>${esc(q.text)}<br><small>${esc(q.class)} • ${esc(q.subject)} • ${esc(q.chapter)}</small></span></label>`).join("")
+   :'<p style="color:var(--muted)">কোনো MCQ নেই। আগে প্রশ্নভান্ডারে প্রশ্ন যোগ করুন।</p>';
+}
+$("list").onchange=e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?picked.add(id):picked.delete(id);$("sel").textContent=picked.size};
+["fs","fc"].forEach(i=>$(i).oninput=drawQ);
+$("btnClear").onclick=()=>{picked.clear();drawQ()};
+$("btnRand").onclick=()=>{const n=+$("rn").value;if(!n)return say("কয়টি প্রশ্ন চান লিখুন।",false);
+  const r=shown().sort(()=>Math.random()-.5).slice(0,n);picked=new Set(r.map(q=>q.id));drawQ();say(`${r.length}টি প্রশ্ন বাছা হয়েছে।`)};
+
+async function save(status){
+  const title=$("t").value.trim(),dur=+$("d").value;
+  if(!title)return say("পরীক্ষার নাম লিখুন।",false);
+  if(!picked.size)return say("অন্তত একটি প্রশ্ন বাছুন।",false);
+  if(!(dur>0))return say("সময় ঠিকভাবে দিন।",false);
+  try{await addDoc(collection(db,"mcqExams"),{title,class:$("c").value.trim(),subject:$("s").value.trim(),durationMin:dur,negative:+$("n").value||0,
+    questionIds:[...picked],total:picked.size,status,createdAt:serverTimestamp(),createdBy:me.uid});
+    say(status==="published"?"পরীক্ষা প্রকাশিত হয়েছে।":"খসড়া সংরক্ষিত হয়েছে।");picked.clear();$("t").value="";drawQ();loadExams()}
+  catch(e){say("সংরক্ষণ হয়নি: "+e.message,false)}
+}
+$("btnDraft").onclick=()=>save("draft");$("btnPub").onclick=()=>save("published");
+
+async function loadExams(){
+  const s=await getDocs(query(collection(db,"mcqExams"),orderBy("createdAt","desc"),limit(100))).catch(()=>null);if(!s)return;
+  $("exams").innerHTML=s.docs.length?s.docs.map(d=>{const x=d.data(),p=x.status==="published";
+    return `<div class="ex"><b>${esc(x.title)}</b><br><small>${esc(x.class)} • ${esc(x.subject)} • ${x.total}টি প্রশ্ন • ${x.durationMin} মিনিট • ${p?"প্রকাশিত":"খসড়া"}</small><br>
+    <button class="alt" data-id="${d.id}" data-s="${p?"draft":"published"}">${p?"প্রকাশ বন্ধ করুন":"প্রকাশ করুন"}</button></div>`}).join("")
+    :'<p style="color:var(--muted)">এখনো কোনো পরীক্ষা নেই।</p>';
+}
+$("exams").onclick=async e=>{const id=e.target.dataset.id;if(!id)return;
+  await updateDoc(doc(db,"mcqExams",id),{status:e.target.dataset.s});loadExams()};
 </script></body></html>
