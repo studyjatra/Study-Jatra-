@@ -96,14 +96,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <script type="module">
 // ========== ১) আপনার Firebase কনফিগ এখানে বসান ==========
-const firebaseConfig = {
-  apiKey: "AIzaSyAeORFE40g6xSPF7XyYe9ZoZFjWz087Wec",
-  authDomain: "study-jatra.firebaseapp.com",
-  projectId: "study-jatra",
-  storageBucket: "study-jatra.firebasestorage.app",
-  messagingSenderId: "368980393415",
-  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
-};
+import {firebaseConfig} from "../sj-config.js";
 // =========================================================
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -124,8 +117,8 @@ $("btnLogin").onclick=async()=>{
 onAuthStateChanged(auth,async u=>{
   if(!u){me=null;$("login").classList.remove("hide");$("app").classList.add("hide");$("who").innerHTML="";return}
   // শুধু admins/{uid} ডকুমেন্ট থাকলেই Admin
-  const a=await getDoc(doc(db,"admins",u.uid)).catch(()=>null);
-  if(!a||!a.exists()){say("এই অ্যাকাউন্ট Admin নয়।",false);await signOut(auth);return}
+  const a=await getDoc(doc(db,"users",u.uid)).catch(()=>null);
+  if(!a||!a.exists()||a.data().role!=="admin"){say("এই অ্যাকাউন্ট Admin নয়।",false);await signOut(auth);return}
   me=u;$("login").classList.add("hide");$("app").classList.remove("hide");
   $("who").innerHTML=esc(u.email)+' <button class="alt" style="color:#fff;border-color:#fff;margin:0 0 0 8px" id="out">লগআউট</button>';
   $("out").onclick=()=>signOut(auth);
