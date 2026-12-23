@@ -108,13 +108,20 @@ function confirmSubmit(){var c=counts();modal({icon:c.u?"🤔":"📤",title:T("s
 
 async function finish(auto){
  if(!ST)return;ST.done=true;clearInterval(tm);unmodal();
- var qs=ST.qs,neg=Number(ST.e.neg)||0,c=0,w=0,s=0;
- qs.forEach(function(x,i){var a=ST.ans[i];if(!(a>=0))s++;else if(a===x.a)c++;else w++;});
- var score=Math.round((c-w*neg)*100)/100,e=endAt(),used=Math.round(((e?Math.min(Date.now(),e):Date.now())-ST.start)/1000);
- ST.R={c:c,w:w,s:s,score:score,used:used,saved:null};ST.tab="all";result();
- try{var L=await load();await L.f.addDoc(L.f.collection(L.db,"users",ST.uid,"results"),{examId:ST.id,title:ST.e.title,score:score,total:qs.length,correct:c,wrong:w,skipped:s,seconds:used,answers:ST.ans,at:L.f.serverTimestamp()});ST.R.saved=true;
-  try{localStorage.removeItem(key());}catch(x){}}catch(x){ST.R.saved=false;}
- if(root&&ST)result();}
+ var S0=ST,qs=S0.qs,neg=Number(S0.e.neg)||0,c=0,w=0,s=0,k0=key();
+ qs.forEach(function(x,i){var a=S0.ans[i];if(!(a>=0))s++;else if(a===x.a)c++;else w++;});
+ var score=Math.round((c-w*neg)*100)/100,e=endAt(),used=Math.round(((e?Math.min(Date.now(),e):Date.now())-S0.start)/1000);
+ var R=S0.R={c:c,w:w,s:s,score:score,used:used,saved:null};S0.tab="all";result();
+ try{var L=await load();await L.f.addDoc(L.f.collection(L.db,"users",S0.uid,"results"),{examId:S0.id,title:S0.e.title,score:score,total:qs.length,correct:c,wrong:w,skipped:s,seconds:used,answers:S0.ans,at:L.f.serverTimestamp()});R.saved=true;
+  try{localStorage.removeItem(k0);}catch(x){}
+  board(L,S0,R);}catch(x){R.saved=false;}
+ if(root&&ST===S0)result();}
+/* লিডারবোর্ড: প্রতি পরীক্ষায় শুধু প্রথমবারের ফল জমা হয় (আবার দিলে Rules নিজেই আটকায়)। নাম ডিফল্টভাবে লুকানো। */
+async function board(L,S0,R){try{var f=L.f,db=L.db,show=false,name=(L.user&&L.user.displayName)||"";
+ try{var u=await f.getDoc(f.doc(db,"users",S0.uid));if(u.exists()){var d=u.data();show=d.lbShow===true;name=d.name||name;}}catch(x){}
+ var pc=Math.max(0,Math.round(R.score*100/(S0.qs.length||1)));
+ await f.setDoc(f.doc(db,"leaderboard",S0.id+"_"+S0.uid),{uid:S0.uid,examId:S0.id,examTitle:S0.e.title,name:name||"শিক্ষার্থী",score:R.score,total:S0.qs.length,pct:pc,seconds:R.used,hidden:!show,at:f.serverTimestamp()});}catch(x){}}
+
 function result(){var pb=root.querySelector(".sjx-body"),prev=pb?pb.scrollTop:0,R=ST.R,n=ST.qs.length,pc=Math.max(0,Math.round(R.score*100/(n||1))),LT=T("LT"),f=ST.tab;
  var rows=ST.qs.map(function(x,i){return{x:x,i:i,a:ST.ans[i]};}).filter(function(r){return f==="all"||(f==="ok"&&r.a===r.x.a)||(f==="bad"&&r.a>=0&&r.a!==r.x.a)||(f==="skip"&&!(r.a>=0));});
  var col=pc>=80?"var(--ok)":pc>=50?"var(--warn)":"var(--bad)";
