@@ -58,5 +58,51 @@ document.addEventListener("click",function(ev){
    .catch(function(e){alert("সংরক্ষণ হয়নি: "+(e&&(e.code||e.message)||e));})
    .finally(function(){b.disabled=false;});
 },true);
+
+/* ===== নতুন: (১) প্রশ্নব্যাংকে টেক্সট থেকে একসঙ্গে যোগ (২) পরীক্ষার ফর্মে "ভুল উত্তরে কাটা নম্বর" ===== */
+var esc2=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+var hq=function(){return new URLSearchParams(location.hash.split("?")[1]||"");};
+var pend=null;
+function injectAdmin(){
+ var app=document.getElementById("app");if(!app||!/^#\/admin/.test(location.hash))return;
+ var esv=app.querySelector("#esv"),ed=app.querySelector("#ed");
+ if(esv&&ed&&!app.querySelector("#sjn")){
+  ed.insertAdjacentHTML("afterend",'<label>ভুল উত্তরে কাটা নম্বর (যেমন ০.২৫; কাটতে না চাইলে ০ বা ফাঁকা)</label><input id="sjn" type="number" min="0" max="5" step="0.05" placeholder="0">');
+  var ee=hq().get("ee");
+  if(ee)load().then(function(L){return L.f.getDoc(L.f.doc(L.db,"exams",ee));}).then(function(d){var n=d.exists()&&d.data().neg;var el=app.querySelector("#sjn");if(el&&n>0)el.value=n;}).catch(function(){});
+ }
+ var bsv=app.querySelector("#bsv"),bk=app.querySelector("#bk");
+ if(bsv&&!app.querySelector("#sjb")&&(!bk||bk.value==="mcq")&&!hq().get("be")){
+  var card=bsv.closest(".card");if(!card)return;
+  card.insertAdjacentHTML("afterend",'<div class="card" id="sjb"><h2>📋 টেক্সট থেকে একসঙ্গে যোগ (MCQ)</h2>'
+   +'<p class="mut">উপরের ফর্মের শ্রেণি, বিষয়, টপিক, বোর্ড, সাল, ফোল্ডার সবগুলো এই প্রশ্নগুলোতে বসবে। <b>আগে বিষয় লিখে নাও।</b></p>'
+   +'<p class="mut" style="white-space:pre-line">ফরম্যাট (প্রতিটি প্রশ্নের মাঝে ফাঁকা লাইন):\nপ্রশ্ন?\nক) অপশন   (বা (ক) অথবা A))\nব্যাখ্যা: এই অপশনের ব্যাখ্যা (ঐচ্ছিক)\nখ) অপশন\nগ) অপশন\nঘ) অপশন\nউত্তর: খ   (বা সঠিক উত্তর: (খ))\nব্যাখ্যা: পুরো প্রশ্নের ব্যাখ্যা (ঐচ্ছিক)</p>'
+   +'<textarea id="sjb-ta" rows="10" placeholder="এখানে পেস্ট করো"></textarea><p><button id="sjb-go">➕ সবগুলো যোগ করুন</button></p><div id="sjb-m"></div></div>');
+ }
+}
+async function bankBulk(btn){
+ var $=function(i){return document.getElementById(i);},m=$("sjb-m"),say=function(t,bad){m.innerHTML='<p class="msg'+(bad?" err":"")+'">'+t+'</p>';};
+ var r=parseQ($("sjb-ta").value);
+ if(r.bad.length)return say("এই নম্বরের প্রশ্ন পড়া যায়নি: "+r.bad.join(", ")+" (প্রশ্ন, ২-৪টি অপশন ও সঠিক উত্তর লাগবে)",1);
+ if(!r.qs.length)return say("কোনো প্রশ্ন পাওয়া যায়নি।",1);
+ var v=function(i){var e=$(i);return e?String(e.value||"").trim():"";};
+ var meta={level:v("bl"),group:v("bg"),subject:v("bs"),topic:v("bt"),board:v("bb"),year:v("by"),inst:v("bi"),src:v("bsr"),paper:v("bpp"),folder:v("bfd")};
+ if(!meta.subject)return say("আগে উপরের ফর্মে বিষয় লিখো।",1);
+ btn.disabled=true;say("⏳ যোগ হচ্ছে…");
+ try{var L=await load(),f=L.f,db=L.db,fpath=[];
+  if(meta.folder){var fs=(await f.getDocs(f.collection(db,"qfolders"))).docs,par={};fs.forEach(function(d){par[d.id]=d.data().parent;});var c=meta.folder,n=0;while(c&&n++<20){fpath.unshift(c);c=par[c];}}
+  await Promise.all(r.qs.map(function(x){return f.addDoc(f.collection(db,"qbank"),Object.assign({no:1,q:x.q,qi:"",o:x.o,oi:x.o.map(function(){return"";}),oe:x.w,a:x.a,ex:x.e,exi:"",hasImg:false},meta,{kind:"mcq",fpath:fpath,at:f.serverTimestamp()}));}));
+  $("sjb-ta").value="";say("✅ "+r.qs.length+"টি প্রশ্ন প্রশ্নব্যাংকে যোগ হয়েছে। নিচের তালিকা দেখতে পাতাটি রিফ্রেশ করো।");
+ }catch(e){say("যোগ করা যায়নি: "+esc2(e&&(e.code||e.message)||e),1);}
+ btn.disabled=false;
+}
+async function applyNeg(){if(!pend)return;var p=pend,id=p.ee||hq().get("qs");if(!id)return;pend=null;
+ try{var L=await load();await L.f.updateDoc(L.f.doc(L.db,"exams",id),{neg:p.v});}catch(e){}}
+document.addEventListener("click",function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest("#esv,#sjb-go");if(!t)return;
+ if(t.id==="sjb-go"){ev.preventDefault();bankBulk(t);return;}
+ var el=document.getElementById("sjn");if(!el)return;pend={v:Math.max(0,Number(el.value)||0),ee:hq().get("ee")||""};
+ setTimeout(function(){pend=null;},20000);},true);
+window.addEventListener("hashchange",function(){setTimeout(applyNeg,150);setTimeout(injectAdmin,200);});
+(function(){var app=document.getElementById("app")||document.body;new MutationObserver(injectAdmin).observe(app,{childList:true});injectAdmin();})();
 window.sjParseQ=parseQ;
 })();
