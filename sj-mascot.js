@@ -9,10 +9,12 @@ var MSG={cheer:["অসাধারণ! তুমি দারুণ করে�
  good:["ভালো করেছ! আর একটু চেষ্টা করলেই সেরা!","বাহ! তুমি ঠিক পথেই আছ!","চালিয়ে যাও, তুমি পারবে!","দারুণ অগ্রগতি, থেমো না!"],
  try:["কোনো সমস্যা নেই! ভুল থেকেই তো শেখা হয়। আবার চেষ্টা করো!","হাল ছেড়ো না, আমি তোমার সাথেই আছি! 💪","ভুলগুলো দেখে নাও, পরেরবার আরও ভালো হবে!","প্রতিদিন একটু একটু করে এগোলেই সাফল্য আসে!"],
  hello:["আজ কী শিখবে? চলো শুরু করি!","তোমার যাত্রা চলছে, এগিয়ে যাও!","আমি যাত্রী, তোমার পড়ার সঙ্গী!"]};
-var CFG={on:true,sound:true,name:"যাত্রী",msgs:null};
+var CFG={on:true,sound:true,name:"যাত্রী",msgs:null,img:null};
+var okM=function(u){return /^https:\/\//.test(u||"")||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u||"")?u:"";};
 var pick=function(m){var a=(CFG.msgs&&Array.isArray(CFG.msgs[m])&&CFG.msgs[m].length?CFG.msgs[m]:MSG[m]);return a[Math.floor(Math.random()*a.length)];};
 /* ---------- ছবি (SVG) ---------- */
 function svg(mood){
+ var cu=CFG.img&&(okM(CFG.img[mood])||okM(CFG.img.all));if(cu)return'<img class="bd cm" src="'+esc(cu)+'" alt="'+esc(CFG.name)+'">';
  var arms={cheer:[150,-150],good:[8,-125],try:[62,-62],hello:[8,-125]}[mood]||[8,-125];
  var happy=mood==="cheer"||mood==="good";
  var eyes=happy&&mood==="cheer"
@@ -49,6 +51,7 @@ var CSS='.sjm{position:relative;display:flex;flex-direction:column;align-items:c
 +'.sjm .ey{animation:sjmk 4s infinite;transform-origin:100px 110px;transform-box:view-box}.sjm .tw{animation:sjmq 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.sjm .t2{animation-delay:.3s}.sjm .t3{animation-delay:.6s}'
 +'@keyframes sjmj{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}@keyframes sjmb{50%{transform:translateY(-4px)}}@keyframes sjmt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-2deg) translateY(-3px)}}'
 +'@keyframes sjmw{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-95deg)}}@keyframes sjml{0%,100%{transform:rotate(150deg)}50%{transform:rotate(125deg)}}@keyframes sjmr{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-125deg)}}@keyframes sjmk{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes sjmq{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}'
++'.sjm img.cm{width:150px;max-height:190px;object-fit:contain;cursor:pointer;transform-origin:50% 100%}.sjm.sm img.cm{width:96px;max-height:120px}'
 +'@media(prefers-reduced-motion:reduce){.sjm *{animation:none!important}}';
 function css(){if(document.getElementById("sjm-css"))return;var s=document.createElement("style");s.id="sjm-css";s.textContent=CSS;document.head.appendChild(s);}
 function mount(el,mood,o){o=o||{};css();el.innerHTML='<div class="sjm sjm-'+mood+(o.small?" sm":"")+'" data-m="'+mood+'"><div class="bub">'+esc(o.msg||pick(mood))+'</div>'+svg(mood)+(o.noSound?"":'<button class="snd" type="button" aria-label="শব্দ চালু/বন্ধ">'+(muted()?"🔇":"🔊")+'</button>')+'</div>';}
@@ -61,7 +64,7 @@ function scan(){if(!CFG.on)return;var ring=document.querySelector(".sjx .sjx-rin
   var root=document.getElementById("sjx");if(root&&!root.dataset.sjmDone){root.dataset.sjmDone="1";play(mood);}}}
  var top=document.querySelector("#sjhm .top");if(top&&!document.getElementById("sjm-home")){var d=document.createElement("div");d.id="sjm-home";top.insertAdjacentElement("afterend",d);mount(d,"hello",{small:true,noSound:false});}
  var hero=document.querySelector(".sjo-hero");if(hero&&!document.getElementById("sjm-ob")){var e=document.createElement("div");e.id="sjm-ob";hero.insertBefore(e,hero.firstChild);mount(e,"cheer",{msg:"স্বাগতম! চলো, তোমার যাত্রা শুরু করি!"});play("cheer");}}
-function boot(n){var go=function(L){return L.getDoc(L.doc(L.db,"settings","ui")).then(function(d){var m=d.exists()&&d.data().mascot;if(m){if(m.on===false)CFG.on=false;if(m.sound===false)CFG.sound=false;if(m.name)CFG.name=String(m.name).slice(0,30);if(m.msgs&&typeof m.msgs==="object")CFG.msgs=m.msgs;}scan();});};
+function boot(n){var go=function(L){return L.getDoc(L.doc(L.db,"settings","mascot")).then(function(d){var m=d.exists()&&d.data();if(m){if(m.img&&typeof m.img==="object")CFG.img=m.img;if(m.on===false)CFG.on=false;if(m.sound===false)CFG.sound=false;if(m.name)CFG.name=String(m.name).slice(0,30);if(m.msgs&&typeof m.msgs==="object")CFG.msgs=m.msgs;}scan();});};
  (window.sjmLoad?window.sjmLoad():Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-firestore.js")]).then(function(r){var a=r[0].getApp();return{db:r[1].getFirestore(a),getDoc:r[1].getDoc,doc:r[1].doc};}))
  .then(go).catch(function(){if(n<12)setTimeout(function(){boot(n+1);},400);});}
 boot(0);
