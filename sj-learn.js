@@ -68,6 +68,7 @@ async function view(q){
  if(q.ch===undefined){var title=(cs.find(function(c){return c.id===q.c;})||{}).title||"",full100=les.length&&les.every(function(x){return done[x.key];});
   var r0=out("অধ্যায় বাছাই করো",(full100?'<button class="btn" id="sjcert">🎓 সার্টিফিকেট ডাউনলোড করো</button>':les.length?'<p>🎓 সব লেসন শেষ করলে সার্টিফিকেট পাবে ('+prog(les,done)+")</p>":"")+await grid(chs.map(function(ch){var a=les.filter(function(x){return(x.chapter||"")===ch;}),n=a.filter(function(x){return done[x.key];}).length;return card("ch:"+q.c+":"+ch,go({ch:ch}),mark(n,a.length),ch||"সাধারণ",prog(a,done));})));
   if(full100)r0.cert={name:p.name||u.displayName||"শিক্ষার্থী",course:title+(sub&&sub!==title?" ("+sub+")":"")};
+  r0.rev={id:q.c,can:full100,admin:admin,uid:u.uid,name:p.name||u.displayName||"শিক্ষার্থী"};
   return r0;}
  var a=les.filter(function(x){return(x.chapter||"")===q.ch;});
  var bar='<div class="bar"><b style="width:'+(a.length?a.filter(function(x){return done[x.key];}).length*100/a.length:0)+'%"></b></div><p>'+prog(a,done)+"</p>";
@@ -99,6 +100,7 @@ function render(){
   if(/[?&]ls=/.test(h))back=url(c[c.length-1][1]);
   el.innerHTML='<p><a href="'+esc(back)+'">← পেছনে</a></p><div class="bc">'+c.map(function(x){return'<a href="'+esc(url(x[1]))+'">'+esc(x[0])+"</a>";}).join(" › ")+"</div><h1>"+esc(r.t)+"</h1>"+r.h;
   el.querySelectorAll(".ad button").forEach(function(bt){bt.onclick=function(){edit(bt.parentNode.dataset.k,bt.dataset.a);};});
+  if(r.rev)reviews(el,r.rev);
   var ct=el.querySelector("#sjcert");if(ct&&r.cert)ct.onclick=function(){certificate(r.cert);};
   var b=el.querySelector("#sjdone");if(b&&r.done)b.onclick=function(){b.disabled=true;r.done().then(function(){b.textContent="✅ সম্পন্ন হয়েছে";}).catch(function(e){b.disabled=false;b.textContent="সেভ হয়নি, আবার চাপো ("+(e.code||"error")+")";});};
  }).catch(function(e){var el=app.querySelector("#sjln");if(my===seq&&el)el.innerHTML='<p>লোড করা যায়নি ('+esc(e.code||e.message)+')। পেজ রিফ্রেশ করো।</p><p><a href="#/">হোম</a></p>';});}
@@ -168,6 +170,22 @@ async function portfolio(app,h){
   box.querySelector("#pv").onclick=function(){var b=this;b.disabled=true;
    f.updateDoc(ref,{portfolio:{about:box.querySelector("#pa").value.trim(),skills:box.querySelector("#ps").value.trim(),projects:box.querySelector("#pp").value.trim()}}).then(function(){b.textContent="✅ সেভ হয়েছে";b.disabled=false;}).catch(function(e){b.disabled=false;fail(e);});};
  }catch(e){if(box.isConnected)box.innerHTML='<p>পোর্টফোলিও লোড হয়নি ('+esc(e.code||e.message)+')</p><p><a href="#/">হোম</a></p>';}}
+/* ---- কোর্স রিভিউ ও রেটিং: reviews/{courseId_uid} ---- */
+async function reviews(el,o){
+ var box=document.createElement("div");el.appendChild(box);
+ try{var L=await load(),f=L.f,db=L.db;
+  var all=(await f.getDocs(f.query(f.collection(db,"reviews"),f.where("courseId","==",o.id)))).docs.map(function(d){return Object.assign({id:d.id},d.data());});
+  var mine=all.find(function(r){return r.uid===o.uid;}),st=function(n){n=Math.max(1,Math.min(5,Math.round(n)));return"★".repeat(n)+"☆".repeat(5-n);};
+  var avg=all.length?all.reduce(function(a,r){return a+r.stars;},0)/all.length:0;
+  var F='style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;font-size:1rem"';
+  box.innerHTML='<h2>⭐ রিভিউ</h2><p>'+(all.length?st(avg)+" "+avg.toFixed(1)+" ("+all.length+"টি)":"এখনো কোনো রিভিউ নেই।")+"</p>"
+   +(o.can?'<div class="card"><select id="rs" '+F+'>'+[5,4,3,2,1].map(function(n){return'<option value="'+n+'"'+(mine&&mine.stars===n?" selected":"")+">"+st(n)+"</option>";}).join("")+'</select><textarea id="rt" rows="3" maxlength="500" '+F+' placeholder="কোর্সটি কেমন লাগল?">'+esc(mine&&mine.text)+'</textarea><p><label><input id="rn" type="checkbox"'+(mine&&mine.name?" checked":"")+'> আমার নাম দেখাও</label></p><button id="rb" class="btn">'+(mine?"রিভিউ বদলাও":"রিভিউ দাও")+"</button></div>":"<p><small>সব লেসন শেষ করলে রিভিউ দিতে পারবে।</small></p>")
+   +all.map(function(r){return'<div class="card"><b>'+st(r.stars)+"</b> "+esc(r.name||"শিক্ষার্থী")+'<p style="white-space:pre-wrap">'+esc(r.text)+"</p>"+(o.admin||r.uid===o.uid?'<button data-d="'+esc(r.id)+'">🗑️ মুছো</button>':"")+"</div>";}).join("");
+  var again=function(){box.remove();reviews(el,o);};
+  var b=box.querySelector("#rb");if(b)b.onclick=function(){b.disabled=true;
+   f.setDoc(f.doc(db,"reviews",o.id+"_"+o.uid),{courseId:o.id,uid:o.uid,stars:Number(box.querySelector("#rs").value),text:box.querySelector("#rt").value.trim().slice(0,500),name:box.querySelector("#rn").checked?o.name.slice(0,60):""}).then(again).catch(function(e){b.disabled=false;fail(e);});};
+  box.querySelectorAll("[data-d]").forEach(function(d){d.onclick=function(){sheet({icon:"🗑️",title:"রিভিউটি মুছবে?",ok:"মুছে ফেলো"}).then(function(y){if(y)f.deleteDoc(f.doc(db,"reviews",d.dataset.d)).then(again).catch(fail);});};});
+ }catch(e){box.innerHTML="<p><small>রিভিউ লোড হয়নি ("+esc(e.code||e.message)+")</small></p>";}}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
