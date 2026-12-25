@@ -83,14 +83,15 @@ async function view(q){
  r.done=function(){return f.updateDoc(f.doc(db,"users",u.uid),{doneLessons:f.arrayUnion(x.key)});};
  return r;}
 function render(){
- var app=document.getElementById("app");if(!app)return;
+ var app=document.getElementById("app");if(!app)return;syncNames().catch(function(){});
  extras(app);
  app.querySelectorAll('#sjhm a.hc[href^="#/courses"]').forEach(function(a){a.setAttribute("href","#/learn");});
  ["courses","admin"].forEach(function(n){if(location.hash.split("?")[0]==="#/"+n&&location.hash.indexOf("?")<0&&app.firstElementChild&&!app.querySelector("#sjgo"))app.insertAdjacentHTML("afterbegin",'<p id="sjgo"><a href="#/learn">📚 ধাপে ধাপে পড়ো'+(n==="admin"?" / থাম্বনেল যোগ করো":"")+' →</a></p>');});
  var hm=app.querySelector("#sjhm .foot");if(hm&&!app.querySelector("#sjblgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjblgo" style="text-align:center;margin-top:18px"><a href="#/blog">📰 ব্লগ ও পড়ার টিপস →</a></p>');
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
+ if(hm&&!app.querySelector("#sjtgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjtgo" style="text-align:center"><a href="#/teacher">👩‍🏫 শিক্ষক প্যানেল →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
- var h=location.hash;if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ var h=location.hash;if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -186,6 +187,40 @@ async function reviews(el,o){
    f.setDoc(f.doc(db,"reviews",o.id+"_"+o.uid),{courseId:o.id,uid:o.uid,stars:Number(box.querySelector("#rs").value),text:box.querySelector("#rt").value.trim().slice(0,500),name:box.querySelector("#rn").checked?o.name.slice(0,60):""}).then(again).catch(function(e){b.disabled=false;fail(e);});};
   box.querySelectorAll("[data-d]").forEach(function(d){d.onclick=function(){sheet({icon:"🗑️",title:"রিভিউটি মুছবে?",ok:"মুছে ফেলো"}).then(function(y){if(y)f.deleteDoc(f.doc(db,"reviews",d.dataset.d)).then(again).catch(fail);});};});
  }catch(e){box.innerHTML="<p><small>রিভিউ লোড হয়নি ("+esc(e.code||e.message)+")</small></p>";}}
+/* ---- শিক্ষক ড্যাশবোর্ড ও উপস্থিতি (#/teacher): শুধু role=teacher/admin ---- */
+var syncedOnce=false;
+async function syncNames(){if(syncedOnce)return;syncedOnce=true;var L=await load(),u=L.user;if(!u||!u.emailVerified)return;
+ var me=await L.f.getDoc(L.f.doc(L.db,"users",u.uid)),nm=(me.exists()&&me.data().name)||u.displayName;if(!nm)return;
+ var es=await L.f.getDocs(L.f.collection(L.db,"users",u.uid,"enrollments"));
+ await Promise.all(es.docs.filter(function(d){return d.data().sname!==nm;}).map(function(d){return L.f.updateDoc(d.ref,{sname:String(nm).slice(0,60)});}));}
+function teacher(app,h){
+ var box=app.querySelector("#sjtc");if(box&&box.dataset.h===h)return;
+ app.innerHTML='<section id="sjtc" data-h="'+esc(h)+'" style="max-width:900px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';box=app.querySelector("#sjtc");
+ var q=Object.fromEntries(new URLSearchParams(h.split("?")[1]||""));
+ load().then(async function(L){var f=L.f,db=L.db,u=L.user;
+  if(!u||!u.emailVerified){box.innerHTML='<p>আগে ভেরিফাইড ইমেইল দিয়ে <a href="#/profile">লগইন</a> করো।</p>';return;}
+  var me=await f.getDoc(f.doc(db,"users",u.uid)),p=me.exists()?me.data():{};
+  if(p.role!=="teacher"&&p.role!=="admin"){box.innerHTML='<p>🔒 এই পেজ শুধু শিক্ষকদের জন্য।</p><p><a href="#/">← হোম</a></p>';return;}
+  var adm=p.role==="admin";
+  if(!q.c){var cs=(await f.getDocs(adm?f.collection(db,"courses"):f.query(f.collection(db,"courses"),f.where("teacherUids","array-contains",u.uid)))).docs.filter(function(d){return!d.data().archived;});
+   box.innerHTML='<p><a href="#/">← হোম</a></p><h1>👩‍🏫 শিক্ষক ড্যাশবোর্ড</h1>'+(cs.length?cs.map(function(d){return'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/teacher?c='+encodeURIComponent(d.id)+'"><b>'+esc(d.data().title)+"</b><p>"+esc((LV[d.data().level]||[0,""])[1])+"</p></a>";}).join(""):'<p>📭 আপনাকে এখনো কোনো কোর্স দেওয়া হয়নি।</p>');
+   return;}
+  var cd=await f.getDoc(f.doc(db,"courses",q.c));
+  if(!cd.exists()||(!adm&&(cd.data().teacherUids||[]).indexOf(u.uid)<0)){box.innerHTML='<p>এই কোর্সটি তোমার জন্য নয়।</p><p><a href="#/teacher">← আমার কোর্স</a></p>';return;}
+  var course=cd.data(),today=new Date(Date.now()+6*36e5).toISOString().slice(0,10),date=/^\d{4}-\d{2}-\d{2}$/.test(q.d||"")?q.d:today;
+  var en=(await f.getDocs(f.query(f.collectionGroup(db,"enrollments"),f.where("courseId","==",q.c)))).docs;
+  var stu=en.map(function(d){return{uid:d.ref.parent.parent.id,name:d.data().sname||"নাম নেই"};}).sort(function(a,b){return a.name.localeCompare(b.name,"bn");});
+  var ad=await f.getDoc(f.doc(db,"attendance",q.c+"_"+date)),st={};
+  var old=ad.exists()?(ad.data().marks||{}):{};stu.forEach(function(s){st[s.uid]=old[s.uid]||"";});
+  var M=[["P","✅ উপস্থিত"],["A","❌ অনুপস্থিত"],["L","⏰ দেরি"],["E","📝 অনুমোদিত"]];
+  box.innerHTML='<p><a href="#/teacher">← আমার কোর্স</a></p><h1>'+esc(course.title)+'</h1><p>📅 তারিখ <input type="date" id="td" value="'+date+'"></p>'
+   +(stu.length?stu.map(function(s){return'<div class="card"><b>'+esc(s.name)+'</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+M.map(function(m){return'<button data-u="'+esc(s.uid)+'" data-m="'+m[0]+'" style="margin:0;padding:8px 10px;font-size:.9rem">'+m[1]+"</button>";}).join("")+"</div></div>";}).join("")+'<button id="ts" class="btn">💾 উপস্থিতি সেভ করো</button>':'<p>📭 এখনো কোনো শিক্ষার্থী ইনরোল করেনি।</p>');
+  var paint=function(){box.querySelectorAll("[data-u]").forEach(function(b){var on=st[b.dataset.u]===b.dataset.m;b.style.background=on?"#F4B400":"";b.style.color=on?"#17215E":"";b.style.fontWeight=on?"700":"";});};paint();
+  box.querySelector("#td").onchange=function(){location.hash="#/teacher?c="+encodeURIComponent(q.c)+"&d="+this.value;};
+  box.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){st[b.dataset.u]=st[b.dataset.u]===b.dataset.m?"":b.dataset.m;paint();};});
+  var sv=box.querySelector("#ts");if(sv)sv.onclick=function(){sv.disabled=true;var marks={};Object.keys(st).forEach(function(k){if(st[k])marks[k]=st[k];});
+   f.setDoc(f.doc(db,"attendance",q.c+"_"+date),{courseId:q.c,date:date,marks:marks,by:u.uid,at:f.serverTimestamp()}).then(function(){sheet({icon:"✅",title:"উপস্থিতি সেভ হয়েছে",one:1});sv.disabled=false;}).catch(function(e){sv.disabled=false;fail(e);});};
+ }).catch(function(e){if(box.isConnected)box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';});}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
