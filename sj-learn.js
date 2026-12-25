@@ -65,7 +65,10 @@ async function view(q){
  var les=await memo("l/"+q.c,function(){return f.getDocs(f.collection(db,"courses",q.c,"lessons")).then(function(s){return s.docs.map(function(d){return Object.assign({id:d.id,key:q.c+"/"+d.id},d.data());}).filter(function(x){return!x.archived;}).sort(function(a,b){return(a.no||0)-(b.no||0);});});});
  if(sub)les=les.filter(function(x){return!x.subject||nf(x.subject)===sub;});
  var chs=uniq(les.map(function(x){return x.chapter||"";}));
- if(q.ch===undefined)return out("অধ্যায় বাছাই করো",await grid(chs.map(function(ch){var a=les.filter(function(x){return(x.chapter||"")===ch;}),n=a.filter(function(x){return done[x.key];}).length;return card("ch:"+q.c+":"+ch,go({ch:ch}),mark(n,a.length),ch||"সাধারণ",prog(a,done));})));
+ if(q.ch===undefined){var title=(cs.find(function(c){return c.id===q.c;})||{}).title||"",full100=les.length&&les.every(function(x){return done[x.key];});
+  var r0=out("অধ্যায় বাছাই করো",(full100?'<button class="btn" id="sjcert">🎓 সার্টিফিকেট ডাউনলোড করো</button>':les.length?'<p>🎓 সব লেসন শেষ করলে সার্টিফিকেট পাবে ('+prog(les,done)+")</p>":"")+await grid(chs.map(function(ch){var a=les.filter(function(x){return(x.chapter||"")===ch;}),n=a.filter(function(x){return done[x.key];}).length;return card("ch:"+q.c+":"+ch,go({ch:ch}),mark(n,a.length),ch||"সাধারণ",prog(a,done));})));
+  if(full100)r0.cert={name:p.name||u.displayName||"শিক্ষার্থী",course:title+(sub&&sub!==title?" ("+sub+")":"")};
+  return r0;}
  var a=les.filter(function(x){return(x.chapter||"")===q.ch;});
  var bar='<div class="bar"><b style="width:'+(a.length?a.filter(function(x){return done[x.key];}).length*100/a.length:0)+'%"></b></div><p>'+prog(a,done)+"</p>";
  if(!q.ls)return out("লেসন বাছাই করো",bar+await grid(a.map(function(x){return card("ls:"+x.key,go({ls:x.id}),done[x.key]?"🟢":"⚪",x.topic||"লেসন",done[x.key]?"✅ সম্পন্ন":x.teacher||"",x.img);})));
@@ -93,6 +96,7 @@ function render(){
   if(/[?&]ls=/.test(h))back=url(c[c.length-1][1]);
   el.innerHTML='<p><a href="'+esc(back)+'">← পেছনে</a></p><div class="bc">'+c.map(function(x){return'<a href="'+esc(url(x[1]))+'">'+esc(x[0])+"</a>";}).join(" › ")+"</div><h1>"+esc(r.t)+"</h1>"+r.h;
   el.querySelectorAll(".ad button").forEach(function(bt){bt.onclick=function(){edit(bt.parentNode.dataset.k,bt.dataset.a);};});
+  var ct=el.querySelector("#sjcert");if(ct&&r.cert)ct.onclick=function(){certificate(r.cert);};
   var b=el.querySelector("#sjdone");if(b&&r.done)b.onclick=function(){b.disabled=true;r.done().then(function(){b.textContent="✅ সম্পন্ন হয়েছে";}).catch(function(e){b.disabled=false;b.textContent="সেভ হয়নি, আবার চাপো ("+(e.code||"error")+")";});};
  }).catch(function(e){var el=app.querySelector("#sjln");if(my===seq&&el)el.innerHTML='<p>লোড করা যায়নি ('+esc(e.code||e.message)+')। পেজ রিফ্রেশ করো।</p><p><a href="#/">হোম</a></p>';});}
 function shrink(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);
@@ -101,6 +105,14 @@ function shrink(file){return new Promise(function(ok,no){var im=new Image(),u=UR
   do{d=c.toDataURL("image/jpeg",q);q-=.1;}while(d.length>95000&&q>.3);URL.revokeObjectURL(u);ok(d);};
  im.onerror=no;im.src=u;});}
 function save(k,o){return load().then(function(L){return L.f.setDoc(L.f.doc(L.db,"settings",tid(k)),o,{merge:true});}).then(function(){delete cache[tid(k)];var b=document.querySelector("#sjln");if(b)b.dataset.h="";render();});}
+function certificate(c){
+ var v=document.createElement("canvas");v.width=1600;v.height=1130;var x=v.getContext("2d");
+ x.fillStyle="#FFFDF5";x.fillRect(0,0,1600,1130);x.strokeStyle="#F4B400";x.lineWidth=26;x.strokeRect(40,40,1520,1050);x.strokeStyle="#17215E";x.lineWidth=5;x.strokeRect(78,78,1444,974);
+ var t=function(s,y,size,col,w){x.fillStyle=col||"#17215E";x.font=(w||700)+" "+size+"px sans-serif";x.textAlign="center";x.fillText(s,800,y,1340);};
+ t("Study Jatra · স্টাডি যাত্রা",210,52);t("🎓 কোর্স সমাপনী সার্টিফিকেট",340,72,"#B98500");t("এই মর্মে জানানো যাচ্ছে যে",450,38,"#555",400);
+ t(c.name,570,84);t("সফলভাবে সব লেসন শেষ করেছে",670,38,"#555",400);t(c.course,780,60);
+ t("তারিখ: "+new Date().toLocaleDateString("bn-BD",{dateStyle:"long"}),900,36,"#555",400);t("এটি সরকারি বা স্বীকৃত একাডেমিক সনদ নয়।",1010,26,"#777",400);
+ var a=document.createElement("a");a.href=v.toDataURL("image/png");a.download="study-jatra-certificate.png";document.body.appendChild(a);a.click();a.remove();}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
