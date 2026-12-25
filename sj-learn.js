@@ -89,9 +89,11 @@ function render(){
  ["courses","admin"].forEach(function(n){if(location.hash.split("?")[0]==="#/"+n&&location.hash.indexOf("?")<0&&app.firstElementChild&&!app.querySelector("#sjgo"))app.insertAdjacentHTML("afterbegin",'<p id="sjgo"><a href="#/learn">📚 ধাপে ধাপে পড়ো'+(n==="admin"?" / থাম্বনেল যোগ করো":"")+' →</a></p>');});
  var hm=app.querySelector("#sjhm .foot");if(hm&&!app.querySelector("#sjblgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjblgo" style="text-align:center;margin-top:18px"><a href="#/blog">📰 ব্লগ ও পড়ার টিপস →</a></p>');
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
- if(hm&&!app.querySelector("#sjtgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjtgo" style="text-align:center"><a href="#/teacher">👩‍🏫 শিক্ষক প্যানেল →</a></p>');
+ if(hm&&!app.querySelector("#sjsugo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjsugo" style="text-align:center"><a href="#/setup">✏️ প্রোফাইল ঠিক করো</a></p>');
+ idBox(app);myNo();
+ if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
- var h=location.hash;if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ var h=location.hash;if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -221,6 +223,60 @@ function teacher(app,h){
   var sv=box.querySelector("#ts");if(sv)sv.onclick=function(){sv.disabled=true;var marks={};Object.keys(st).forEach(function(k){if(st[k])marks[k]=st[k];});
    f.setDoc(f.doc(db,"attendance",q.c+"_"+date),{courseId:q.c,date:date,marks:marks,by:u.uid,at:f.serverTimestamp()}).then(function(){sheet({icon:"✅",title:"উপস্থিতি সেভ হয়েছে",one:1});sv.disabled=false;}).catch(function(e){sv.disabled=false;fail(e);});};
  }).catch(function(e){if(box.isConnected)box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';});}
+/* ---- স্টুডেন্ট আইডি, প্রোফাইল ঠিক করা (#/setup), অ্যাডমিন সার্চ (#/students) ---- */
+var sid=function(n){return n?"SJ-"+String(n).padStart(6,"0"):"";},noP=null;
+function myNo(){return noP||(noP=load().then(function(L){var f=L.f,db=L.db,u=L.user;if(!u||!u.emailVerified){noP=null;return 0;}
+ var ur=f.doc(db,"users",u.uid),cr=f.doc(db,"counters","students");
+ return f.runTransaction(db,async function(tx){var s=await tx.get(ur);if(!s.exists())return 0;if(s.data().sjNo||s.data().role!=="student")return s.data().sjNo||0;
+  var c=await tx.get(cr),n=(c.exists()?c.data().n:0)+1;tx.set(cr,{n:n,uid:u.uid});tx.update(ur,{sjNo:n});return n;});}).catch(function(){noP=null;return 0;}));}
+function idBox(app){if(location.hash.split("?")[0]!=="#/profile"||!app.firstElementChild||app.querySelector("#sjid"))return;
+ load().then(function(L){if(!L.user||app.querySelector("#sjid")||location.hash.split("?")[0]!=="#/profile")return;
+  app.insertAdjacentHTML("afterbegin",'<div class="card" id="sjid"><b></b><p><a href="#/setup">✏️ পড়ার প্রোফাইল ঠিক করো →</a></p></div>');
+  myNo().then(function(n){var b=app.querySelector("#sjid b");if(b&&n)b.textContent="🪪 স্টুডেন্ট আইডি: "+sid(n);});});}
+async function setup(app){
+ if(app.querySelector("#sjsu"))return;
+ app.innerHTML='<section id="sjsu" style="max-width:520px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjsu");
+ try{var L=await load(),f=L.f,db=L.db,u=L.user;
+  if(!u||!u.emailVerified){box.innerHTML='<p>আগে <a href="#/profile">লগইন</a> করো।</p>';return;}
+  var ref=f.doc(db,"users",u.uid),me=await f.getDoc(ref),p=me.exists()?me.data():{},no=await myNo();
+  var W={name:p.name||u.displayName||"",phone:p.phone||"",level:p.level||"",group:p.group||"",school:p.school||"",target:p.target||"",goalMin:p.goalMin||10},step=0;
+  var F='style="width:100%;box-sizing:border-box;margin:0 0 12px;padding:14px;font-size:1rem"';
+  var steps=function(){return["me","level"].concat(GROUPED[W.level]?["group"]:[],["school","goal"]);};
+  var pick=function(k,list){return'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">'+list.map(function(o){var on=String(W[k])===String(o[0]);return'<button data-k="'+k+'" data-v="'+o[0]+'" style="margin:0;padding:18px 8px;border-radius:20px;font-size:1rem'+(on?";background:#F4B400;color:#17215E;font-weight:800":"")+'">'+o[1]+"<br>"+o[2]+"</button>";}).join("")+"</div>";};
+  var draw=function(){var all=steps(),c=all[step],h="";
+   if(c==="me")h='<h1>তোমার পরিচয়</h1><input data-i="name" maxlength="60" '+F+' placeholder="নাম" value="'+esc(W.name)+'"><input data-i="phone" type="tel" maxlength="15" '+F+' placeholder="মোবাইল (ঐচ্ছিক)" value="'+esc(W.phone)+'">';
+   if(c==="level")h="<h1>কোন ক্লাসে পড়ো?</h1>"+pick("level",Object.keys(LV).map(function(k){return[k,LV[k][0],LV[k][1]];}));
+   if(c==="group")h="<h1>তোমার বিভাগ?</h1>"+pick("group",Object.keys(GR).map(function(k){return[k,GR[k][0],GR[k][1]];}));
+   if(c==="school")h='<h1>প্রতিষ্ঠান ও লক্ষ্য</h1><input data-i="school" maxlength="80" '+F+' placeholder="স্কুল / কলেজ" value="'+esc(W.school)+'"><input data-i="target" maxlength="60" '+F+' placeholder="লক্ষ্য (যেমন: মেডিকেল)" value="'+esc(W.target)+'">';
+   if(c==="goal")h="<h1>দিনে কতক্ষণ পড়বে?</h1>"+pick("goalMin",[[5,"🌱","৫ মিনিট"],[10,"🌿","১০ মিনিট"],[15,"🌳","১৫ মিনিট"],[30,"🏆","৩০ মিনিট"]]);
+   box.innerHTML=(no?"<p>🪪 "+sid(no)+"</p>":"")+'<div class="bar" style="height:10px;background:var(--line);border-radius:9px"><div style="height:10px;border-radius:9px;background:#2DB36B;width:'+(step+1)*100/all.length+'%"></div></div>'+h
+    +'<button id="nx" class="btn" style="width:100%">'+(step===all.length-1?"💾 সেভ করো":"পরের ধাপ →")+'</button><p style="text-align:center"><a href="'+(step?"javascript:void 0":"#/profile")+'" id="bk">← পেছনে</a></p>';
+   box.querySelectorAll("[data-i]").forEach(function(i){i.oninput=function(){W[i.dataset.i]=i.value;};});
+   box.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){W[b.dataset.k]=b.dataset.v;draw();};});
+   box.querySelector("#bk").onclick=function(){if(step){step--;draw();return false;}};
+   box.querySelector("#nx").onclick=function(){if((c==="me"&&!W.name.trim())||(c==="level"&&!W.level)||(c==="group"&&!W.group))return sheet({icon:"⚠️",title:"এই ধাপটা পূরণ করো",one:1});
+    if(step<all.length-1){step++;return draw();}
+    var btn=this;btn.disabled=true;
+    f.updateDoc(ref,{name:W.name.trim(),phone:W.phone.trim(),level:W.level,group:GROUPED[W.level]?W.group:"",school:W.school.trim(),target:W.target.trim(),goalMin:Number(W.goalMin),onboarded:true}).then(function(){location.hash="#/";location.reload();}).catch(function(e){btn.disabled=false;fail(e);});};};
+  draw();
+ }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
+var norm=function(x){return nf(x).toLowerCase().replace(/[০-৯]/g,function(d){return"০১২৩৪৫৬৭৮৯".indexOf(d);});};
+async function students(app){
+ if(app.querySelector("#sjst"))return;
+ app.innerHTML='<section id="sjst" style="max-width:700px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjst");
+ try{var L=await load(),f=L.f,db=L.db,u=L.user,me=u&&await f.getDoc(f.doc(db,"users",u.uid));
+  if(!me||!me.exists()||me.data().role!=="admin"){box.innerHTML='<p>🔒 শুধু অ্যাডমিন।</p><p><a href="#/">← হোম</a></p>';return;}
+  var all=(await f.getDocs(f.collection(db,"users"))).docs.map(function(d){var x=d.data();
+   return{id:d.id,x:x,key:norm([d.id,sid(x.sjNo),x.sjNo,x.name,x.email,x.phone,x.school,x.target,(LV[x.level]||[0,""])[1]].join(" | "))};}).sort(function(a,b){return(a.x.sjNo||1e9)-(b.x.sjNo||1e9);});
+  box.innerHTML='<p><a href="#/admin">← অ্যাডমিন</a></p><h1>🔍 শিক্ষার্থী খোঁজো</h1><input id="sq" style="width:100%;box-sizing:border-box;padding:14px;font-size:1rem" placeholder="আইডি, নাম, ইমেইল, মোবাইল, স্কুল…"><div id="sr"></div>';
+  var sr=box.querySelector("#sr");
+  var draw=function(){var q=norm(box.querySelector("#sq").value.trim()),list=all.filter(function(a){return a.key.indexOf(q)>-1;});
+   sr.innerHTML="<p>"+list.length+" জন"+(list.length>50?" (প্রথম ৫০ দেখানো হচ্ছে)":"")+"</p>"+list.slice(0,50).map(function(a){var x=a.x;return'<div class="card"><b>'+esc(sid(x.sjNo)||"আইডি এখনো হয়নি")+" · "+esc(x.name)+"</b><p>"+[x.email,x.phone,(LV[x.level]||[0,""])[1],x.school].filter(Boolean).map(esc).join("<br>")+'</p><button data-id="'+esc(a.id)+'">বিস্তারিত</button><div></div></div>';}).join("");
+   sr.querySelectorAll("[data-id]").forEach(function(b){b.onclick=async function(){var out=b.nextElementSibling,a=all.find(function(z){return z.id===b.dataset.id;});
+    try{var rs=(await f.getDocs(f.collection(db,"users",a.id,"results"))).docs.map(function(d){return d.data();}).sort(function(m,n){return((n.at&&n.at.seconds)||0)-((m.at&&m.at.seconds)||0);});
+     out.innerHTML="<p>✅ লেসন শেষ: "+(a.x.doneLessons||[]).length+"<br>📝 পরীক্ষা: "+rs.length+"</p>"+rs.slice(0,5).map(function(r){return"<p>"+esc(r.title)+": "+esc(r.score)+"/"+esc(r.total)+"</p>";}).join("");}catch(e){out.textContent="লোড হয়নি";}};});};
+  box.querySelector("#sq").oninput=draw;draw();
+ }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
