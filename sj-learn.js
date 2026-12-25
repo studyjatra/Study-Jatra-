@@ -86,7 +86,9 @@ function render(){
  extras(app);
  app.querySelectorAll('#sjhm a.hc[href^="#/courses"]').forEach(function(a){a.setAttribute("href","#/learn");});
  ["courses","admin"].forEach(function(n){if(location.hash.split("?")[0]==="#/"+n&&location.hash.indexOf("?")<0&&app.firstElementChild&&!app.querySelector("#sjgo"))app.insertAdjacentHTML("afterbegin",'<p id="sjgo"><a href="#/learn">📚 ধাপে ধাপে পড়ো'+(n==="admin"?" / থাম্বনেল যোগ করো":"")+' →</a></p>');});
- var h=location.hash;if(!/^#\/learn(\?|$)/.test(h))return;
+ var hm=app.querySelector("#sjhm .foot");if(hm&&!app.querySelector("#sjblgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjblgo" style="text-align:center;margin-top:18px"><a href="#/blog">📰 ব্লগ ও পড়ার টিপস →</a></p>');
+ if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
+ var h=location.hash;if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -113,6 +115,31 @@ function certificate(c){
  t(c.name,570,84);t("সফলভাবে সব লেসন শেষ করেছে",670,38,"#555",400);t(c.course,780,60);
  t("তারিখ: "+new Date().toLocaleDateString("bn-BD",{dateStyle:"long"}),900,36,"#555",400);t("এটি সরকারি বা স্বীকৃত একাডেমিক সনদ নয়।",1010,26,"#777",400);
  var a=document.createElement("a");a.href=v.toDataURL("image/png");a.download="study-jatra-certificate.png";document.body.appendChild(a);a.click();a.remove();}
+/* ---- ব্লগ (#/blog): pages কালেকশনে blog_* ডকুমেন্ট ---- */
+var CATS=["পড়ার টিপস","পরীক্ষার প্রস্তুতি","SSC","HSC","অ্যাডমিশন","ইংরেজি","ICT","ক্যারিয়ার","শিক্ষা সংবাদ"];
+async function blog(app,h){
+ var box=app.querySelector("#sjbl");if(box&&box.dataset.h===h)return;
+ app.innerHTML='<section id="sjbl" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';box=app.querySelector("#sjbl");
+ try{var q=Object.fromEntries(new URLSearchParams(h.split("?")[1]||"")),L=await load(),f=L.f,db=L.db,u=L.user,admin=false;
+  if(u)try{var d=await f.getDoc(f.doc(db,"users",u.uid));admin=d.exists()&&d.data().role==="admin";}catch(e){}
+  var all=(await f.getDocs(f.collection(db,"pages"))).docs.filter(function(d){return d.id.indexOf("blog_")===0;}).map(function(d){return Object.assign({id:d.id},d.data());}).sort(function(a,b){return b.id.localeCompare(a.id);});
+  if(location.hash!==h||!box.isConnected)return;
+  var x=all.find(function(a){return a.id===q.p;}),img=function(a){return okU(a.img)?'<img alt="" src="'+esc(a.img)+'" style="width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover">':"";};
+  var F='style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;font-size:1rem"';
+  if(q.edit&&admin){var o=all.find(function(a){return a.id===q.edit;})||{},pic=o.img||"";
+   box.innerHTML='<p><a href="#/blog">← ব্লগ</a></p><h1>'+(o.id?"লেখা সম্পাদনা":"নতুন লেখা")+'</h1><input id="bt" '+F+' placeholder="শিরোনাম" value="'+esc(o.title)+'"><select id="bc" '+F+'>'+CATS.map(function(c){return"<option"+(c===o.cat?" selected":"")+">"+c+"</option>";}).join("")+'</select><textarea id="bb" rows="12" '+F+' placeholder="পুরো লেখা">'+esc(o.body)+'</textarea><p><label>কভার ছবি <input id="bi" type="file" accept="image/*"></label></p><button id="bs">প্রকাশ করো</button>';
+   box.querySelector("#bi").onchange=function(){if(this.files[0])shrink(this.files[0]).then(function(r){pic=r;}).catch(fail);};
+   box.querySelector("#bs").onclick=function(){var btn=this,t=box.querySelector("#bt").value.trim(),b=box.querySelector("#bb").value.trim();
+    if(!t||!b)return sheet({icon:"⚠️",title:"শিরোনাম ও লেখা দুটোই দাও",one:1});btn.disabled=true;
+    f.setDoc(f.doc(db,"pages",o.id||"blog_"+Date.now()),{title:t.slice(0,150),body:b,cat:box.querySelector("#bc").value,img:pic}).then(function(){location.hash="#/blog";}).catch(function(e){btn.disabled=false;fail(e);});};
+  }else if(x){
+   box.innerHTML='<p><a href="#/blog">← ব্লগ</a></p>'+img(x)+'<p>'+esc(x.cat)+" · "+Math.max(1,Math.round(String(x.body).split(/\s+/).length/150))+' মিনিটের পড়া</p><h1>'+esc(x.title)+'</h1><div class="card" style="white-space:pre-wrap">'+esc(x.body)+"</div>"+(admin?'<p><a href="#/blog?edit='+x.id+'">✏️ সম্পাদনা</a></p><button id="bd">🗑️ মুছে ফেলো</button>':"");
+   var del=box.querySelector("#bd");if(del)del.onclick=function(){sheet({icon:"🗑️",title:"লেখাটি স্থায়ীভাবে মুছবে?",ok:"মুছে ফেলো"}).then(function(y){if(y)f.deleteDoc(f.doc(db,"pages",x.id)).then(function(){location.hash="#/blog";}).catch(fail);});};
+  }else{
+   var list=all.filter(function(a){return!q.cat||a.cat===q.cat;});
+   box.innerHTML='<p><a href="#/">← হোম</a></p><h1>📰 ব্লগ ও পড়ার টিপস</h1>'+(admin?'<p><a href="#/blog?edit=new">➕ নতুন লেখা</a></p>':"")+'<p>'+[""].concat(CATS.filter(function(c){return all.some(function(a){return a.cat===c;});})).map(function(c){return'<a href="#/blog'+(c?"?cat="+encodeURIComponent(c):"")+'" style="margin-right:12px;display:inline-block">'+(c||"সব")+"</a>";}).join("")+"</p>"
+    +(list.length?list.map(function(a){return'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/blog?p='+a.id+'">'+img(a)+"<h2>"+esc(a.title)+"</h2><p>"+esc(a.cat)+"</p></a>";}).join(""):"<p>📭 এখনো কোনো লেখা নেই।</p>");}
+ }catch(e){if(box.isConnected)box.innerHTML='<p>ব্লগ লোড হয়নি ('+esc(e.code||e.message)+')</p><p><a href="#/">হোম</a></p>';}}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
