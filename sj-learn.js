@@ -88,7 +88,8 @@ function render(){
  ["courses","admin"].forEach(function(n){if(location.hash.split("?")[0]==="#/"+n&&location.hash.indexOf("?")<0&&app.firstElementChild&&!app.querySelector("#sjgo"))app.insertAdjacentHTML("afterbegin",'<p id="sjgo"><a href="#/learn">📚 ধাপে ধাপে পড়ো'+(n==="admin"?" / থাম্বনেল যোগ করো":"")+' →</a></p>');});
  var hm=app.querySelector("#sjhm .foot");if(hm&&!app.querySelector("#sjblgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjblgo" style="text-align:center;margin-top:18px"><a href="#/blog">📰 ব্লগ ও পড়ার টিপস →</a></p>');
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
- var h=location.hash;if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
+ var h=location.hash;if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -140,6 +141,33 @@ async function blog(app,h){
    box.innerHTML='<p><a href="#/">← হোম</a></p><h1>📰 ব্লগ ও পড়ার টিপস</h1>'+(admin?'<p><a href="#/blog?edit=new">➕ নতুন লেখা</a></p>':"")+'<p>'+[""].concat(CATS.filter(function(c){return all.some(function(a){return a.cat===c;});})).map(function(c){return'<a href="#/blog'+(c?"?cat="+encodeURIComponent(c):"")+'" style="margin-right:12px;display:inline-block">'+(c||"সব")+"</a>";}).join("")+"</p>"
     +(list.length?list.map(function(a){return'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/blog?p='+a.id+'">'+img(a)+"<h2>"+esc(a.title)+"</h2><p>"+esc(a.cat)+"</p></a>";}).join(""):"<p>📭 এখনো কোনো লেখা নেই।</p>");}
  }catch(e){if(box.isConnected)box.innerHTML='<p>ব্লগ লোড হয়নি ('+esc(e.code||e.message)+')</p><p><a href="#/">হোম</a></p>';}}
+/* ---- পোর্টফোলিও (#/portfolio): প্রাইভেট, নিজের ডেটা থেকে ---- */
+async function portfolio(app,h){
+ if(app.querySelector("#sjpf"))return;
+ app.innerHTML='<section id="sjpf" style="max-width:900px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjpf");
+ try{var L=await load(),f=L.f,db=L.db,u=L.user;
+  if(!u||!u.emailVerified){box.innerHTML='<p>আগে ভেরিফাইড ইমেইল দিয়ে <a href="#/profile">লগইন</a> করো।</p>';return;}
+  var ref=f.doc(db,"users",u.uid),me=await f.getDoc(ref),p=me.exists()?me.data():{},pf=p.portfolio||{},done=p.doneLessons||[];
+  var rs=(await f.getDocs(f.collection(db,"users",u.uid,"results"))).docs.map(function(d){return d.data();}).filter(function(r){return r.total>0;});
+  var ids=uniq(done.map(function(k){return k.split("/")[0];}));
+  var courses=(await Promise.all(ids.map(async function(id){try{var c=await f.getDoc(f.doc(db,"courses",id));if(!c.exists())return null;
+    var ls=(await f.getDocs(f.collection(db,"courses",id,"lessons"))).docs.filter(function(d){return!d.data().archived;});
+    var n=ls.filter(function(d){return done.indexOf(id+"/"+d.id)>-1;}).length;return ls.length?{title:c.data().title||"কোর্স",n:n,t:ls.length}:null;}catch(e){return null;}}))).filter(Boolean);
+  if(!box.isConnected)return;
+  var pct=rs.map(function(r){return Math.max(0,r.score*100/r.total);}),avg=pct.length?Math.round(pct.reduce(function(a,b){return a+b;},0)/pct.length):0;
+  var full=courses.filter(function(c){return c.n===c.t;}),name=p.name||u.displayName||"শিক্ষার্থী",bn=function(n){return n.toLocaleString("bn-BD");};
+  var stat=function(i,n,t){return'<div class="card" style="text-align:center;margin:0"><div style="font-size:2rem">'+i+'</div><b style="font-size:1.4rem">'+n+'</b><div>'+t+'</div></div>';};
+  var badges=[[done.length>=1,"🌱","প্রথম লেসন"],[done.length>=10,"📚","১০টি লেসন"],[rs.length>=1,"📝","প্রথম পরীক্ষা"],[rs.length>=10,"🔥","১০টি পরীক্ষা"],[pct.some(function(x){return x>=90;}),"👑","৯০%+ স্কোর"],[full.length>=1,"🎓","কোর্স সম্পন্ন"]].filter(function(b){return b[0];});
+  var F='style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;font-size:1rem"';
+  box.innerHTML='<p><a href="#/">← হোম</a></p><h1>🧑‍🎓 '+esc(name)+'</h1><p>'+esc((LV[p.level]||[0,""])[1])+(p.school?" · "+esc(p.school):"")+'<br>🔒 প্রাইভেট: অন্য শিক্ষার্থীরা দেখতে পায় না</p>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+stat("✅",bn(done.length),"লেসন শেষ")+stat("📝",bn(rs.length),"পরীক্ষা")+stat("🎯",pct.length?bn(avg)+"%":"–","গড় স্কোর")+stat("🎓",bn(full.length),"কোর্স সম্পন্ন")+'</div>'
+   +'<h2>🏅 অর্জন</h2><p>'+(badges.length?badges.map(function(b){return'<span class="card" style="display:inline-block;margin:0 8px 8px 0">'+b[1]+" "+b[2]+"</span>";}).join(""):"প্রথম লেসন শেষ করলেই প্রথম ব্যাজ পাবে।")+'</p>'
+   +'<h2>📘 আমার কোর্স</h2>'+(courses.length?courses.map(function(c,i){return'<div class="card"><b>'+esc(c.title)+'</b><p>'+bn(c.n)+" / "+bn(c.t)+" লেসন</p>"+(c.n===c.t?'<button data-c="'+i+'">🎓 সার্টিফিকেট</button>':"")+"</div>";}).join(""):'<p>📭 এখনো কোনো কোর্স শুরু করোনি। <a href="#/learn">শুরু করো →</a></p>')
+   +'<h2>✍️ আমার সম্পর্কে</h2><textarea id="pa" rows="3" maxlength="500" '+F+' placeholder="নিজের পরিচয় ও লক্ষ্য">'+esc(pf.about)+'</textarea><input id="ps" maxlength="200" '+F+' placeholder="দক্ষতা (যেমন: গণিত, টাইপিং)" value="'+esc(pf.skills)+'"><textarea id="pp" rows="3" maxlength="800" '+F+' placeholder="প্রজেক্ট বা কাজ">'+esc(pf.projects)+'</textarea><button id="pv" class="btn">সেভ করো</button>';
+  box.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){certificate({name:name,course:courses[b.dataset.c].title});};});
+  box.querySelector("#pv").onclick=function(){var b=this;b.disabled=true;
+   f.updateDoc(ref,{portfolio:{about:box.querySelector("#pa").value.trim(),skills:box.querySelector("#ps").value.trim(),projects:box.querySelector("#pp").value.trim()}}).then(function(){b.textContent="✅ সেভ হয়েছে";b.disabled=false;}).catch(function(e){b.disabled=false;fail(e);});};
+ }catch(e){if(box.isConnected)box.innerHTML='<p>পোর্টফোলিও লোড হয়নি ('+esc(e.code||e.message)+')</p><p><a href="#/">হোম</a></p>';}}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
