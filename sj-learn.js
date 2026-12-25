@@ -80,6 +80,7 @@ async function view(q){
  return r;}
 function render(){
  var app=document.getElementById("app");if(!app)return;
+ extras(app);
  app.querySelectorAll('#sjhm a.hc[href^="#/courses"]').forEach(function(a){a.setAttribute("href","#/learn");});
  ["courses","admin"].forEach(function(n){if(location.hash.split("?")[0]==="#/"+n&&location.hash.indexOf("?")<0&&app.firstElementChild&&!app.querySelector("#sjgo"))app.insertAdjacentHTML("afterbegin",'<p id="sjgo"><a href="#/learn">📚 ধাপে ধাপে পড়ো'+(n==="admin"?" / থাম্বনেল যোগ করো":"")+' →</a></p>');});
  var h=location.hash;if(!/^#\/learn(\?|$)/.test(h))return;
@@ -100,11 +101,61 @@ function shrink(file){return new Promise(function(ok,no){var im=new Image(),u=UR
   do{d=c.toDataURL("image/jpeg",q);q-=.1;}while(d.length>95000&&q>.3);URL.revokeObjectURL(u);ok(d);};
  im.onerror=no;im.src=u;});}
 function save(k,o){return load().then(function(L){return L.f.setDoc(L.f.doc(L.db,"settings",tid(k)),o,{merge:true});}).then(function(){delete cache[tid(k)];var b=document.querySelector("#sjln");if(b)b.dataset.h="";render();});}
-var fail=function(e){alert("সেভ হয়নি: "+(e&&(e.code||e.message)||"ছবি পড়া যায়নি"));};
+function sheet(o){return new Promise(function(done){
+ var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
+ var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
+ d.innerHTML='<div role="dialog" aria-modal="true" style="background:var(--card,#fff);color:inherit;width:100%;max-width:480px;box-sizing:border-box;border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));text-align:center">'
+  +'<div style="font-size:2.6rem">'+o.icon+'</div><h2 style="margin:6px 0 14px">'+esc(o.title)+"</h2>"
+  +(o.input?'<input maxlength="80" placeholder="'+esc(o.input)+'" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:2px solid var(--line,#ccc);margin:0 0 14px;font-size:1rem">':"")
+  +'<div style="display:flex;gap:10px">'+(o.one?"":'<button data-n style="'+b+'background:var(--line,#ddd);color:inherit">বাতিল</button>')+'<button data-y style="'+b+'background:#F4B400;color:#17215E">'+esc(o.ok||"ঠিক আছে")+"</button></div></div>";
+ document.body.appendChild(d);var inp=d.querySelector("input");if(inp)inp.focus();
+ var close=function(v){d.remove();done(v);};
+ d.onclick=function(e){if(e.target===d||e.target.hasAttribute("data-n"))close(null);else if(e.target.hasAttribute("data-y"))close(inp?inp.value:true);};});}
+var fail=function(e){sheet({icon:"⚠️",title:"সেভ হয়নি: "+(e&&(e.code||e.message)||"ছবি পড়া যায়নি"),one:1});};
 function edit(k,a){
- if(a==="del")return confirm("এই কার্ডের ছবি ও লেখা মুছবে?")&&save(k,{img:"",cap:""}).catch(fail);
- if(a==="cap"){var t=prompt("কার্ডের নিচে কী লেখা থাকবে? (যেমন শিক্ষকের নাম)");return t!==null&&save(k,{cap:t.trim().slice(0,80)}).catch(fail);}
+ if(a==="del")return sheet({icon:"🗑️",title:"ছবি ও লেখা মুছবে?",ok:"মুছে ফেলো"}).then(function(y){if(y)return save(k,{img:"",cap:""}).catch(fail);});
+ if(a==="cap")return sheet({icon:"✏️",title:"কার্ডের নিচের লেখা",input:"যেমন: শিক্ষকের নাম",ok:"সেভ করো"}).then(function(t){if(t!==null)return save(k,{cap:t.trim().slice(0,80)}).catch(fail);});
  var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){if(i.files[0])shrink(i.files[0]).then(function(d){return save(k,{img:d});}).catch(fail);};i.click();}
+/* ---- র‍্যাঙ্ক ব্যাজ, স্প্ল্যাশ চালু/বন্ধ, CQ একসঙ্গে যোগ ---- */
+var st=document.createElement("style");
+st.textContent=".lr .rk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#FFE9A8,#F4B400);color:#17215E;font-weight:800;font-size:1.1rem;box-shadow:0 3px 0 #0003}.lr .tier{font-size:1.2rem;margin-left:6px}";
+document.head.appendChild(st);
+var off=document.createElement("style");off.textContent=".sjsp{display:none!important}";
+var ls=function(k,v){try{return v===undefined?localStorage[k]:(localStorage[k]=v);}catch(e){}};
+if(ls("sjNoSplash")==="1")document.head.appendChild(off);
+var sp=memo.bind(null,"ui",function(){return load().then(function(L){return L.f.getDoc(L.f.doc(L.db,"settings","ui"));}).then(function(d){var x=d.exists()&&d.data()||{};ls("sjNoSplash",x.splash===false?"1":"0");return x;});});
+sp().catch(function(){});
+function parseCQ(text){return String(text).normalize("NFC").split(/^\s*-{3,}\s*$/m).map(function(bl){
+ var stem=[],parts=[],cur=null,ans=false;
+ bl.split("\n").forEach(function(l){l=l.trim();if(!l)return;var m=l.match(/^\(?([কখগঘ])\s*[).।:]\s*(.*)$/),a=l.match(/^উত্তর\s*[:ঃ]\s*(.*)$/);
+  if(m){cur={q:m[2],m:"কখগঘ".indexOf(m[1])+1,a:""};parts.push(cur);ans=false;}
+  else if(a&&cur){cur.a=a[1];ans=true;}
+  else if(cur){var k=ans?"a":"q";cur[k]=(cur[k]+"\n"+l).trim();}
+  else stem.push(l.replace(/^উদ্দীপক\s*[:ঃ]\s*/,""));});
+ return{stem:stem.join("\n").trim(),parts:parts};}).filter(function(x){return x.stem||x.parts.length;});}
+window.sjParseCQ=parseCQ;
+var busy="";
+async function addCQ(id,app){
+ var L=await load(),f=L.f,db=L.db,e=await f.getDoc(f.doc(db,"exams",id));
+ if(!e.exists()||e.data().kind!=="cq"||app.querySelector("#sjcq")||location.hash.indexOf("qs="+id)<0)return;
+ app.insertAdjacentHTML("beforeend",'<div class="card" id="sjcq"><h2>📋 একসঙ্গে CQ যোগ</h2><p>প্রথমে উদ্দীপক, তারপর ক. খ. গ. ঘ. আলাদা লাইনে। চাইলে প্রশ্নের নিচে "উত্তর:" দাও। দুটি সৃজনশীলের মাঝে --- লেখো।</p><textarea rows="10" style="width:100%;box-sizing:border-box"></textarea><button>যোগ করো</button></div>');
+ var box=app.querySelector("#sjcq"),btn=box.querySelector("button");
+ btn.onclick=async function(){var list=parseCQ(box.querySelector("textarea").value);
+  if(!list.length||list.some(function(x){return!x.stem||!x.parts.length||x.parts.some(function(p){return!p.q;});}))return sheet({icon:"⚠️",title:"ফরম্যাট মেলেনি। উদ্দীপক ও ক. খ. অংশ দেখে নাও।",one:1});
+  btn.disabled=true;var n=0;
+  try{var col=f.collection(db,"exams",id,"qs"),have=(await f.getDocs(col)).size;
+   for(;n<list.length;n++)await f.setDoc(f.doc(col),{no:have+n+1,stem:list[n].stem,simg:"",parts:list[n].parts});
+   await f.updateDoc(f.doc(db,"exams",id),{count:have+n});
+   await sheet({icon:"✅",title:n+"টি সৃজনশীল যোগ হয়েছে",one:1});location.reload();
+  }catch(err){btn.disabled=false;sheet({icon:"⚠️",title:n+"টি যোগ হয়েছে, বাকিটা হয়নি ("+(err.code||err.message)+")",one:1});}};}
+function extras(app){
+ app.querySelectorAll(".lr b").forEach(function(b){if(b.dataset.t)return;b.dataset.t=1;var n=parseFloat(b.textContent);b.insertAdjacentHTML("afterend",'<span class="tier">'+(n>=90?"👑":n>=75?"💎":n>=50?"⭐":"🌱")+"</span>");});
+ var h=location.hash,q=h.match(/^#\/admin\?qs=([^&]+)/);
+ if(q&&app.firstElementChild&&busy!==h){busy=h;addCQ(q[1],app).catch(function(){}).then(function(){busy="";});}
+ if(h==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjsw")){
+  app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p><label id="sjsw"><input type="checkbox"> অ্যাপ খোলার অ্যানিমেশন (স্প্ল্যাশ) চালু</label></p>');
+  var c=app.querySelector("#sjsw input");c.checked=ls("sjNoSplash")!=="1";
+  c.onchange=function(){load().then(function(L){return L.f.setDoc(L.f.doc(L.db,"settings","ui"),{splash:c.checked},{merge:true});}).then(function(){ls("sjNoSplash",c.checked?"0":"1");if(c.checked)off.remove();else document.head.appendChild(off);delete cache.ui;}).catch(function(e){c.checked=!c.checked;fail(e);});};}}
 var root=document.getElementById("app")||document.body;
 new MutationObserver(render).observe(root,{childList:true,subtree:true});
 window.addEventListener("hashchange",function(){setTimeout(render,60);});render();
