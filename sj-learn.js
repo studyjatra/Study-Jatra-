@@ -31,15 +31,36 @@ function menu(icon,title,items){return new Promise(function(ok){var d=pop(icon,t
  d.addEventListener("click",function(e){var v=e.target.dataset.v;if(v){d.remove();ok(v);}else if(e.target===d||e.target.hasAttribute("data-x0"))ok(null);});});}
 function add(kind,c){
  if(kind==="paper")return menu("➕","কোন পত্র যোগ করবে?",[["১ম পত্র","১ম পত্র"],["২য় পত্র","২য় পত্র"]]).then(async function(n){if(!n)return;try{var L=await load();await L.f.addDoc(L.f.collection(L.db,"subjects"),{name:base(c.sub)+" "+n,level:c.l,group:c.g});redraw();}catch(e){fail(e);}});
- var F=kind==="class"?[["topic","ক্লাসের নাম (টপিক)"],["chapter","অধ্যায়"],["youtube","YouTube লিংক"],["teacher","শিক্ষকের নাম"]]:[["name","বিষয়ের নাম"]];
- var d=pop("➕",kind==="class"?"নতুন ক্লাস":"নতুন বিষয়",F.map(function(x){return'<input name="'+x[0]+'" placeholder="'+x[1]+'" maxlength="200">';}).join("")+'<button class="ok">যোগ করো</button>');
+ var F=[["name","বিষয়ের নাম"]];
+ var d=pop("➕","নতুন বিষয়",F.map(function(x){return'<input name="'+x[0]+'" placeholder="'+x[1]+'" maxlength="200">';}).join("")+'<button class="ok">যোগ করো</button>');
  var b=d.querySelector(".ok");b.onclick=async function(){var v={};d.querySelectorAll("input").forEach(function(i){v[i.name]=i.value.trim();});
   if(!v[F[0][0]])return d.querySelector("input").focus();b.disabled=true;
   try{var L=await load(),f=L.f,db=L.db;
-   if(kind!=="class")await f.addDoc(f.collection(db,"subjects"),{name:v.name,level:c.l,group:c.g});
-   else{var cid=c.course;if(!cid)cid=c.course=(await f.addDoc(f.collection(db,"courses"),{title:c.sub+" ক্লাস",subject:c.sub,level:c.l,group:c.g,desc:"",at:f.serverTimestamp()})).id;
-    await f.addDoc(f.collection(db,"courses",cid,"lessons"),Object.assign(v,{subject:c.sub,no:Date.now(),at:f.serverTimestamp()}));}
+   await f.addDoc(f.collection(db,"subjects"),{name:v.name,level:c.l,group:c.g});
    d.remove();redraw();}catch(e){b.disabled=false;b.textContent="সেভ হয়নি ("+(e.code||e.message)+")";}};}
+function classForm(c,T,n){
+ var x=n<0?{}:T.list[n],m=n<0?{}:T.meta[n];
+ var inp=function(k,label,hint){return"<label>"+label+'<input name="'+k+'" value="'+esc(x[k]||"")+'" placeholder="'+hint+'"></label>';};
+ var quiz=T.ex.map(function(e){var on=n>=0&&(m.ex?m.ex.indexOf(e.id)>-1:x.topic&&nf(e.title).indexOf(nf(x.topic))>-1);return'<label class="chk"><input type="checkbox" value="'+esc(e.id)+'"'+(on?" checked":"")+"> "+esc(e.title)+"</label>";}).join("");
+ var d=pop("🎬",n<0?"নতুন ক্লাস":"ক্লাস সম্পাদনা",
+  inp("title","🏷️ ক্লাসের টাইটেল *","যেমন: ক্লাস ১ — নেটওয়ার্ক পরিচিতি")+inp("topic","📌 টপিকের নাম","যেমন: নেটওয়ার্ক টপোলজি")+inp("chapter","📚 অধ্যায়","যেমন: অধ্যায় ২")+inp("teacher","👨‍🏫 শিক্ষকের নাম","যেমন: রাকিব স্যার")
+  +inp("youtube","▶️ ভিডিও (YouTube লিংক)","https://youtu.be/...")+inp("pdf","📄 PDF (Google Drive লিংক)","https://drive.google.com/...")
+  +"<label>📝 ছোট নোট<textarea name=\"note\" rows=\"3\">"+esc(x.note||"")+"</textarea></label>"
+  +'<div class="qz"><b>❓ এই ক্লাসের কুইজ</b>'+(quiz||"<p>এই বিষয়ে এখনো কোনো কুইজ নেই।</p>")+'<a href="#/admin" data-x0>＋ নতুন কুইজ বানাও</a></div><p class="er"></p><button class="ok">সেভ করো</button>');
+ var b=d.querySelector(".ok"),er=d.querySelector(".er");
+ b.onclick=async function(){var v={};d.querySelectorAll("input[name],textarea").forEach(function(i){v[i.name]=i.value.trim();});
+  if(!v.title&&!v.topic)return er.textContent="ক্লাসের টাইটেল লিখো।";
+  if(v.youtube&&!yid(v.youtube))return er.textContent="ভিডিও লিংকটি সঠিক YouTube লিংক নয়।";
+  if(v.pdf&&!/^https:\/\//.test(v.pdf))return er.textContent="PDF লিংক https:// দিয়ে শুরু হতে হবে।";
+  if(!v.topic)v.topic=v.title;if(!v.title)v.title=v.topic;
+  b.disabled=true;
+  try{var L=await load(),f=L.f,db=L.db,key=x.key;
+   if(n<0){var cid=c.course;if(!cid)cid=c.course=(await f.addDoc(f.collection(db,"courses"),{title:c.sub+" ক্লাস",subject:c.sub,level:c.l,group:c.g,desc:"",at:f.serverTimestamp()})).id;
+    var ref=await f.addDoc(f.collection(db,"courses",cid,"lessons"),Object.assign(v,{subject:c.sub,no:Date.now(),at:f.serverTimestamp()}));key=cid+"/"+ref.id;
+    x=Object.assign({cid:cid,id:ref.id,key:key},v);n=0;T={list:[x],meta:[{}],ex:T.ex};}
+   else await f.updateDoc(f.doc(db,"courses",x.cid,"lessons",x.id),v);
+   if(T.ex.length)await f.setDoc(f.doc(db,"settings",tid("ls:"+key)),{ex:[].map.call(d.querySelectorAll(".chk input:checked"),function(i){return i.value;})},{merge:true});
+   d.remove();redraw();}catch(e){b.disabled=false;er.textContent="সেভ হয়নি ("+(e.code||e.message)+")";}};}
 function topicExam(T,n){var x=T.list[n],m=T.meta[n],linked=T.ex.filter(function(e){return m.ex?m.ex.indexOf(e.id)>-1:x.topic&&nf(e.title).indexOf(nf(x.topic))>-1;});
  var h=linked.map(function(e){var r=T.taken[e.id];return'<a class="it" href="#/exam?id='+encodeURIComponent(e.id)+'">'+esc(e.title)+"<small>"+(r?"✅ দিয়েছ, স্কোর "+esc(r.score)+" / "+esc(r.total):"এখনো দাওনি, শুরু করো")+"</small></a>";}).join("")||"<p>এই টপিকে এখনো পরীক্ষা যোগ হয়নি।</p>";
  if(T.admin)h+='<button class="it" data-link>＋ পরীক্ষা যুক্ত করো</button>';
@@ -53,6 +74,7 @@ var pst=document.createElement("style");pst.textContent="#sjln .g{gap:14px 12px}
 +"#sjln .ln{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin:10px 0;box-shadow:var(--sh)}#sjln .ln a{display:flex;gap:10px;align-items:center;flex:1;min-width:0;color:inherit;text-decoration:none}#sjln .ln img,#sjln .ln .ph{width:108px;flex:none;aspect-ratio:16/9;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center}#sjln .ln .ph svg{width:24px;height:24px}#sjln .tx{min-width:0}#sjln .tx b,#sjln .tx small{display:block}#sjln .tx small{color:var(--mut)}"
 +"#sjln .xm{flex:none;width:58px;padding:0;background:none;color:inherit;box-shadow:none}#sjln .xm svg{display:block;box-sizing:border-box;width:44px;height:44px;margin:0 auto;padding:10px;border-radius:50%;background:linear-gradient(145deg,#FFD55C,#F4B400);color:#17215E;box-shadow:0 4px 10px -3px #F4B400}#sjln .xm.ok svg{background:linear-gradient(145deg,#35C777,#16834A);color:#fff}#sjln .xm.no svg{background:var(--line);box-shadow:none}#sjln .xm i{font-style:normal;font-size:.72rem}#sjln .crs{display:block;margin:12px 0;color:var(--mut)}"
 +".sjpop{position:fixed;inset:0;z-index:9998;background:#0B123099;display:flex;align-items:flex-end;justify-content:center}.sjpop>div{width:100%;max-width:480px;max-height:85vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));text-align:center}.sjpop .hd{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;background:#F4B40033;font-size:1.8rem}.sjpop .it,.sjpop .ok,.sjpop .x,.sjpop input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin:8px 0}.sjpop .it{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px;text-decoration:none;font-weight:600}.sjpop .it small{display:block;font-weight:400;color:var(--mut)}.sjpop .x{background:none;color:var(--mut)}.sjpop label{text-align:left}.sjpop label input{width:auto;min-height:0}";
+pst.textContent+="#sjln .ln{flex-wrap:wrap}#sjln .acts{display:flex;gap:8px;width:100%}#sjln .acts>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;margin:0;padding:4px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--pri);font-size:.85rem;font-weight:600;text-decoration:none}#sjln .acts .pdf{color:var(--err)}.sjpop label{display:block;margin-top:10px;font-weight:600}.sjpop label input,.sjpop textarea{font-weight:400;margin-top:4px;width:100%;box-sizing:border-box}.sjpop label.chk{font-weight:400}.sjpop label.chk input{width:auto}.sjpop .qz{margin:14px 0;padding:10px;border:1px dashed var(--pri);border-radius:14px;text-align:left}.sjpop .er{color:var(--err)}";
 document.head.appendChild(pst);
 function card(k,h,i,t,s,img){return{k:k,h:h,i:i,t:t,s:s,img:img};}
 function prog(list,done){var n=list.filter(function(x){return done[x.key];}).length;return n+" / "+list.length+" শেষ";}
@@ -103,7 +125,7 @@ async function view(q){
   var last=null,h=all2.map(function(x,n){var m=meta[n],y=yid(x.youtube),img=okU(m.img)||okU(x.img)||(y?"https://i.ytimg.com/vi/"+y+"/mqdefault.jpg":""),ch=x.chapter||"",head=ch!==last&&ch?"<h3>"+esc(ch)+"</h3>":"";last=ch;
    var linked=ex.filter(function(e){return m.ex?m.ex.indexOf(e.id)>-1:x.topic&&nf(e.title).indexOf(nf(x.topic))>-1;});
    var ok=linked.some(function(e){return taken[e.id];});
-   return head+'<div class="ln"><a href="'+esc(go({c:x.cid,ch:ch,ls:x.id,f:1}))+'">'+(img?'<img alt="" src="'+esc(img)+'">':'<span class="ph">'+PLAY+'</span>')+'<span class="tx"><b>'+esc(x.topic||"ক্লাস")+"</b><small>"+esc(x.teacher||"")+(done[x.key]?" ✅ দেখা হয়েছে":"")+'</small></span></a><button class="xm'+(ok?" ok":linked.length?"":" no")+'" data-x="'+n+'" aria-label="এই টপিকের পরীক্ষা">'+(ok?TICK:TEST)+"<i>পরীক্ষা</i></button></div>";}).join("");
+   return head+'<div class="ln"><a href="'+esc(go({c:x.cid,ch:ch,ls:x.id,f:1}))+'">'+(img?'<img alt="" src="'+esc(img)+'">':'<span class="ph">'+PLAY+'</span>')+'<span class="tx"><b>'+esc(x.title||x.topic||"ক্লাস")+"</b><small>"+esc([x.title&&x.topic!==x.title&&x.topic,x.teacher].filter(Boolean).join(" · "))+(done[x.key]?" ✅ দেখা হয়েছে":"")+'</small></span></a><button class="xm'+(ok?" ok":linked.length?"":" no")+'" data-x="'+n+'" aria-label="এই টপিকের পরীক্ষা">'+(ok?TICK:TEST)+"<i>কুইজ</i></button>"+(/^https:\/\//.test(x.pdf||"")||admin?'<div class="acts">'+(/^https:\/\//.test(x.pdf||"")?'<a class="pdf" href="'+esc(x.pdf)+'" target="_blank" rel="noopener">📄 PDF নোট</a>':admin?'<button data-e="'+n+'">📄 PDF যোগ করো</button>':"")+(admin?'<button data-e="'+n+'">✏️ সম্পাদনা</button>':"")+"</div>":"")+"</div>";}).join("");
   var foot=(ex.length?'<a class="btn" href="'+esc(go({x:1}))+'">📝 এই বিষয়ের সব পরীক্ষা ('+ex.length+")</a>":"")+cs.map(function(c){return'<a class="crs" href="'+esc(go({c:c.id}))+'">🎓 '+esc(c.title)+": অধ্যায়, সার্টিফিকেট ও রিভিউ</a>";}).join("");
   var r1=out(sub+" ক্লাস",plus("class","নতুন ক্লাস")+(q.p?"":plus("paper","নতুন পত্র"))+(h||"<p>📭 এখনো কোনো ক্লাস যোগ হয়নি।</p>")+foot);
   r1.topics={list:all2,meta:meta,ex:ex,taken:taken,admin:admin};r1.ctx={l:q.l,g:q.g||"all",sub:sub,course:cs[0]&&cs[0].id};
@@ -121,11 +143,11 @@ async function view(q){
  if(!q.ls)return out("লেসন বাছাই করো",bar+await grid(a.map(function(x){return card("ls:"+x.key,go({ls:x.id}),done[x.key]?"🟢":"⚪",x.topic||"লেসন",done[x.key]?"✅ সম্পন্ন":x.teacher||"",x.img);})));
  var i=a.findIndex(function(x){return x.id===q.ls;}),x=a[i];if(!x)return out("লেসন পাওয়া যায়নি","");
  var y=String(x.youtube||"").match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/);
- var h=(y?'<iframe src="https://www.youtube-nocookie.com/embed/'+y[1]+'" allowfullscreen title="ভিডিও"></iframe>':"")+(x.note?'<div class="card" style="white-space:pre-wrap">'+esc(x.note)+"</div>":"")
+ var h=(x.teacher||x.topic?"<p>"+esc([x.topic,x.teacher].filter(Boolean).join(" · "))+"</p>":"")+(y?'<iframe src="https://www.youtube-nocookie.com/embed/'+y[1]+'" allowfullscreen title="ভিডিও"></iframe>':"")+(x.note?'<div class="card" style="white-space:pre-wrap">'+esc(x.note)+"</div>":"")
   +(/^https:\/\//.test(x.pdf||"")?'<p><a href="'+esc(x.pdf)+'" target="_blank" rel="noopener">📄 PDF নোট খোলো</a></p>':"")
   +'<button class="btn" id="sjdone" data-k="'+esc(x.key)+'"'+(done[x.key]?" disabled":"")+">"+(done[x.key]?"✅ সম্পন্ন হয়েছে":"✔️ পড়া শেষ")+"</button>"
   +'<a class="btn" href="'+esc(a[i+1]?go({ls:a[i+1].id}):url(keep))+'">'+(a[i+1]?"পরের লেসন →":"অধ্যায়ের তালিকায় ফিরো")+"</a>";
- var r=out(x.topic||"লেসন",h);
+ var r=out(x.title||x.topic||"লেসন",h);
  r.done=function(){return f.updateDoc(f.doc(db,"users",u.uid),{doneLessons:f.arrayUnion(x.key)});};
  return r;}
 function render(){
@@ -152,7 +174,8 @@ function render(){
   if(/[?&]f=1/.test(h)){var bq=Object.assign({},c[c.length-1][1]);delete bq.c;delete bq.ch;back=url(bq);}
   el.innerHTML='<p><a href="'+esc(back)+'">← পেছনে</a></p><div class="bc">'+c.map(function(x){return'<a href="'+esc(url(x[1]))+'">'+esc(x[0])+"</a>";}).join(" › ")+"</div><h1>"+esc(r.t)+"</h1>"+r.h;
   el.querySelectorAll(".more").forEach(function(bt){bt.onclick=function(){menu("✏️","কী বদলাবে?",[["ছবি (থাম্বনেল)","img"],["নিচের লেখা","cap"],["ছবি ও লেখা মুছো","del"]]).then(function(a){if(a)edit(bt.dataset.k,a);});};});
-  el.querySelectorAll("[data-add]").forEach(function(bt){bt.onclick=function(){add(bt.dataset.add,r.ctx);};});
+  el.querySelectorAll("[data-add]").forEach(function(bt){bt.onclick=function(){if(bt.dataset.add==="class")classForm(r.ctx,r.topics,-1);else add(bt.dataset.add,r.ctx);};});
+  el.querySelectorAll("[data-e]").forEach(function(bt){bt.onclick=function(){classForm(r.ctx,r.topics,+bt.dataset.e);};});
   el.querySelectorAll("[data-x]").forEach(function(bt){bt.onclick=function(){topicExam(r.topics,+bt.dataset.x);};});
   if(r.rev)reviews(el,r.rev);
   var ct=el.querySelector("#sjcert");if(ct&&r.cert)ct.onclick=function(){certificate(r.cert);};
