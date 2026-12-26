@@ -119,6 +119,33 @@
     document.body.appendChild(b);
   }
 
+  /* ---------- 3) নিচের নেভিগেশনে "সাহায্য" ও #/help রুট ---------- */
+  function ensureNav() {
+    var b = document.getElementById("sjbar");
+    if (!b || b.querySelector('a[href="#/help"]')) return;
+    var a = document.createElement("a");
+    a.href = "#/help";
+    a.innerHTML = "<span>❓</span>সাহায্য";
+    b.appendChild(a);
+    b.style.gridTemplateColumns = "repeat(6,1fr)";
+  }
+
+  function routeHelp() {
+    if ((location.hash || "").split("?")[0] !== "#/help") return;
+    helpSheet();
+    // বন্ধ করলে হোমে ফিরবে
+    var ov = document.querySelector(".sjx-ov");
+    if (ov) {
+      var go = function () { location.hash = "#/"; };
+      ov.addEventListener("click", function (e) { if (e.target === ov || (e.target.closest && e.target.closest(".sjx-x"))) setTimeout(go, 0); });
+    }
+  }
+
+  window.addEventListener("hashchange", routeHelp);
+  new MutationObserver(ensureNav).observe(document.body, { childList: true, subtree: true });
+  ensureNav();
+  if ((location.hash || "").indexOf("#/help") === 0) setTimeout(routeHelp, 300);
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addHelp);
   else addHelp();
 })();
