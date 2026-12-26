@@ -2,7 +2,7 @@
    1) নোটিফিকেশন চালু (ছাত্রের অনুমতি) ও ডিভাইস টোকেন সংরক্ষণ
    2) অ্যাপের ভেতরে অ্যালার্ম (#/alarm): একাধিক, নির্দিষ্ট দিন, বন্ধ/চালু, স্নুজ
    3) অ্যাডমিন নোটিশ (#/broadcast, শুধু অ্যাডমিন): লেখা সেভ হয়, সব ছাত্রের ফোনে নোটিফিকেশন যায়
-   নোট: VAPID_KEY ও firebase-messaging-sw.js-এর config বসানো লাগবে। */
+   নোট: VAPID_KEY ও firebase-messaging-sw.js-এর config বসানো লাগবে। */BJwernwRL565c8BT5OzMl0TJqdWu4R5Wl-u27NTnNhrTSF8MuRHG77Dwg7GF1rWUNI_p3lQ6BlVnRnj5Be515AE
 (function () {
   if (window.__sjNotify) return; window.__sjNotify = 1;
 
