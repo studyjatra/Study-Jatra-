@@ -91,11 +91,11 @@ function render(){
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
  if(hm&&!app.querySelector("#sjsugo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjsugo" style="text-align:center"><a href="#/setup">✏️ প্রোফাইল ঠিক করো</a></p>');
  if(hm&&!app.querySelector("#sjfdgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjfdgo" style="text-align:center"><a href="#/feed">💬 শিক্ষার্থী ফিড →</a></p>');
- if(hm&&!app.querySelector("#sjchgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjchgo" style="text-align:center"><a href="#/chat">💬 সাপোর্ট চ্যাট →</a></p>');
+ if(hm&&!app.querySelector("#sjchgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjchgo" style="text-align:center"><a href="#/chat">💬 সাপোর্ট চ্যাট →</a> · <a href="#/parent">👪 অভিভাবক</a></p>');
  idBox(app);myNo();checkUser().catch(function(){});inboxLink(app);studentBar();adminHub(app);
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
- var h=location.hash;if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/chat(\?|$)/.test(h))return chat(app,h);if(/^#\/features(\?|$)/.test(h))return features(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app,h);if(/^#\/inbox(\?|$)/.test(h))return inbox(app,h);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ var h=location.hash;if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/chat(\?|$)/.test(h))return chat(app,h);if(/^#\/parent(\?|$)/.test(h))return parent(app);if(/^#\/control(\?|$)/.test(h))return control(app);if(/^#\/features(\?|$)/.test(h))return features(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app,h);if(/^#\/inbox(\?|$)/.test(h))return inbox(app,h);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -230,7 +230,7 @@ var sid=function(n){return n?"SJ-"+String(n).padStart(6,"0"):"";},noP=null;
 function myNo(){return noP||(noP=load().then(function(L){var f=L.f,db=L.db,u=L.user;if(!u||!u.emailVerified){noP=null;return 0;}
  var ur=f.doc(db,"users",u.uid),cr=f.doc(db,"counters","students");
  return f.runTransaction(db,async function(tx){var s=await tx.get(ur);if(!s.exists())return 0;if(s.data().sjNo||s.data().role!=="student")return s.data().sjNo||0;
-  var c=await tx.get(cr),n=(c.exists()?c.data().n:0)+1;tx.set(cr,{n:n,uid:u.uid});tx.update(ur,{sjNo:n});return n;});}).catch(function(){noP=null;return 0;}));}
+  var c=await tx.get(cr),n=(c.exists()?c.data().n:0)+1;tx.set(cr,{n:n,uid:u.uid});tx.update(ur,{sjNo:n});return n;}).then(function(n){if(n)return f.setDoc(f.doc(db,"sjIndex",sid(n)),{uid:u.uid},{merge:true}).then(function(){return n;});return n;});}).catch(function(){noP=null;return 0;}));}
 function idBox(app){if(location.hash.split("?")[0]!=="#/profile"||!app.firstElementChild||app.querySelector("#sjid"))return;
  load().then(function(L){if(!L.user||app.querySelector("#sjid")||location.hash.split("?")[0]!=="#/profile")return;
   app.insertAdjacentHTML("afterbegin",'<div class="card" id="sjid"><b></b><p><a href="#/setup">✏️ পড়ার প্রোফাইল ঠিক করো →</a></p></div>');
@@ -324,6 +324,7 @@ async function inbox(app,h){
   if(!u||!u.emailVerified){box.innerHTML='<p>আগে <a href="#/profile">লগইন</a> করো।</p>';return;}
   var ms=(await f.getDocs(f.collection(db,"users",u.uid,"inbox"))).docs.map(function(d){return Object.assign({id:d.id},d.data());}).sort(function(a,b){return(b.at||0)-(a.at||0);});
   box.innerHTML='<p><a href="#/">← হোম</a></p><h1>📨 বার্তা</h1>'+(ms.length?ms.map(function(m){return'<div class="card"><small>'+new Date(m.at||0).toLocaleString("bn-BD")+'</small>'+(m.read?"":' <b style="color:#c00">নতুন</b>')+'<p style="white-space:pre-wrap">'+esc(m.text)+"</p></div>";}).join(""):"<p>📭 কোনো বার্তা নেই।</p>");
+  await guardReqs(box,f,db,u);
   ms.filter(function(m){return!m.read;}).forEach(function(m){f.updateDoc(f.doc(db,"users",u.uid,"inbox",m.id),{read:true}).catch(function(){});});
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
 var blkP=null;
@@ -369,6 +370,64 @@ async function chat(app,h){
     box.querySelector("#ci").value="";await draw();
    }catch(e){fail(e);}finally{b.disabled=false;}};
  }catch(e){if(box.isConnected)box.innerHTML='<p>চ্যাট লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
+/* ---- কন্ট্রোল হাব (#/control): অ্যাডমিনের সব জায়গা এক পাতায় ---- */
+function control(app){
+ if(app.querySelector("#sjcp"))return;
+ app.innerHTML='<section id="sjcp" style="max-width:720px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjcp");
+ load().then(async function(L){var u=L.user,me=u&&await L.f.getDoc(L.f.doc(L.db,"users",u.uid));
+  if(!me||!me.exists()||me.data().role!=="admin"){box.innerHTML='<p>🔒 শুধু অ্যাডমিন।</p>';return;}
+  var S=[["👥 শিক্ষার্থী",[["#/students","🔍 খোঁজো, ব্লক, এডিট"],["#/inbox","📨 আমার বার্তা"]]],
+   ["💬 যোগাযোগ",[["#/chat","💬 সাপোর্ট চ্যাট"],["#/feed","💬 ফিড চালু/বন্ধ"]]],
+   ["📚 কনটেন্ট",[["#/admin","⚙️ প্রশ্ন ও পরীক্ষা"],["#/learn","🖼️ কোর্স ও থাম্বনেইল"],["#/blog?edit=new","📰 নতুন ব্লগ"],["#/admin?design=1","🎨 ডিজাইন ও থিম"]]],
+   ["🧩 সেবা ও সেটিংস",[["#/features","🧩 ফিচার চালু/বন্ধ"],["#/admin","🔔 স্প্ল্যাশ ও অন্যান্য"]]]];
+  box.innerHTML='<p><a href="#/">← হোম</a></p><h1>🛠️ অ্যাডমিন কন্ট্রোল</h1>'+S.map(function(g){return"<h2>"+g[0]+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+g[1].map(function(x){return'<a class="card" href="'+x[0]+'" style="margin:0;text-decoration:none;color:inherit;padding:16px;font-weight:700">'+x[1]+"</a>";}).join("")+"</div>";}).join("")
+   +'<h2>👁️ স্টুডেন্ট মোড</h2><button id="sjsv" class="btn" style="width:100%">স্টুডেন্ট মোডে দেখো</button><p><small>শুধু অ্যাডমিন মেনু লুকায়। আসল শিক্ষার্থীর ডেটা দেখতে তার নিজের অ্যাকাউন্টে লগইন করতে হবে।</small></p>';
+  box.querySelector("#sjsv").onclick=function(){ls("sjStu","1");location.hash="#/";location.reload();};
+ }).catch(function(){box.innerHTML='<p>লোড হয়নি</p>';});}
+/* ---- অভিভাবক ড্যাশবোর্ড (#/parent): শিক্ষার্থী অনুমোদন দিলে তবেই ---- */
+function docsOf(sn){return sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+function sidS(n){return n?"SJ-"+String(n).padStart(6,"0"):"";}
+async function parent(app){
+ if(app.querySelector("#sjpa"))return;
+ app.innerHTML='<section id="sjpa" style="max-width:700px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjpa");
+ try{var L=await load(),f=L.f,db=L.db,u=L.user;
+  if(!u||!u.emailVerified){box.innerHTML='<p>আগে <a href="#/profile">লগইন</a> করো।</p>';return;}
+  var mine=await f.getDoc(f.doc(db,"users",u.uid)),pn=(mine.exists()&&mine.data().name)||u.displayName||"অভিভাবক";
+  var links=docsOf(await f.getDocs(f.query(f.collection(db,"guardian_requests"),f.where("parentUid","==",u.uid))));
+  var body="";
+  for(var i=0;i<links.length;i++){var x=links[i];
+   if(x.status!=="approved"){body+='<div class="card"><b>'+esc(sidS(x.sjNo))+"</b> · "+(x.status==="pending"?"⏳ শিক্ষার্থীর অনুমোদনের অপেক্ষায়":"❌ শিক্ষার্থী অনুমোদন দেয়নি")+' <button data-del="'+esc(x.id)+'" style="margin:0;padding:6px 10px">মুছো</button></div>';continue;}
+   var sd=await f.getDoc(f.doc(db,"users",x.studentUid)).catch(function(){return null;});
+   if(!sd||!sd.exists()){body+='<div class="card">তথ্য পাওয়া যায়নি</div>';continue;}
+   var st=sd.data(),done=st.doneLessons||[];
+   var en=await f.getDocs(f.collection(db,"users",x.studentUid,"enrollments")).then(docsOf).catch(function(){return[];});
+   var rs=await f.getDocs(f.collection(db,"users",x.studentUid,"results")).then(docsOf).catch(function(){return[];});
+   var cl="";
+   for(var j=0;j<en.length;j++){var cid=en[j].courseId||en[j].id;var ls2=await f.getDocs(f.collection(db,"courses",cid,"lessons")).then(docsOf).catch(function(){return[];});
+    var dn=ls2.filter(function(l){return done.indexOf(cid+"/"+l.id)>-1;}).length;
+    cl+="<p>📘 "+esc(en[j].title||cid)+": "+dn+" / "+ls2.length+" লেসন</p>";}
+   body+='<div class="card"><h2 style="margin:0 0 6px">'+esc(st.name||"শিক্ষার্থী")+'</h2><p>🪪 '+esc(sidS(st.sjNo))+" · "+esc((LV[st.level]||[0,""])[1])+"</p>"+(cl||"<p>কোনো কোর্সে ভর্তি নেই।</p>")
+    +"<h3>📝 পরীক্ষার ফল</h3>"+(rs.length?rs.slice(0,10).map(function(r){return"<p>"+esc(r.title||"পরীক্ষা")+": "+esc(r.score)+" / "+esc(r.total)+"</p>";}).join(""):"<p>এখনো কোনো পরীক্ষা দেয়নি।</p>")
+    +'<button data-del="'+esc(x.id)+'" style="margin:8px 0 0;padding:6px 10px">সংযোগ ছিন্ন করো</button></div>';}
+  var F='style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;font-size:1rem"';
+  box.innerHTML='<p><a href="#/">← হোম</a></p><h1>👪 অভিভাবক ড্যাশবোর্ড</h1><p>শিক্ষার্থী নিজে অনুমোদন দিলেই তার তথ্য দেখতে পারবেন। ব্যক্তিগত মেসেজ ও ফিড দেখা যাবে না।</p>'
+   +(body||"<p>📭 এখনো কোনো শিক্ষার্থী যুক্ত হয়নি।</p>")
+   +'<h2>➕ শিক্ষার্থী যুক্ত করো</h2><div class="card"><input id="pid" maxlength="10" '+F+' placeholder="শিক্ষার্থীর আইডি, যেমন SJ-000007"><button id="pa" class="btn">অনুরোধ পাঠাও</button></div>';
+  box.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){sheet({icon:"🗑️",title:"সংযোগ ছিন্ন করবেন?",ok:"ছিন্ন করো"}).then(function(y){if(y)return f.deleteDoc(f.doc(db,"guardian_requests",b.dataset.del)).then(function(){location.reload();});}).catch(fail);};});
+  box.querySelector("#pa").onclick=async function(){var id=box.querySelector("#pid").value.trim().toUpperCase();
+   if(!/^SJ-\d{6}$/.test(id))return sheet({icon:"⚠️",title:"আইডি ঠিক নেই (যেমন SJ-000007)",one:1});
+   try{var ix=await f.getDoc(f.doc(db,"sjIndex",id));if(!ix.exists())return sheet({icon:"🔍",title:"এই আইডি পাওয়া যায়নি",one:1});
+    var sid2=ix.data().uid;if(sid2===u.uid)return sheet({icon:"⚠️",title:"এটা তোমার নিজের আইডি",one:1});
+    await f.setDoc(f.doc(db,"guardian_requests",sid2+"_"+u.uid),{studentUid:sid2,parentUid:u.uid,parentName:pn,sjNo:Number(id.slice(3)),status:"pending",at:Date.now()});
+    sheet({icon:"✅",title:"অনুরোধ পাঠানো হয়েছে। শিক্ষার্থী অনুমোদন দিলে দেখতে পাবে।",one:1}).then(function(){location.reload();});
+   }catch(e){fail(e);}};
+ }catch(e){if(box.isConnected)box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
+async function guardReqs(box,f,db,u){
+ var rs=(await f.getDocs(f.query(f.collection(db,"guardian_requests"),f.where("studentUid","==",u.uid),f.where("status","==","pending")))).docs;
+ if(!rs.length)return;
+ box.insertAdjacentHTML("afterbegin",'<h2>👪 অভিভাবকের অনুরোধ</h2>'+rs.map(function(d){var x=d.data();return'<div class="card"><b>'+esc(x.parentName||"অভিভাবক")+"</b><p>তোমার লেসন ও পরীক্ষার ফল দেখতে চায়। ব্যক্তিগত মেসেজ দেখবে না।</p><button data-ok=\"'+esc(d.id)+'\">✅ অনুমোদন দাও</button> <button data-no=\"'+esc(d.id)+'\">✖ না</button></div>";}).join(""));
+ box.querySelectorAll("[data-ok],[data-no]").forEach(function(b){b.onclick=function(){var yes=!!b.dataset.ok,id=b.dataset.ok||b.dataset.no;
+  f.updateDoc(f.doc(db,"guardian_requests",id),{status:yes?"approved":"rejected"}).then(function(){location.reload();}).catch(fail);};});}
 /* ---- ফিচার কন্ট্রোল (#/features): অ্যাডমিন ---- */
 async function features(app){
  if(app.querySelector("#sjfe"))return;
@@ -378,7 +437,7 @@ async function features(app){
   var ft=(await f.getDoc(f.doc(db,"settings","features"))).data()||{},fd=(await f.getDoc(f.doc(db,"settings","feed"))).data()||{};
   var ST={built:"✅ তৈরি আছে",next:"🛠️ পরের ধাপে",later:"⏳ পরে বানানো হবে"};
   var RQ={phone:"SMS প্রদানকারী ও Firebase Blaze প্ল্যান লাগবে",payment:"পেমেন্ট গেটওয়ে অ্যাকাউন্ট ও Blaze প্ল্যান লাগবে",ai:"AI API কী ও মাসিক বাজেট লাগবে",live:"লাইভ ক্লাস প্রদানকারীর খরচ লাগবে",serverGrade:"Firebase Blaze (Cloud Functions) লাগবে",facebook:"Meta ডেভেলপার অ্যাপ সেটআপ লাগবে, তারপর Rules বদলাতে হবে"};
-  var FEAT=[["chat","💬 সাপোর্ট চ্যাট (শিক্ষার্থী ↔ অ্যাডমিন)","free","built"],["feed","💬 শিক্ষার্থী ফিড","free","built"],["teacher","👩‍🏫 শিক্ষক ড্যাশবোর্ড","free","built"],["attendance","🗓️ উপস্থিতি","free","built"],["cert","🎓 কোর্স সার্টিফিকেট","free","built"],["review","⭐ কোর্স রিভিউ","free","built"],["portfolio","🧑‍🎓 পোর্টফোলিও","free","built"],["blog","📰 ব্লগ","free","built"],["parent","👪 অভিভাবক ড্যাশবোর্ড","free","next"],["facebook","📘 Facebook লগইন","free","later"],["phone","📱 ফোন OTP লগইন","paid","later"],["payment","💳 পেমেন্ট গেটওয়ে","paid","later"],["ai","🤖 AI টিউটর","paid","later"],["live","🎥 লাইভ ক্লাস","paid","later"],["serverGrade","🧮 সার্ভার-সাইড পরীক্ষা যাচাই","paid","later"]];
+  var FEAT=[["chat","💬 সাপোর্ট চ্যাট (শিক্ষার্থী ↔ অ্যাডমিন)","free","built"],["feed","💬 শিক্ষার্থী ফিড","free","built"],["teacher","👩‍🏫 শিক্ষক ড্যাশবোর্ড","free","built"],["attendance","🗓️ উপস্থিতি","free","built"],["cert","🎓 কোর্স সার্টিফিকেট","free","built"],["review","⭐ কোর্স রিভিউ","free","built"],["portfolio","🧑‍🎓 পোর্টফোলিও","free","built"],["blog","📰 ব্লগ","free","built"],["parent","👪 অভিভাবক ড্যাশবোর্ড","free","built"],["facebook","📘 Facebook লগইন","free","later"],["phone","📱 ফোন OTP লগইন","paid","later"],["payment","💳 পেমেন্ট গেটওয়ে","paid","later"],["ai","🤖 AI টিউটর","paid","later"],["live","🎥 লাইভ ক্লাস","paid","later"],["serverGrade","🧮 সার্ভার-সাইড পরীক্ষা যাচাই","paid","later"]];
   var on={chat:ft.chat===true,feed:fd.on===true};
   box.innerHTML='<p><a href="#/admin">← অ্যাডমিন</a></p><h1>🧩 ফিচার কন্ট্রোল</h1><p>পেড ফিচার বন্ধ থাকবে, যতক্ষণ না খরচের ব্যবস্থা হয়। কোনো API কী এই সাইটের কোডে রাখা হবে না।</p>'
    +FEAT.map(function(x){var k=x[0],tog=k==="chat"||k==="feed";
@@ -434,7 +493,7 @@ function adminHub(app){if(ls("sjStu")==="1"||app.querySelector("#sjhub")||!(loca
  load().then(function(L){var u=L.user;if(!u||!u.emailVerified)return;return L.f.getDoc(L.f.doc(L.db,"users",u.uid)).then(function(s){
   if(!s.exists()||s.data().role!=="admin"||app.querySelector("#sjhub"))return;
   app.insertAdjacentHTML("afterbegin",'<div id="sjhub" class="card" style="margin-bottom:16px"><h2 style="margin:0 0 10px">🛠️ অ্যাডমিন কন্ট্রোল</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-  +[["#/students","🔍 শিক্ষার্থী খোঁজো ও ব্লক"],["#/admin","⚙️ অ্যাডমিন প্যানেল"],["#/feed","💬 ফিড চালু/বন্ধ"],["#/admin?design=1","🎨 ডিজাইন"],["#/blog?edit=new","📰 নতুন ব্লগ"],["#/inbox","📨 আমার বার্তা"],["#/chat","💬 সাপোর্ট চ্যাট"],["#/features","🧩 ফিচার কন্ট্রোল"]].map(function(x){return'<a href="'+x[0]+'" class="card" style="margin:0;text-decoration:none;color:inherit;padding:10px;font-size:.95rem">'+x[1]+"</a>";}).join("")
+  +[["#/control","🛠️ অ্যাডমিন কন্ট্রোল খুলো"]].map(function(x){return'<a href="'+x[0]+'" class="card" style="margin:0;text-decoration:none;color:inherit;padding:10px;font-size:.95rem">'+x[1]+"</a>";}).join("")
   +'</div><button id="sjsv" class="btn" style="width:100%;margin:12px 0 0">👁️ স্টুডেন্ট মোডে দেখো</button><p><small>স্টুডেন্ট মোডে শুধু অ্যাডমিন মেনু লুকায়। আসল শিক্ষার্থীর ডেটা দেখতে তার নিজের অ্যাকাউন্টে লগইন করতে হবে।</small></p></div>');
   app.querySelector("#sjsv").onclick=function(){ls("sjStu","1");location.reload();};});}).catch(function(){});}
 var sst=document.createElement("style");sst.textContent="body.sjstu{padding-top:40px}body.sjstu a[href^='#/admin'],body.sjstu a[href^='#/students'],body.sjstu a[href^='#/teacher'],body.sjstu #sjhub{display:none!important}";document.head.appendChild(sst);
