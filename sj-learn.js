@@ -91,7 +91,7 @@ function render(){
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
  if(hm&&!app.querySelector("#sjsugo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjsugo" style="text-align:center"><a href="#/setup">✏️ প্রোফাইল ঠিক করো</a></p>');
  if(hm&&!app.querySelector("#sjfdgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjfdgo" style="text-align:center"><a href="#/feed">💬 শিক্ষার্থী ফিড →</a></p>');
- idBox(app);myNo();checkUser().catch(function(){});inboxLink(app);
+ idBox(app);myNo();checkUser().catch(function(){});inboxLink(app);studentBar();adminHub(app);
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
  var h=location.hash;if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app,h);if(/^#\/inbox(\?|$)/.test(h))return inbox(app,h);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
@@ -270,12 +270,15 @@ async function students(app,h){
   if(!me||!me.exists()||me.data().role!=="admin"){box.innerHTML='<p>🔒 শুধু অ্যাডমিন।</p><p><a href="#/">← হোম</a></p>';return;}
   if(q.u)return sDetail(box,L,q.u,h);
   var all=(await f.getDocs(f.collection(db,"users"))).docs.map(function(d){var x=d.data();
-   return{id:d.id,x:x,key:norm([d.id,sid(x.sjNo),x.sjNo,x.name,x.email,x.phone,x.school,x.target,(LV[x.level]||[0,""])[1]].join(" | "))};}).sort(function(a,b){return(a.x.sjNo||1e9)-(b.x.sjNo||1e9);});
+   return{id:d.id,x:x,key:norm([d.id,sid(x.sjNo),x.sjNo,x.name,x.email,x.phone,x.school,x.target,x.goalMin,x.blockNote,(LV[x.level]||[0,""])[1],(GR[x.group]||[0,""])[1]].join(" | "))};}).sort(function(a,b){return(a.x.sjNo||1e9)-(b.x.sjNo||1e9);});
   box.innerHTML='<p><a href="#/admin">← অ্যাডমিন</a></p><h1>🔍 শিক্ষার্থী খোঁজো</h1><input id="sq" style="width:100%;box-sizing:border-box;padding:14px;font-size:1rem" placeholder="আইডি, নাম, ইমেইল, মোবাইল, স্কুল…"><div id="sr"></div>';
   var sr=box.querySelector("#sr");
   var draw=function(){var qq=norm(box.querySelector("#sq").value.trim()),list=all.filter(function(a){return a.key.indexOf(qq)>-1;});
    sr.innerHTML="<p>"+list.length+" জন"+(list.length>50?" (প্রথম ৫০ দেখানো হচ্ছে)":"")+"</p>"+list.slice(0,50).map(function(a){var x=a.x;
-    return'<a class="card" href="#/students?u='+encodeURIComponent(a.id)+'" style="display:block;text-decoration:none;color:inherit"><b>'+esc(sid(x.sjNo)||"আইডি নেই")+" · "+esc(x.name)+"</b>"+(x.blocked?' <span style="color:#c00">🚫 বন্ধ</span>':"")+"<p>"+[x.email,x.phone,(LV[x.level]||[0,""])[1],x.school].filter(Boolean).map(esc).join(" · ")+"</p></a>";}).join("");};
+    return'<div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><a href="#/students?u='+encodeURIComponent(a.id)+'" style="flex:1;text-decoration:none;color:inherit;min-width:0"><b>'+esc(sid(x.sjNo)||"আইডি নেই")+" · "+esc(x.name)+"</b>"+(x.blocked?' <span style="color:#c00">🚫 বন্ধ</span>':"")+"<p>"+[x.email,x.phone,(LV[x.level]||[0,""])[1],(GR[x.group]||[0,""])[1],x.school].filter(Boolean).map(esc).join(" · ")+'</p></a><button data-b="'+esc(a.id)+'" style="margin:0;padding:8px 12px;white-space:nowrap">'+(x.blocked?"✅ আনব্লক":"🚫 ব্লক")+"</button></div>";}).join("");
+   sr.querySelectorAll("[data-b]").forEach(function(b){b.onclick=function(){var a=all.find(function(z){return z.id===b.dataset.b;}),nb=!a.x.blocked;
+    sheet({icon:nb?"🚫":"✅",title:(nb?"ব্লক করবেন: ":"আনব্লক করবেন: ")+(a.x.name||""),ok:nb?"ব্লক করো":"আনব্লক করো"}).then(function(y){if(!y)return;
+     return f.updateDoc(f.doc(db,"users",a.id),{blocked:nb,blockedAt:Date.now()}).then(function(){a.x.blocked=nb;draw();});}).catch(fail);};});};
   box.querySelector("#sq").oninput=draw;draw();
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
 async function sDetail(box,L,uid,h){
@@ -295,16 +298,20 @@ async function sDetail(box,L,uid,h){
  var pct=res.map(function(r){return r.total?Math.round(r.score*100/r.total):0;}),avg=pct.length?Math.round(pct.reduce(function(a,b){return a+b;},0)/pct.length):0;
  var fld=function(k,v){return v?"<p><b>"+k+":</b> "+esc(v)+"</p>":"";};
  var chapHtml=function(c){return Object.keys(c.ch).map(function(k){var o=c.ch[k];return"<p>"+esc(k)+": "+o.d+" / "+o.t+" লেসন "+(o.d===o.t&&o.t?"🟢":o.d?"🔵":"⚪")+"</p>";}).join("");};
+  var sel=function(id,opts,v){return'<select id="'+id+'" '+F+'>'+opts.map(function(o){return'<option value="'+o[0]+'"'+(String(v)===String(o[0])?" selected":"")+">"+o[1]+"</option>";}).join("")+"</select>";};
+ var ed='<h2>✏️ প্রোফাইল এডিট</h2><div class="card"><input id="e_n" maxlength="60" '+F+' placeholder="নাম" value="'+esc(x.name)+'"><input id="e_p" maxlength="15" '+F+' placeholder="মোবাইল" value="'+esc(x.phone)+'">'+sel("e_l",[["","ক্লাস নেই"]].concat(Object.keys(LV).map(function(k){return[k,LV[k][1]];})),x.level)+sel("e_g",[["","বিভাগ নেই"]].concat(Object.keys(GR).map(function(k){return[k,GR[k][1]];})),x.group)+'<input id="e_s" maxlength="80" '+F+' placeholder="স্কুল" value="'+esc(x.school)+'"><input id="e_t" maxlength="60" '+F+' placeholder="লক্ষ্য" value="'+esc(x.target)+'">'+sel("e_m",[[5,"৫ মিনিট"],[10,"১০ মিনিট"],[15,"১৫ মিনিট"],[30,"৩০ মিনিট"]],x.goalMin||10)+'<button id="es" class="btn">💾 সেভ করো</button></div>';
  box.innerHTML='<p><a href="#/students">← তালিকা</a></p><h1>'+esc(x.name||"নাম নেই")+'</h1><p>🪪 <b>'+esc(sid(x.sjNo)||"আইডি নেই")+'</b>'+(x.blocked?' · <span style="color:#c00">🚫 বন্ধ</span>':"")+'</p>'
   +'<div class="card">'+fld("ইমেইল",x.email)+fld("মোবাইল",x.phone)+fld("ক্লাস",(LV[x.level]||[0,""])[1])+fld("বিভাগ",(GR[x.group]||[0,""])[1])+fld("স্কুল/কলেজ",x.school)+fld("লক্ষ্য",x.target)+fld("দৈনিক লক্ষ্য",x.goalMin?x.goalMin+" মিনিট":"")+'</div>'
   +'<h2>📘 কোর্স ও অধ্যায়</h2>'+(courses.length?courses.map(function(c){return'<div class="card"><b>'+esc(c.title)+"</b><p>"+c.doneN+" / "+c.total+" লেসন</p>"+chapHtml(c)+"</div>";}).join(""):"<p>কোনো কোর্সে ইনরোল করেনি।</p>")
   +'<h2>📝 পরীক্ষার ফল</h2>'+(res.length?'<p>গড়: '+avg+'% · মোট '+res.length+'টি</p>'+res.map(function(r,i){return'<div class="card"><b>'+esc(r.title||"পরীক্ষা")+"</b><p>"+esc(r.score)+" / "+esc(r.total)+" ("+pct[i]+"%) · ভুল: "+esc(r.wrong||0)+"</p></div>";}).join(""):"<p>এখনো কোনো পরীক্ষা দেয়নি।</p>")
   +'<h2>🗓️ উপস্থিতি</h2>'+(courses.some(function(c){return c.att.P+c.att.A+c.att.L+c.att.E>0;})?courses.map(function(c){return"<p>"+esc(c.title)+": ✅"+c.att.P+" ❌"+c.att.A+" ⏰"+c.att.L+" 📝"+c.att.E+"</p>";}).join(""):"<p>এখনো উপস্থিতির রেকর্ড নেই।</p>")
-  +'<h2>✉️ বার্তা পাঠাও</h2><div class="card"><textarea id="mt" rows="3" maxlength="1000" '+F+' placeholder="যেমন: তোমার রসায়নের অধ্যায় ৩ আবার দেখা উচিত"></textarea><button id="ms" class="btn">পাঠাও</button></div>'
+  +ed+'<h2>✉️ বার্তা পাঠাও</h2><div class="card"><textarea id="mt" rows="3" maxlength="1000" '+F+' placeholder="যেমন: তোমার রসায়নের অধ্যায় ৩ আবার দেখা উচিত"></textarea><button id="ms" class="btn">পাঠাও</button></div>'
   +'<h2>⚙️ ব্যবস্থা</h2><div class="card"><textarea id="bn" rows="2" maxlength="200" '+F+' placeholder="ব্লকের কারণ (ঐচ্ছিক, শিক্ষার্থী দেখবে না)">'+esc(x.blockNote||"")+'</textarea><button id="bk" class="btn">'+(x.blocked?"✅ আনব্লক করো":"🚫 ব্লক করো")+'</button></div>'
   +(ens.length?'<p><small>কোর্স থেকে সরালে প্রগ্রেস ও ফলাফল মুছবে না; শুধু কোর্সের তালিকা থেকে বাদ পড়বে।</small></p>'+ens.map(function(e){return'<button data-rm="'+esc(e.courseId||e.id)+'" style="margin:0 0 8px;width:100%">🗑️ '+esc(e.title||e.id)+" থেকে সরাও</button>";}).join(""):"");
  box.querySelector("#ms").onclick=function(){var b=this,t=box.querySelector("#mt").value.trim();if(!t)return;b.disabled=true;
   f.setDoc(f.doc(db,"users",uid,"inbox","m"+Date.now()),{text:t.slice(0,1000),from:"admin",at:Date.now(),read:false}).then(function(){box.querySelector("#mt").value="";b.disabled=false;sheet({icon:"✅",title:"বার্তা পাঠানো হয়েছে",one:1});}).catch(function(e){b.disabled=false;fail(e);});};
+ box.querySelector("#es").onclick=function(){var b=this,lv=box.querySelector("#e_l").value,gr=box.querySelector("#e_g").value;b.disabled=true;
+  f.updateDoc(ur,{name:box.querySelector("#e_n").value.trim().slice(0,60),phone:box.querySelector("#e_p").value.trim().slice(0,15),level:lv,group:GROUPED[lv]?gr:"",school:box.querySelector("#e_s").value.trim().slice(0,80),target:box.querySelector("#e_t").value.trim().slice(0,60),goalMin:Number(box.querySelector("#e_m").value)}).then(function(){sheet({icon:"✅",title:"প্রোফাইল সেভ হয়েছে",one:1}).then(function(){location.reload();});}).catch(function(e){b.disabled=false;fail(e);});};
  box.querySelector("#bk").onclick=function(){var nb=!x.blocked;sheet({icon:nb?"🚫":"✅",title:nb?"শিক্ষার্থীকে ব্লক করবেন?":"আনব্লক করবেন?",ok:nb?"ব্লক করো":"আনব্লক করো"}).then(function(y){if(!y)return;
    return f.updateDoc(ur,{blocked:nb,blockedAt:Date.now(),blockNote:box.querySelector("#bn").value.trim().slice(0,200)}).then(function(){location.reload();});}).catch(fail);};
  box.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){sheet({icon:"🗑️",title:"কোর্স থেকে সরাবেন?",ok:"সরাও"}).then(function(y){if(y)return f.deleteDoc(f.doc(db,"users",uid,"enrollments",b.dataset.rm)).then(function(){location.reload();});}).catch(fail);};});
@@ -365,6 +372,18 @@ async function feed(app){
    if(a==="rep")f.setDoc(f.doc(db,"postReports",id+"_"+u.uid),{postId:id,uid:u.uid,at:Date.now()}).then(function(){sheet({icon:"✅",title:"রিপোর্ট পাঠানো হয়েছে",one:1});}).catch(fail);
    if(a==="del")sheet({icon:"🗑️",title:"পোস্টটি মুছবে?",ok:"মুছে ফেলো"}).then(function(y){if(y)f.deleteDoc(ref).then(again).catch(fail);});};});
  }catch(e){box.innerHTML='<p>ফিড লোড হয়নি ('+esc(e.code||e.message)+')</p><p><a href="#/">হোম</a></p>';}}
+function studentBar(){var on=ls("sjStu")==="1";document.body.classList.toggle("sjstu",on);var b=document.getElementById("sjsb");
+ if(on&&!b){document.body.insertAdjacentHTML("afterbegin",'<div id="sjsb" style="position:fixed;top:0;left:0;right:0;z-index:99998;background:#F4B400;color:#17215E;text-align:center;padding:8px;font-weight:700;cursor:pointer">👁️ স্টুডেন্ট মোড চালু — অ্যাডমিন ফিরতে এখানে চাপুন</div>');
+  document.getElementById("sjsb").onclick=function(){ls("sjStu","0");location.hash="#/";location.reload();};}
+ if(!on&&b)b.remove();}
+function adminHub(app){if(ls("sjStu")==="1"||app.querySelector("#sjhub")||!(location.hash===""||/^#\/?$/.test(location.hash)))return;
+ load().then(function(L){var u=L.user;if(!u||!u.emailVerified)return;return L.f.getDoc(L.f.doc(L.db,"users",u.uid)).then(function(s){
+  if(!s.exists()||s.data().role!=="admin"||app.querySelector("#sjhub"))return;
+  app.insertAdjacentHTML("afterbegin",'<div id="sjhub" class="card" style="margin-bottom:16px"><h2 style="margin:0 0 10px">🛠️ অ্যাডমিন কন্ট্রোল</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+  +[["#/students","🔍 শিক্ষার্থী খোঁজো ও ব্লক"],["#/admin","⚙️ অ্যাডমিন প্যানেল"],["#/feed","💬 ফিড চালু/বন্ধ"],["#/admin?design=1","🎨 ডিজাইন"],["#/blog?edit=new","📰 নতুন ব্লগ"],["#/inbox","📨 আমার বার্তা"]].map(function(x){return'<a href="'+x[0]+'" class="card" style="margin:0;text-decoration:none;color:inherit;padding:10px;font-size:.95rem">'+x[1]+"</a>";}).join("")
+  +'</div><button id="sjsv" class="btn" style="width:100%;margin:12px 0 0">👁️ স্টুডেন্ট মোডে দেখো</button><p><small>স্টুডেন্ট মোডে শুধু অ্যাডমিন মেনু লুকায়। আসল শিক্ষার্থীর ডেটা দেখতে তার নিজের অ্যাকাউন্টে লগইন করতে হবে।</small></p></div>');
+  app.querySelector("#sjsv").onclick=function(){ls("sjStu","1");location.reload();};});}).catch(function(){});}
+var sst=document.createElement("style");sst.textContent="body.sjstu{padding-top:40px}body.sjstu a[href^='#/admin'],body.sjstu a[href^='#/students'],body.sjstu a[href^='#/teacher'],body.sjstu #sjhub{display:none!important}";document.head.appendChild(sst);
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
