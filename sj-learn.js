@@ -90,10 +90,11 @@ function render(){
  var hm=app.querySelector("#sjhm .foot");if(hm&&!app.querySelector("#sjblgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjblgo" style="text-align:center;margin-top:18px"><a href="#/blog">📰 ব্লগ ও পড়ার টিপস →</a></p>');
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
  if(hm&&!app.querySelector("#sjsugo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjsugo" style="text-align:center"><a href="#/setup">✏️ প্রোফাইল ঠিক করো</a></p>');
+ if(hm&&!app.querySelector("#sjfdgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjfdgo" style="text-align:center"><a href="#/feed">💬 শিক্ষার্থী ফিড →</a></p>');
  idBox(app);myNo();
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
- var h=location.hash;if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ var h=location.hash;if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -277,6 +278,45 @@ async function students(app){
      out.innerHTML="<p>✅ লেসন শেষ: "+(a.x.doneLessons||[]).length+"<br>📝 পরীক্ষা: "+rs.length+"</p>"+rs.slice(0,5).map(function(r){return"<p>"+esc(r.title)+": "+esc(r.score)+"/"+esc(r.total)+"</p>";}).join("");}catch(e){out.textContent="লোড হয়নি";}};});};
   box.querySelector("#sq").oninput=draw;draw();
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
+/* ---- শিক্ষার্থী ফিড (#/feed): অ্যাডমিন চালু করলে, পোস্ট অনুমোদনের পর দেখা যায় ---- */
+async function feed(app){
+ if(app.querySelector("#sjfd"))return;
+ app.innerHTML='<section id="sjfd" style="max-width:640px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjfd");
+ var docs=function(s){return s.docs.map(function(d){return Object.assign({id:d.id},d.data());});};
+ try{var L=await load(),f=L.f,db=L.db,u=L.user;
+  if(!u||!u.emailVerified){box.innerHTML='<p>আগে <a href="#/profile">লগইন</a> করো।</p>';return;}
+  var me=await f.getDoc(f.doc(db,"users",u.uid)),p=me.exists()?me.data():{},admin=p.role==="admin";
+  var cfg=await f.getDoc(f.doc(db,"settings","feed")),on=cfg.exists()&&cfg.data().on===true;
+  if(!on&&!admin){box.innerHTML='<p>📭 ফিড এখন বন্ধ আছে।</p><p><a href="#/">← হোম</a></p>';return;}
+  var col=f.collection(db,"posts"),posts=[],reports={};
+  if(admin){posts=docs(await f.getDocs(col));docs(await f.getDocs(f.collection(db,"postReports"))).forEach(function(r){reports[r.postId]=(reports[r.postId]||0)+1;});}
+  else{var a=docs(await f.getDocs(f.query(col,f.where("status","==","ok")))),m=docs(await f.getDocs(f.query(col,f.where("uid","==",u.uid))));posts=a.concat(m.filter(function(x){return x.status!=="ok";}));}
+  posts.sort(function(x,y){return(x.status==="ok")-(y.status==="ok")&&admin?(x.status==="ok"?1:-1):(y.at||0)-(x.at||0);});
+  var nm=String(p.name||u.displayName||"শিক্ষার্থী").trim().split(/\s+/)[0].slice(0,40);
+  var again=function(){box.remove();feed(app);};
+  var F='style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;font-size:1rem"';
+  box.innerHTML='<p><a href="#/">← হোম</a></p><h1>💬 শিক্ষার্থী ফিড</h1>'+(admin?'<p><label><input type="checkbox" id="fon"'+(on?" checked":"")+'> সবার জন্য ফিড চালু</label></p>':"")
+   +'<div class="card"><textarea id="ft" rows="3" maxlength="1000" '+F+' placeholder="পড়া নিয়ে প্রশ্ন বা আপডেট লেখো। ফোন নম্বর বা ঠিকানা দিও না।"></textarea><button id="fp" class="btn">পোস্ট করো</button></div>'
+   +(posts.length?posts.slice(0,50).map(function(x){var liked=(x.likes||[]).indexOf(u.uid)>-1;
+     return'<div class="card" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+"</b>"+(x.status!=="ok"?" · ⏳ অনুমোদনের অপেক্ষায়":"")+(reports[x.id]?" · ⚑ "+reports[x.id]+"টি রিপোর্ট":"")+'<p style="white-space:pre-wrap">'+esc(x.text)+"</p>"
+     +(x.status==="ok"?'<button data-a="like">'+(liked?"❤️":"🤍")+" "+(x.likes||[]).length+'</button> <button data-a="com">💬 মন্তব্য</button> <button data-a="rep">⚑ রিপোর্ট</button>':admin?'<button data-a="ok">✅ অনুমোদন</button>':"")
+     +(admin||x.uid===u.uid?' <button data-a="del">🗑️</button>':"")+"<div></div></div>";}).join(""):"<p>📭 এখনো কোনো পোস্ট নেই।</p>");
+  var sw=box.querySelector("#fon");if(sw)sw.onchange=function(){f.setDoc(f.doc(db,"settings","feed"),{on:sw.checked},{merge:true}).catch(function(e){sw.checked=!sw.checked;fail(e);});};
+  box.querySelector("#fp").onclick=function(){var b=this,t=box.querySelector("#ft").value.trim();if(!t)return;b.disabled=true;
+   f.setDoc(f.doc(col),{uid:u.uid,name:nm,text:t.slice(0,1000),status:admin?"ok":"pending",at:Date.now(),likes:[]}).then(function(){return admin?0:sheet({icon:"✅",title:"পোস্ট জমা হয়েছে। অনুমোদনের পর সবাই দেখবে।",one:1});}).then(again).catch(function(e){b.disabled=false;fail(e);});};
+  var comments=async function(id,out){
+   var cc=f.collection(db,"posts",id,"comments"),list=docs(await f.getDocs(cc)).sort(function(a,b){return(a.at||0)-(b.at||0);});
+   out.innerHTML=list.map(function(c){return'<p><b>'+esc(c.name)+":</b> "+esc(c.text)+(admin||c.uid===u.uid?' <button data-c="'+esc(c.id)+'">✖</button>':"")+"</p>";}).join("")+'<input maxlength="300" '+F+' placeholder="মন্তব্য লেখো"><button>পাঠাও</button>';
+   out.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){f.deleteDoc(f.doc(db,"posts",id,"comments",b.dataset.c)).then(function(){return comments(id,out);}).catch(fail);};});
+   out.lastElementChild.onclick=function(){var b=this,t=out.querySelector("input").value.trim();if(!t)return;b.disabled=true;
+    f.setDoc(f.doc(cc),{uid:u.uid,name:nm,text:t.slice(0,300),at:Date.now()}).then(function(){return comments(id,out);}).catch(function(e){b.disabled=false;fail(e);});};};
+  box.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var card=b.parentNode,id=card.dataset.id,a=b.dataset.a,x=posts.find(function(z){return z.id===id;}),ref=f.doc(db,"posts",id);
+   if(a==="like"){var has=(x.likes||[]).indexOf(u.uid)>-1;b.disabled=true;f.updateDoc(ref,{likes:has?f.arrayRemove(u.uid):f.arrayUnion(u.uid)}).then(function(){x.likes=has?x.likes.filter(function(i){return i!==u.uid;}):(x.likes||[]).concat(u.uid);b.textContent=(has?"🤍 ":"❤️ ")+x.likes.length;b.disabled=false;}).catch(function(e){b.disabled=false;fail(e);});}
+   if(a==="com")comments(id,card.lastElementChild).catch(fail);
+   if(a==="ok")f.updateDoc(ref,{status:"ok"}).then(again).catch(fail);
+   if(a==="rep")f.setDoc(f.doc(db,"postReports",id+"_"+u.uid),{postId:id,uid:u.uid,at:Date.now()}).then(function(){sheet({icon:"✅",title:"রিপোর্ট পাঠানো হয়েছে",one:1});}).catch(fail);
+   if(a==="del")sheet({icon:"🗑️",title:"পোস্টটি মুছবে?",ok:"মুছে ফেলো"}).then(function(y){if(y)f.deleteDoc(ref).then(again).catch(fail);});};});
+ }catch(e){box.innerHTML='<p>ফিড লোড হয়নি ('+esc(e.code||e.message)+')</p><p><a href="#/">হোম</a></p>';}}
 function sheet(o){return new Promise(function(done){
  var d=document.createElement("div");d.id="sjmd";d.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-end;justify-content:center";
  var b="flex:1;margin:0;padding:14px;border-radius:16px;font-size:1rem;font-weight:700;border:0;";
