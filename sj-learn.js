@@ -91,10 +91,10 @@ function render(){
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
  if(hm&&!app.querySelector("#sjsugo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjsugo" style="text-align:center"><a href="#/setup">✏️ প্রোফাইল ঠিক করো</a></p>');
  if(hm&&!app.querySelector("#sjfdgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjfdgo" style="text-align:center"><a href="#/feed">💬 শিক্ষার্থী ফিড →</a></p>');
- idBox(app);myNo();
+ idBox(app);myNo();checkUser().catch(function(){});inboxLink(app);
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
- var h=location.hash;if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ var h=location.hash;if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app,h);if(/^#\/inbox(\?|$)/.test(h))return inbox(app,h);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -262,22 +262,70 @@ async function setup(app){
   draw();
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
 var norm=function(x){return nf(x).toLowerCase().replace(/[০-৯]/g,function(d){return"০১২৩৪৫৬৭৮৯".indexOf(d);});};
-async function students(app){
- if(app.querySelector("#sjst"))return;
- app.innerHTML='<section id="sjst" style="max-width:700px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjst");
+async function students(app,h){
+ var box=app.querySelector("#sjst");if(box&&box.dataset.h===h)return;
+ app.innerHTML='<section id="sjst" data-h="'+esc(h)+'" style="max-width:800px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';box=app.querySelector("#sjst");
+ var q=Object.fromEntries(new URLSearchParams(h.split("?")[1]||""));
  try{var L=await load(),f=L.f,db=L.db,u=L.user,me=u&&await f.getDoc(f.doc(db,"users",u.uid));
   if(!me||!me.exists()||me.data().role!=="admin"){box.innerHTML='<p>🔒 শুধু অ্যাডমিন।</p><p><a href="#/">← হোম</a></p>';return;}
+  if(q.u)return sDetail(box,L,q.u,h);
   var all=(await f.getDocs(f.collection(db,"users"))).docs.map(function(d){var x=d.data();
    return{id:d.id,x:x,key:norm([d.id,sid(x.sjNo),x.sjNo,x.name,x.email,x.phone,x.school,x.target,(LV[x.level]||[0,""])[1]].join(" | "))};}).sort(function(a,b){return(a.x.sjNo||1e9)-(b.x.sjNo||1e9);});
   box.innerHTML='<p><a href="#/admin">← অ্যাডমিন</a></p><h1>🔍 শিক্ষার্থী খোঁজো</h1><input id="sq" style="width:100%;box-sizing:border-box;padding:14px;font-size:1rem" placeholder="আইডি, নাম, ইমেইল, মোবাইল, স্কুল…"><div id="sr"></div>';
   var sr=box.querySelector("#sr");
-  var draw=function(){var q=norm(box.querySelector("#sq").value.trim()),list=all.filter(function(a){return a.key.indexOf(q)>-1;});
-   sr.innerHTML="<p>"+list.length+" জন"+(list.length>50?" (প্রথম ৫০ দেখানো হচ্ছে)":"")+"</p>"+list.slice(0,50).map(function(a){var x=a.x;return'<div class="card"><b>'+esc(sid(x.sjNo)||"আইডি এখনো হয়নি")+" · "+esc(x.name)+"</b><p>"+[x.email,x.phone,(LV[x.level]||[0,""])[1],x.school].filter(Boolean).map(esc).join("<br>")+'</p><button data-id="'+esc(a.id)+'">বিস্তারিত</button><div></div></div>';}).join("");
-   sr.querySelectorAll("[data-id]").forEach(function(b){b.onclick=async function(){var out=b.nextElementSibling,a=all.find(function(z){return z.id===b.dataset.id;});
-    try{var rs=(await f.getDocs(f.collection(db,"users",a.id,"results"))).docs.map(function(d){return d.data();}).sort(function(m,n){return((n.at&&n.at.seconds)||0)-((m.at&&m.at.seconds)||0);});
-     out.innerHTML="<p>✅ লেসন শেষ: "+(a.x.doneLessons||[]).length+"<br>📝 পরীক্ষা: "+rs.length+"</p>"+rs.slice(0,5).map(function(r){return"<p>"+esc(r.title)+": "+esc(r.score)+"/"+esc(r.total)+"</p>";}).join("");}catch(e){out.textContent="লোড হয়নি";}};});};
+  var draw=function(){var qq=norm(box.querySelector("#sq").value.trim()),list=all.filter(function(a){return a.key.indexOf(qq)>-1;});
+   sr.innerHTML="<p>"+list.length+" জন"+(list.length>50?" (প্রথম ৫০ দেখানো হচ্ছে)":"")+"</p>"+list.slice(0,50).map(function(a){var x=a.x;
+    return'<a class="card" href="#/students?u='+encodeURIComponent(a.id)+'" style="display:block;text-decoration:none;color:inherit"><b>'+esc(sid(x.sjNo)||"আইডি নেই")+" · "+esc(x.name)+"</b>"+(x.blocked?' <span style="color:#c00">🚫 বন্ধ</span>':"")+"<p>"+[x.email,x.phone,(LV[x.level]||[0,""])[1],x.school].filter(Boolean).map(esc).join(" · ")+"</p></a>";}).join("");};
   box.querySelector("#sq").oninput=draw;draw();
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
+async function sDetail(box,L,uid,h){
+ var f=L.f,db=L.db,ur=f.doc(db,"users",uid),s=await f.getDoc(ur);
+ var F='style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;font-size:1rem"';
+ if(!s.exists()){box.innerHTML='<p>ব্যবহারকারী পাওয়া যায়নি।</p><p><a href="#/students">← তালিকা</a></p>';return;}
+ var x=s.data(),docs=function(sn){return sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});};
+ var ens=docs(await f.getDocs(f.collection(db,"users",uid,"enrollments")));
+ var res=docs(await f.getDocs(f.collection(db,"users",uid,"results"))).sort(function(a,b){return((b.at&&b.at.seconds)||0)-((a.at&&a.at.seconds)||0);});
+ var done=x.doneLessons||[];
+ var courses=await Promise.all(ens.map(async function(e){var cid=e.courseId||e.id,ls=[],att={P:0,A:0,L:0,E:0};
+  try{ls=docs(await f.getDocs(f.collection(db,"courses",cid,"lessons"))).filter(function(l){return!l.archived;});}catch(err){}
+  try{docs(await f.getDocs(f.query(f.collection(db,"attendance"),f.where("courseId","==",cid)))).forEach(function(r){var m=(r.marks||{})[uid];if(m&&att[m]!==undefined)att[m]++;});}catch(err){}
+  var ch={};ls.forEach(function(l){var k=l.chapter||"সাধারণ";ch[k]=ch[k]||{t:0,d:0};ch[k].t++;if(done.indexOf(cid+"/"+l.id)>-1)ch[k].d++;});
+  var doneN=ls.filter(function(l){return done.indexOf(cid+"/"+l.id)>-1;}).length;
+  return{id:cid,title:e.title||cid,total:ls.length,doneN:doneN,ch:ch,att:att};}));
+ var pct=res.map(function(r){return r.total?Math.round(r.score*100/r.total):0;}),avg=pct.length?Math.round(pct.reduce(function(a,b){return a+b;},0)/pct.length):0;
+ var fld=function(k,v){return v?"<p><b>"+k+":</b> "+esc(v)+"</p>":"";};
+ var chapHtml=function(c){return Object.keys(c.ch).map(function(k){var o=c.ch[k];return"<p>"+esc(k)+": "+o.d+" / "+o.t+" লেসন "+(o.d===o.t&&o.t?"🟢":o.d?"🔵":"⚪")+"</p>";}).join("");};
+ box.innerHTML='<p><a href="#/students">← তালিকা</a></p><h1>'+esc(x.name||"নাম নেই")+'</h1><p>🪪 <b>'+esc(sid(x.sjNo)||"আইডি নেই")+'</b>'+(x.blocked?' · <span style="color:#c00">🚫 বন্ধ</span>':"")+'</p>'
+  +'<div class="card">'+fld("ইমেইল",x.email)+fld("মোবাইল",x.phone)+fld("ক্লাস",(LV[x.level]||[0,""])[1])+fld("বিভাগ",(GR[x.group]||[0,""])[1])+fld("স্কুল/কলেজ",x.school)+fld("লক্ষ্য",x.target)+fld("দৈনিক লক্ষ্য",x.goalMin?x.goalMin+" মিনিট":"")+'</div>'
+  +'<h2>📘 কোর্স ও অধ্যায়</h2>'+(courses.length?courses.map(function(c){return'<div class="card"><b>'+esc(c.title)+"</b><p>"+c.doneN+" / "+c.total+" লেসন</p>"+chapHtml(c)+"</div>";}).join(""):"<p>কোনো কোর্সে ইনরোল করেনি।</p>")
+  +'<h2>📝 পরীক্ষার ফল</h2>'+(res.length?'<p>গড়: '+avg+'% · মোট '+res.length+'টি</p>'+res.map(function(r,i){return'<div class="card"><b>'+esc(r.title||"পরীক্ষা")+"</b><p>"+esc(r.score)+" / "+esc(r.total)+" ("+pct[i]+"%) · ভুল: "+esc(r.wrong||0)+"</p></div>";}).join(""):"<p>এখনো কোনো পরীক্ষা দেয়নি।</p>")
+  +'<h2>🗓️ উপস্থিতি</h2>'+(courses.some(function(c){return c.att.P+c.att.A+c.att.L+c.att.E>0;})?courses.map(function(c){return"<p>"+esc(c.title)+": ✅"+c.att.P+" ❌"+c.att.A+" ⏰"+c.att.L+" 📝"+c.att.E+"</p>";}).join(""):"<p>এখনো উপস্থিতির রেকর্ড নেই।</p>")
+  +'<h2>✉️ বার্তা পাঠাও</h2><div class="card"><textarea id="mt" rows="3" maxlength="1000" '+F+' placeholder="যেমন: তোমার রসায়নের অধ্যায় ৩ আবার দেখা উচিত"></textarea><button id="ms" class="btn">পাঠাও</button></div>'
+  +'<h2>⚙️ ব্যবস্থা</h2><div class="card"><textarea id="bn" rows="2" maxlength="200" '+F+' placeholder="ব্লকের কারণ (ঐচ্ছিক, শিক্ষার্থী দেখবে না)">'+esc(x.blockNote||"")+'</textarea><button id="bk" class="btn">'+(x.blocked?"✅ আনব্লক করো":"🚫 ব্লক করো")+'</button></div>'
+  +(ens.length?'<p><small>কোর্স থেকে সরালে প্রগ্রেস ও ফলাফল মুছবে না; শুধু কোর্সের তালিকা থেকে বাদ পড়বে।</small></p>'+ens.map(function(e){return'<button data-rm="'+esc(e.courseId||e.id)+'" style="margin:0 0 8px;width:100%">🗑️ '+esc(e.title||e.id)+" থেকে সরাও</button>";}).join(""):"");
+ box.querySelector("#ms").onclick=function(){var b=this,t=box.querySelector("#mt").value.trim();if(!t)return;b.disabled=true;
+  f.setDoc(f.doc(db,"users",uid,"inbox","m"+Date.now()),{text:t.slice(0,1000),from:"admin",at:Date.now(),read:false}).then(function(){box.querySelector("#mt").value="";b.disabled=false;sheet({icon:"✅",title:"বার্তা পাঠানো হয়েছে",one:1});}).catch(function(e){b.disabled=false;fail(e);});};
+ box.querySelector("#bk").onclick=function(){var nb=!x.blocked;sheet({icon:nb?"🚫":"✅",title:nb?"শিক্ষার্থীকে ব্লক করবেন?":"আনব্লক করবেন?",ok:nb?"ব্লক করো":"আনব্লক করো"}).then(function(y){if(!y)return;
+   return f.updateDoc(ur,{blocked:nb,blockedAt:Date.now(),blockNote:box.querySelector("#bn").value.trim().slice(0,200)}).then(function(){location.reload();});}).catch(fail);};
+ box.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){sheet({icon:"🗑️",title:"কোর্স থেকে সরাবেন?",ok:"সরাও"}).then(function(y){if(y)return f.deleteDoc(f.doc(db,"users",uid,"enrollments",b.dataset.rm)).then(function(){location.reload();});}).catch(fail);};});
+}
+async function inbox(app,h){
+ if(app.querySelector("#sjib"))return;
+ app.innerHTML='<section id="sjib" style="max-width:640px;margin:0 auto"><p>⏳ লোড হচ্ছে…</p></section>';var box=app.querySelector("#sjib");
+ try{var L=await load(),f=L.f,db=L.db,u=L.user;
+  if(!u||!u.emailVerified){box.innerHTML='<p>আগে <a href="#/profile">লগইন</a> করো।</p>';return;}
+  var ms=(await f.getDocs(f.collection(db,"users",u.uid,"inbox"))).docs.map(function(d){return Object.assign({id:d.id},d.data());}).sort(function(a,b){return(b.at||0)-(a.at||0);});
+  box.innerHTML='<p><a href="#/">← হোম</a></p><h1>📨 বার্তা</h1>'+(ms.length?ms.map(function(m){return'<div class="card"><small>'+new Date(m.at||0).toLocaleString("bn-BD")+'</small>'+(m.read?"":' <b style="color:#c00">নতুন</b>')+'<p style="white-space:pre-wrap">'+esc(m.text)+"</p></div>";}).join(""):"<p>📭 কোনো বার্তা নেই।</p>");
+  ms.filter(function(m){return!m.read;}).forEach(function(m){f.updateDoc(f.doc(db,"users",u.uid,"inbox",m.id),{read:true}).catch(function(){});});
+ }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
+var blkP=null;
+function checkUser(){if(blkP)return blkP;return blkP=load().then(async function(L){var u=L.user;if(!u||!u.emailVerified)return;
+ var s=await L.f.getDoc(L.f.doc(L.db,"users",u.uid));if(s.exists()&&s.data().blocked&&!document.getElementById("sjblk"))
+  document.body.insertAdjacentHTML("beforeend",'<div id="sjblk" style="position:fixed;inset:0;z-index:99999;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div><div style="font-size:3rem">🚫</div><h2>তোমার অ্যাকাউন্ট সাময়িকভাবে বন্ধ আছে</h2><p>বিস্তারিত জানতে অ্যাডমিনের সঙ্গে যোগাযোগ করো।</p><p><a href="#/out">লগ আউট</a></p></div></div>');});}
+function inboxLink(app){if(!app.querySelector("#sjhm .foot")||app.querySelector("#sjinb"))return;
+ load().then(function(L){var u=L.user;if(!u||!u.emailVerified)return;
+  return L.f.getDocs(L.f.query(L.f.collection(L.db,"users",u.uid,"inbox"),L.f.where("read","==",false))).then(function(sn){var h2=app.querySelector("#sjhm .foot");if(!h2||app.querySelector("#sjinb"))return;
+   h2.insertAdjacentHTML("beforebegin",'<p id="sjinb" style="text-align:center"><a href="#/inbox">📨 বার্তা'+(sn.size?" ("+sn.size+" নতুন)":"")+' →</a></p>');});}).catch(function(){});}
 /* ---- শিক্ষার্থী ফিড (#/feed): অ্যাডমিন চালু করলে, পোস্ট অনুমোদনের পর দেখা যায় ---- */
 async function feed(app){
  if(app.querySelector("#sjfd"))return;
