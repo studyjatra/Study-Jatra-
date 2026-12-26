@@ -61,7 +61,11 @@
     { k: "reviews", t: "রিভিউ", i: IC.star, bg: "#FFF0C7", fg: "#7A5200",
       d: "কোর্স রিভিউ। স্প্যাম বা অনুপযুক্ত রিভিউ মুছুন।",
       yes: "শিক্ষার্থীর সৎ মতামত ও রেটিং।",
-      no: "রিভিউ সম্পাদনা করে রেটিং বদলাবেন না।" }
+      no: "রিভিউ সম্পাদনা করে রেটিং বদলাবেন না।" },
+    { k: "help", t: "সাহায্য ও লিংক", i: IC.chat, bg: "#E4F4FF", fg: "#0B4F8A",
+      d: "ফেসবুক, WhatsApp, YouTube ও অন্য লিংক।",
+      yes: "পেজের লিংক, WhatsApp নাম্বার, ফোন, ইমেইল, সোশ্যাল মিডিয়ার লিংক।",
+      no: "পাসওয়ার্ড বা ব্যক্তিগত তথ্য এখানে নয়।" }
   ];
   var MAIN = "অ্যাডমিন প্যানেল";
   var state = { sec: null, items: [] };
@@ -113,6 +117,7 @@
   function section(k) {
     var s = SECS.filter(function (x) { return x.k === k; })[0];
     if (!s) return home();
+    if (s.k === "help") return helpEditor();
     state.sec = s; state.items = [];
     root().innerHTML = header(s.t) +
       '<div class="guide"><h3>' + esc(s.t) + ' বিভাগে</h3>' +
@@ -129,6 +134,7 @@
 
   function refresh() {
     var s = state.sec; if (!s) return;
+    if (s.k === "help") return helpEditor();
     load().then(function (L) {
       return L.f.getDocs(L.f.collection(L.db, s.k)).then(function (snap) {
         state.items = snap.docs.map(function (d) { return { id: d.id, ref: d.ref, d: d.data() }; });
@@ -194,6 +200,63 @@
     });
   }
 
+  /* ---- সাহায্য ও লিংক: যোগ, মোছা ---- */
+  var HTYPES = [["facebook","Facebook"],["whatsapp","WhatsApp"],["messenger","Messenger"],["youtube","YouTube"],
+    ["phone","ফোন নাম্বার"],["email","ইমেইল"],["telegram","Telegram"],["instagram","Instagram"],["tiktok","TikTok"],["web","ওয়েবসাইট"]];
+  var HLIST = [];
+  function helpEditor() {
+    state.sec = SECS.filter(function (x) { return x.k === "help"; })[0];
+    var r = root();
+    r.innerHTML = header("সাহায্য ও লিংক") +
+      '<div class="guide"><h3>এখানে কী করবেন</h3>' +
+      '<p>এখানে যোগ করা লিংক বা নাম্বার সাইটের গোল ❓ সাহায্য বাটনে দেখাবে। যেকোনো লিংক যোগ বা মুছতে পারবেন।</p>' +
+      '<p class="no">পাসওয়ার্ড বা ব্যক্তিগত তথ্য এখানে দেবেন না।</p></div>' +
+      '<div id="aplist"><div class="empty">লোড হচ্ছে...</div></div>' +
+      '<div class="guide"><h3>নতুন লিংক যোগ করুন</h3>' +
+      '<select id="hty" class="search">' + HTYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join("") + '</select>' +
+      '<input id="hlb" class="search" placeholder="নাম, যেমন: আমাদের Facebook পেজ">' +
+      '<input id="hvl" class="search" placeholder="লিংক বা নাম্বার">' +
+      '<button class="hbtn" data-act="hadd">+ যোগ করুন</button></div>';
+    load().then(function (L) {
+      return L.f.getDoc(L.f.doc(L.db, "settings", "help"));
+    }).then(function (snap) {
+      HLIST = snap.exists() && snap.data().items ? snap.data().items : [];
+      renderLinks();
+    }).catch(function (e) {
+      document.getElementById("aplist").innerHTML = '<div class="empty">লোড হয়নি: ' + esc(e.code || e.message) + '</div>';
+    });
+  }
+  function renderLinks() {
+    var list = document.getElementById("aplist"); if (!list) return;
+    if (!HLIST.length) { list.innerHTML = '<div class="empty">এখনো কোনো লিংক নেই।</div>'; return; }
+    list.innerHTML = HLIST.map(function (it) {
+      var name = (HTYPES.filter(function (t) { return t[0] === it.type; })[0] || [0, "লিংক"])[1];
+      return '<div class="item"><div class="m"><b>' + esc(it.label || name) + '</b><small>' + esc(name) + ' · ' + esc(it.value) + '</small></div>' +
+        '<button class="del" data-act="hdel" data-id="' + esc(it.id) + '" aria-label="এটি মুছুন">' + svg(IC.trash, 20) + '</button></div>';
+    }).join("");
+  }
+  function saveLinks(items) {
+    return load().then(function (L) {
+      return L.f.setDoc(L.f.doc(L.db, "settings", "help"), { items: items }, { merge: true });
+    });
+  }
+  function addLink() {
+    var type = document.getElementById("hty").value;
+    var label = document.getElementById("hlb").value.trim();
+    var value = document.getElementById("hvl").value.trim();
+    if (!value) { toast("লিংক বা নাম্বার লিখুন"); return; }
+    var item = { id: Date.now().toString(36), type: type, label: label, value: value };
+    var next = HLIST.concat([item]);
+    saveLinks(next).then(function () { toast("যোগ হয়েছে"); helpEditor(); })
+      .catch(function (e) { toast("সেভ হয়নি: " + (e.code || e.message)); });
+  }
+  function removeLink(id) {
+    if (!window.confirm("এই লিংকটি মুছবেন?")) return;
+    var next = HLIST.filter(function (x) { return x.id !== id; });
+    saveLinks(next).then(function () { toast("মুছে ফেলা হয়েছে"); helpEditor(); })
+      .catch(function (e) { toast("মোছা যায়নি: " + (e.code || e.message)); });
+  }
+
   function onClick(e) {
     var t = e.target.closest && e.target.closest("[data-act]");
     if (!t) return;
@@ -204,6 +267,8 @@
       if (it) askDelete(it);
       return;
     }
+    if (a === "hadd") return addLink();
+    if (a === "hdel") return removeLink(t.getAttribute("data-id"));
     if (a === "back") return state.sec ? home() : close();
     if (a === "refresh") return state.sec ? refresh() : home();
   }
@@ -267,6 +332,8 @@
     ".scrim .btn.gh{background:#EEF1FB;color:#17215E}" +
     ".scrim .btn.dn{background:#B3261E;color:#fff}" +
     ".scrim .btn:disabled{opacity:.45;cursor:not-allowed}" +
+    ".ap .hbtn{width:100%;min-height:52px;border-radius:16px;border:0;background:#3F4FE0;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;font-family:inherit}" +
+    ".ap select.search{appearance:auto}" +
     ".msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17215E;color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;z-index:990}";
   document.head.appendChild(st);
 
