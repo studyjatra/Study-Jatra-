@@ -168,7 +168,7 @@ function render(){
  idBox(app);myNo();checkUser().catch(function(){});inboxLink(app);studentBar();adminHub(app);
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
- var h=location.hash;if(/^#\/premium(\?|$)/.test(h))return premium(app);if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/chat(\?|$)/.test(h))return chat(app,h);if(/^#\/parent(\?|$)/.test(h))return parent(app);if(/^#\/control(\?|$)/.test(h))return control(app);if(/^#\/features(\?|$)/.test(h))return features(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app,h);if(/^#\/inbox(\?|$)/.test(h))return inbox(app,h);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
+ var h=location.hash;if(/^#\/premium(\?|$)/.test(h))return premium(app);if(/^#\/mysub(\?|$)/.test(h))return mysub(app);if(/^#\/feed(\?|$)/.test(h))return feed(app);if(/^#\/chat(\?|$)/.test(h))return chat(app,h);if(/^#\/parent(\?|$)/.test(h))return parent(app);if(/^#\/control(\?|$)/.test(h))return control(app);if(/^#\/features(\?|$)/.test(h))return features(app);if(/^#\/setup(\?|$)/.test(h))return setup(app);if(/^#\/students(\?|$)/.test(h))return students(app,h);if(/^#\/inbox(\?|$)/.test(h))return inbox(app,h);if(/^#\/teacher(\?|$)/.test(h))return teacher(app,h);if(/^#\/portfolio(\?|$)/.test(h))return portfolio(app,h);if(/^#\/blog(\?|$)/.test(h))return blog(app,h);if(!/^#\/learn(\?|$)/.test(h))return;
  var box=app.querySelector("#sjln");if(box&&box.dataset.h===h)return;
  if(!document.getElementById("sjln-css")){var s=document.createElement("style");s.id="sjln-css";s.textContent=CSS;document.head.appendChild(s);}
  var my=++seq;app.innerHTML='<section id="sjln" data-h="'+esc(h)+'"><p>⏳ লোড হচ্ছে…</p></section>';
@@ -724,7 +724,7 @@ function head(w){
 function extra(w){
   var r=[];
   if(w.p&&(w.p.role==="teacher"||w.p.role==="admin"))r.push(["#/teacher","👩‍🏫","শিক্ষক ড্যাশবোর্ড"],["#/teachers","🎓","শিক্ষক প্যানেল"]);
-  r.push(["#/premium","⭐","প্রিমিয়াম প্ল্যান"],["#/chat","💬","সাপোর্ট চ্যাট"]);
+  r.push(["#/mysub","📚","আমার বিষয়"],["#/premium","⭐","প্রিমিয়াম প্ল্যান"],["#/chat","💬","সাপোর্ট চ্যাট"]);
   return r;
 }
 /* ---- প্রিমিয়াম প্ল্যান (#/premium): পেমেন্ট গেটওয়ে যুক্ত না হলে কেনার বোতাম বন্ধ ---- */
@@ -752,7 +752,7 @@ function homeExtra(w,box){
     st.textContent=".sjqt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}.sjqt a{display:flex;flex-direction:column;justify-content:space-between;min-height:104px;border-radius:24px;padding:16px;color:#fff;text-decoration:none;box-shadow:0 10px 22px rgba(0,0,0,.14);box-sizing:border-box}.sjqt a span{font-size:30px;line-height:1}.sjqt a b{font-size:1.02rem;margin-top:10px}.sjqt a:active{transform:scale(.98)}.sjuc{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:22px;padding:16px;margin:0 0 18px}.sjuc h2{margin:0 0 10px;font-size:1.1rem}.sju{border-top:1px solid var(--line,#eee);padding:10px 0}.sju small{display:block;color:#888}.sju p{margin:4px 0}.sjuc .sjbt{min-height:44px;border-radius:14px;border:0;background:#17215E;color:#fff;font-weight:700;padding:0 14px;margin:0 0 8px}.sjuc .sjdl{background:none;border:0;color:#B00;font-size:13px;padding:4px 0;min-height:auto}@media(min-width:900px){.sjqt{grid-template-columns:repeat(4,1fr)}}";
     document.head.appendChild(st);
   }
-  var tl=[["#/bank","📋","প্রশ্ন ব্যাংক","#2F80ED"],["#/exams","📝","পরীক্ষা","#EB5757"],["#/learn","📚","শেখা","#27AE60"],["#/live","🎥","লাইভ ক্লাস","#9B51E0"],["#/results","📊","ফলাফল","#F2994A"],["#/premium","⭐","প্রিমিয়াম","#B7791F"],["#/teachers","👩‍🏫","আমাদের শিক্ষক","#00857A"]];
+  var tl=[["#/bank","📋","প্রশ্ন ব্যাংক","#2F80ED"],["#/exams","📝","পরীক্ষা","#EB5757"],["#/learn","📚","শেখা","#27AE60"],["#/live","🎥","লাইভ ক্লাস","#9B51E0"],["#/results","📊","ফলাফল","#F2994A"],["#/premium","⭐","প্রিমিয়াম","#B7791F"],["#/teachers","👩‍🏫","আমাদের শিক্ষক","#00857A"],["#/mysub","📚","আমার বিষয়","#0E7C6B"]];
   if(w.p&&(w.p.role==="teacher"||w.admin))tl.push(["#/teacher","🧑‍🏫","শিক্ষক ড্যাশবোর্ড","#17215E"]);
   box.insertAdjacentHTML("afterbegin",'<div class="sjsec"><b>🚀 শুরু করো</b></div><div class="sjqt">'+tl.map(function(t){return'<a href="'+t[0]+'" style="background:'+t[3]+'"><span>'+t[1]+'</span><b>'+esc(t[2])+'</b></a>';}).join("")+'</div><div id="sjupd"></div>');
   loadUpdates(w);
@@ -797,6 +797,43 @@ function ensureVis(){
    +".sjqt a{flex:0 0 150px;min-height:150px;scroll-snap-align:start}"
    +"@media(min-width:900px){.sjqt a{flex-basis:180px}}";
   document.head.appendChild(st);
+}
+/* ---- আমার বিষয় (#/mysub): শিক্ষার্থী নিজে বিষয় টিক দেবে, ভুল হলে বাদ দেবে ---- */
+async function mysub(app){
+  if(app.dataset.k==="mysub")return;
+  off();var w=await who();if(!w)return;
+  app.dataset.k="mysub";
+  var L=w.L,f=L.f,uid=w.u.uid;
+  var sel=Array.isArray(w.p.subjects)?w.p.subjects.slice():[];
+  var sn=await f.getDocs(f.collection(L.db,"subjects"));
+  var all=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());})
+    .filter(function(x){return !x.archived&&(!x.level||x.level===w.p.level);});
+  var nameOf=function(x){return x.title||x.name||x.id;};
+  function save(list,msg){
+    return f.updateDoc(f.doc(L.db,"users",uid),{subjects:list}).then(function(){sel=list;w.p.subjects=list;draw();if(msg)toast(msg);})
+      .catch(function(e){alert("সেভ হয়নি: "+(e.code||e.message));});
+  }
+  function toast(t){var d=document.createElement("div");d.className="msg";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
+  function draw(){
+    var chosen=all.filter(function(x){return sel.indexOf(x.id)>=0;});
+    app.innerHTML='<div class="sjsec"><b>📚 আমার বিষয়</b></div>'
+      +'<p style="margin:0 0 12px;color:#555">যে বিষয়গুলো পড়তে চাও সেগুলোতে টিক দাও। ভুল হলে ✖ চেপে বাদ দিতে পারবে। আগের পড়াশোনা মুছবে না।</p>'
+      +'<h2 style="font-size:1rem;margin:10px 0">✅ নির্বাচিত ('+chosen.length+')</h2>'
+      +(chosen.length?chosen.map(function(x){return'<div class="card" style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:20px"><b style="flex:1">'+esc(nameOf(x))+'</b><button data-rm="'+esc(x.id)+'" style="min-height:40px;border-radius:14px;border:0;background:#FDECEC;color:#B00;font-weight:800;padding:0 12px">✖ বাদ দাও</button></div>';}).join(""):'<p>এখনো কোনো বিষয় বাছাই করা হয়নি।</p>')
+      +'<h2 style="font-size:1rem;margin:18px 0 10px">সব বিষয়</h2>'
+      +(all.length?all.map(function(x){var on=sel.indexOf(x.id)>=0;return'<button data-tg="'+esc(x.id)+'" style="display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:20px;border:2px solid '+(on?"#0E7C6B":"var(--line,#ddd)")+';background:'+(on?"#E7F6F1":"var(--card,#fff)")+';color:inherit;font-weight:700;text-align:left;min-height:56px"><span style="width:26px;height:26px;border-radius:8px;border:2px solid '+(on?"#0E7C6B":"#aaa")+';background:'+(on?"#0E7C6B":"#fff")+';color:#fff;display:flex;align-items:center;justify-content:center">'+(on?"✓":"")+'</span>'+esc(nameOf(x))+'</button>';}).join(""):'<p>এখনো কোনো বিষয় যোগ করা হয়নি। অ্যাডমিন বিষয় যোগ করলে এখানে আসবে।</p>');
+    app.querySelectorAll("[data-tg]").forEach(function(b){b.onclick=function(){
+      var id=b.dataset.tg;
+      if(sel.indexOf(id)>=0){ if(!confirm("এই বিষয়টি বাদ দিতে চাও? আগের পড়াশোনা মুছবে না।"))return; save(sel.filter(function(x){return x!==id;}),"বিষয় বাদ দেওয়া হয়েছে"); }
+      else save(sel.concat([id]),"বিষয় যোগ হয়েছে");
+    };});
+    app.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){
+      var id=b.dataset.rm,x=all.find(function(y){return y.id===id;});
+      if(!confirm("\""+(x?nameOf(x):"এই বিষয়")+"\" বাদ দিতে চাও? আগের পড়াশোনা মুছবে না।"))return;
+      save(sel.filter(function(z){return z!==id;}),"বাদ দেওয়া হয়েছে");
+    };});
+  }
+  draw();
 }
 function bar(w){ensureVis();var b=document.getElementById("sjbar");if(!b){b=document.createElement("nav");b.id="sjbar";document.body.appendChild(b);}
  var h=location.hash.split("?")[0]||"#/",html=[["#/",I(IC.home),"হোম"],["#/learn",I(IC.book),"শেখা"],["#/bank",I(IC.bank),"প্রশ্ন ব্যাংক"],["#/exams",I(IC.test),"পরীক্ষা"],["#/live",I(IC.live),"লাইভ"],["#/me",I(IC.me),"আমি"]].map(function(t){return'<a href="'+t[0]+'"'+(h===t[0]?' class="on"':"")+"><span>"+t[1]+"</span>"+t[2]+"</a>";}).join("");
