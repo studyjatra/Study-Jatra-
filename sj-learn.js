@@ -750,7 +750,7 @@ function extra(w){
   var r=[];
   if(w.admin)r.push(["#/access","🔑","অ্যাক্সেস ম্যানেজার"]);
   if(w.p&&(w.p.role==="teacher"||w.p.role==="admin"))r.push(["#/teacher","👩‍🏫","শিক্ষক ড্যাশবোর্ড"],["#/teachers","🎓","শিক্ষক প্যানেল"]);
-  r.push(["#/mysub","📚","আমার বিষয়"],["#/premium","⭐","প্রিমিয়াম প্ল্যান"]);
+  r.push(["#/mysub","📚","আমার বিষয়"],["#/classes","🎓","ক্লাস ও কোর্স বদলাও"],["#/premium","⭐","প্রিমিয়াম প্ল্যান"]);
   return r;
 }
 /* ---- প্রিমিয়াম প্ল্যান (#/premium): পেমেন্ট গেটওয়ে যুক্ত না হলে কেনার বোতাম বন্ধ ---- */
@@ -835,8 +835,12 @@ async function mysub(app){
   var L=w.L,f=L.f,uid=w.u.uid;
   var sel=Array.isArray(w.p.subjects)?w.p.subjects.slice():[];
   var sn=await f.getDocs(f.collection(L.db,"subjects"));
-  var all=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());})
-    .filter(function(x){return !x.archived&&(!x.level||x.level===w.p.level);});
+  var SCm=window.SJCore;
+  var keysAllowed=(SCm&&SCm.classById(w.p.classId))?SCm.legacyKeysFor({classId:w.p.classId,courses:w.p.courses||[]}):null;
+  var levelOK=function(x){ if(!x.level) return true; if(keysAllowed) return keysAllowed.indexOf(x.level)>=0; return x.level===w.p.level; };
+  var all=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());}).filter(function(x){return !x.archived;});
+  var allVisible=all.filter(levelOK);
+  var chosenList=sel.map(function(id){return all.find(function(x){return x.id===id;})||{id:id,title:"(মুছে যাওয়া বিষয়)"};});
   var nameOf=function(x){return x.title||x.name||x.id;};
   function save(list,msg){
     return f.updateDoc(f.doc(L.db,"users",uid),{subjects:list}).then(function(){sel=list;w.p.subjects=list;draw();if(msg)toast(msg);})
@@ -844,13 +848,13 @@ async function mysub(app){
   }
   function toast(t){var d=document.createElement("div");d.className="msg";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
   function draw(){
-    var chosen=all.filter(function(x){return sel.indexOf(x.id)>=0;});
+    var chosen=chosenList;
     app.innerHTML='<div class="sjsec"><b>📚 আমার বিষয়</b></div>'
       +'<p style="margin:0 0 12px;color:#555">যে বিষয়গুলো পড়তে চাও সেগুলোতে টিক দাও। ভুল হলে ✖ চেপে বাদ দিতে পারবে। আগের পড়াশোনা মুছবে না।</p>'
       +'<h2 style="font-size:1rem;margin:10px 0">✅ নির্বাচিত ('+chosen.length+')</h2>'
       +(chosen.length?chosen.map(function(x){return'<div class="card" style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:20px"><b style="flex:1">'+esc(nameOf(x))+'</b><button data-rm="'+esc(x.id)+'" style="min-height:40px;border-radius:14px;border:0;background:#FDECEC;color:#B00;font-weight:800;padding:0 12px">✖ বাদ দাও</button></div>';}).join(""):'<p>এখনো কোনো বিষয় বাছাই করা হয়নি।</p>')
       +'<h2 style="font-size:1rem;margin:18px 0 10px">সব বিষয়</h2>'
-      +(all.length?all.map(function(x){var on=sel.indexOf(x.id)>=0;return'<button data-tg="'+esc(x.id)+'" style="display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:20px;border:2px solid '+(on?"#0E7C6B":"var(--line,#ddd)")+';background:'+(on?"#E7F6F1":"var(--card,#fff)")+';color:inherit;font-weight:700;text-align:left;min-height:56px"><span style="width:26px;height:26px;border-radius:8px;border:2px solid '+(on?"#0E7C6B":"#aaa")+';background:'+(on?"#0E7C6B":"#fff")+';color:#fff;display:flex;align-items:center;justify-content:center">'+(on?"✓":"")+'</span>'+esc(nameOf(x))+'</button>';}).join(""):'<p>এখনো কোনো বিষয় যোগ করা হয়নি। অ্যাডমিন বিষয় যোগ করলে এখানে আসবে।</p>');
+      +(allVisible.length?allVisible.map(function(x){var on=sel.indexOf(x.id)>=0;return'<button data-tg="'+esc(x.id)+'" style="display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:20px;border:2px solid '+(on?"#0E7C6B":"var(--line,#ddd)")+';background:'+(on?"#E7F6F1":"var(--card,#fff)")+';color:inherit;font-weight:700;text-align:left;min-height:56px"><span style="width:26px;height:26px;border-radius:8px;border:2px solid '+(on?"#0E7C6B":"#aaa")+';background:'+(on?"#0E7C6B":"#fff")+';color:#fff;display:flex;align-items:center;justify-content:center">'+(on?"✓":"")+'</span>'+esc(nameOf(x))+'</button>';}).join(""):'<p>তোমার ক্লাস/কোর্সের জন্য এখনো কোনো বিষয় যোগ হয়নি। অ্যাডমিন যোগ করলে এখানে আসবে।</p>');
     app.querySelectorAll("[data-tg]").forEach(function(b){b.onclick=function(){
       var id=b.dataset.tg;
       if(sel.indexOf(id)>=0){ if(!confirm("এই বিষয়টি বাদ দিতে চাও? আগের পড়াশোনা মুছবে না।"))return; save(sel.filter(function(x){return x!==id;}),"বিষয় বাদ দেওয়া হয়েছে"); }
