@@ -290,42 +290,99 @@
       ".pbtn{width:100%;min-height:52px;border-radius:18px;margin:6px 0;font-weight:800}" +
       ".pbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:8px;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.12);box-sizing:border-box}" +
       ".pb{flex:1;min-height:52px;border-radius:16px;border:0;background:#EEF1FB;color:#17215E;font-weight:800;font-size:13px;padding:0 4px}" +
-      ".pb.pp{background:linear-gradient(135deg,#0F766E,#17215E);color:#fff}";
+      ".pb.pp{background:linear-gradient(135deg,#0F766E,#17215E);color:#fff}" +
+      ".prow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef2f1;min-height:56px;box-sizing:border-box}.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pl{font-size:12.5px;color:#6b7280}.pv{font-weight:700;word-break:break-word}.pe{flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:0;background:#EEF1FB;font-size:17px;padding:0}.prow.ed{flex-wrap:wrap;gap:8px}.prow.ed .pl{width:100%}.prow.ed select,.prow.ed input{flex:1 1 100%;width:100%;min-height:46px;border-radius:14px;border:2px solid #d7e4e0;padding:0 12px;font:inherit;background:#fff;color:#111;box-sizing:border-box}.eb{display:flex;gap:8px;width:100%}.eb .pb{flex:1;min-height:44px}.phero{align-items:center}.hn{flex:1;min-width:0}.hn b{display:block;font-size:1.1rem;word-break:break-word}.hn small{opacity:.85;word-break:break-all}.phero .pe{background:rgba(255,255,255,.2);color:#fff}.phero .prow.ed .pl{color:#fff}.pbar .pb{font-size:12px}.pb.pd{background:#FDECEC;color:#B00}";
     document.head.appendChild(st);
+  }
+
+  var EDIT_KEY = null;
+  function fieldByKey(k) {
+    if (k === "name") return { k: "name", l: "পুরো নাম", type: "text", req: true, max: 60 };
+    for (var i = 0; i < STEPS.length; i++) for (var j = 0; j < STEPS[i].f.length; j++) if (STEPS[i].f[j].k === k) return STEPS[i].f[j];
+    return null;
+  }
+  function labelOf(f, v) {
+    if (f.type === "radio") { var o = (f.opts || []).filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : v; }
+    return v;
+  }
+  function checkOne(F, v) {
+    if (F.req && !v) return F.l.replace(/\s*\(.*\)$/, "") + " দিতে হবে।";
+    if (F.k === "phone" && v && !/^01[3-9]\d{8}$/.test(v)) return "সঠিক মোবাইল নাম্বার লিখো (01XXXXXXXXX)।";
+    if (F.type === "url" && v && !/^https:\/\//i.test(v)) return "লিংকটি https:// দিয়ে শুরু হতে হবে।";
+    return "";
+  }
+  function editorHtml(F, cur) {
+    var lab = esc(F.l.replace(/\s*\(.*\)$/, "")), ctl;
+    if (F.type === "select") ctl = '<select id="ev"><option value="">বেছে নাও</option>' + F.opts.map(function (o) { return '<option' + (cur === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join("") + '</select>';
+    else if (F.type === "radio") ctl = '<select id="ev"><option value="">বেছে নাও</option>' + F.opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (cur === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join("") + '</select>';
+    else ctl = '<input id="ev" type="' + esc(F.type) + '" value="' + esc(cur || "") + '"' + (F.max ? ' maxlength="' + F.max + '"' : '') + (F.hint ? ' placeholder="' + esc(F.hint) + '"' : '') + '>';
+    return '<div class="prow ed"><span class="pl">' + lab + '</span>' + ctl + '<div class="eb"><button class="pb pp" data-save="1">✓ সেভ</button><button class="pb" data-cancel="1">✕ বাতিল</button></div></div>';
+  }
+  function rowHtml(f, d) {
+    if (EDIT_KEY === f.k) return editorHtml(f, d[f.k]);
+    var v = String(labelOf(f, d[f.k])), isLink = /^https?:\/\//i.test(v);
+    return '<div class="prow"><div class="pt"><span class="pl">' + esc(f.l.replace(/\s*\(.*\)$/, "")) + '</span>' +
+      '<span class="pv' + (isLink ? ' lk' : '') + '">' + esc(isLink ? '🔗 লিংক সেট করা আছে' : v) + '</span></div>' +
+      '<button class="pe" data-edit="' + esc(f.k) + '" aria-label="এডিট">✏️</button></div>';
+  }
+  function saveField(u, d, k, v) {
+    env().then(function (e) {
+      var x = {}; x[k] = v;
+      return e.S.setDoc(e.S.doc(e.db, "users", u.uid), x, { merge: true });
+    }).then(function () { d[k] = v; EDIT_KEY = null; summary(u, d); })
+      .catch(function (e) { alert("সেভ হয়নি: " + ((e && (e.code || e.message)) || "অজানা সমস্যা")); });
+  }
+  function deleteAccount(u, d) {
+    var a = prompt("এটা স্থায়ীভাবে মুছে যাবে, আর ফেরত আনা যাবে না। নিশ্চিত হলে \"মুছে ফেলো\" লেখো:");
+    if (a !== "মুছে ফেলো") return;
+    var clr = { photo: "", deleted: true, profileComplete: false };
+    STEPS.forEach(function (st) { st.f.forEach(function (f) { clr[f.k] = ""; }); });
+    env().then(function (e) {
+      return e.S.setDoc(e.S.doc(e.db, "users", u.uid), clr, { merge: true })
+        .then(function () { return e.A.deleteUser(e.auth.currentUser); });
+    }).then(function () { alert("অ্যাকাউন্ট মুছে ফেলা হয়েছে।"); location.hash = "#/"; location.reload(); })
+      .catch(function (err) {
+        var code = err && err.code;
+        alert("মুছা যায়নি: " + (code || (err && err.message) || "অজানা সমস্যা") + (code === "auth/requires-recent-login" ? " — আবার লগইন করে তারপর চেষ্টা করো।" : ""));
+      });
   }
 
   function summary(u, d) {
     summaryCss();
     var o = box();
     var initial = String(d.name || "?").charAt(0).toUpperCase();
-    var sec = STEPS.map(function (st, si) {
+    var nameBlock = EDIT_KEY === "name"
+      ? '<div class="hn">' + editorHtml(fieldByKey("name"), d.name) + '</div>'
+      : '<div class="hn"><b>' + esc(d.name || "") + '</b><small>' + esc(u.email || "") + '</small></div><button class="pe" data-edit="name" aria-label="নাম এডিট">✏️</button>';
+    var sec = STEPS.map(function (st) {
       var rows = st.f.filter(function (f) {
         if (f.type === "photo") return false;
         if (f.showIf && d.prevCourse !== f.showIf) return false;
-        var v = d[f.k];
-        return v !== undefined && v !== null && v !== "";
-      }).map(function (f) {
-        var v = String(d[f.k]), isLink = /^https?:\/\//i.test(v);
-        return '<button class="prow" data-step="' + si + '" data-k="' + esc(f.k) + '">' +
-          '<span class="pl">' + esc(f.l.replace(/\s*\(.*\)$/, "")) + '</span>' +
-          '<span class="pv' + (isLink ? " lk" : "") + '">' + esc(isLink ? "🔗 লিংক সেট করা আছে" : v) + '</span>' +
-          '<span class="pe">✏️</span></button>';
-      }).join("");
+        return EDIT_KEY === f.k || (d[f.k] !== undefined && d[f.k] !== null && d[f.k] !== "");
+      }).map(function (f) { return rowHtml(f, d); }).join("");
       return '<section class="psec"><h3>' + esc(st.t) + '</h3>' + (rows || '<p class="pemp">এখনো কিছু যোগ করা হয়নি</p>') + '</section>';
     }).join("");
     o.innerHTML = '<div class="pwrap">' +
-      '<div class="phero"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div>' +
-      '<div><b>' + esc(d.name || "") + '</b><small>' + esc(u.email || "") + '</small></div></div>' +
+      '<div class="phero"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div>' + nameBlock + '</div>' +
       sec + '</div>' +
-      '<div class="pbar"><button class="pb" id="pph">📷 ছবি</button><button class="pb" id="pdl">⬇️ ডাউনলোড</button><button class="pb" id="prm">🗑️ ছবি সরাও</button><button class="pb pp" id="pe">✏️ এডিট</button><button class="pb" id="pc">✖ বন্ধ</button></div>';
-    o.querySelectorAll(".prow").forEach(function (b) {
-      b.onclick = function () { startWizard(u.uid, u.email, d, true, +b.getAttribute("data-step")); };
+      '<div class="pbar"><button class="pb" id="pph">📷 ছবি</button><button class="pb" id="pdl">⬇️ ডাউনলোড</button><button class="pb" id="prm">🖼️ ছবি সরাও</button><button class="pb pd" id="pdel">⚠️ ডিলিট</button><button class="pb" id="pc">✖ বন্ধ</button></div>';
+    o.querySelectorAll("[data-edit]").forEach(function (b) {
+      b.onclick = function () { EDIT_KEY = b.getAttribute("data-edit"); summary(u, d); };
     });
-    document.getElementById("pe").onclick = function () { startWizard(u.uid, u.email, d, true, 0); };
-    document.getElementById("pc").onclick = function () { close(); location.hash = "#/"; };
+    var sv = o.querySelector("[data-save]");
+    if (sv) sv.onclick = function () {
+      var F = fieldByKey(EDIT_KEY), el = document.getElementById("ev"), v = el ? el.value.trim() : "";
+      var err = checkOne(F, v);
+      if (err) { alert(err); return; }
+      saveField(u, d, F.k, v);
+    };
+    var cn = o.querySelector("[data-cancel]");
+    if (cn) cn.onclick = function () { EDIT_KEY = null; summary(u, d); };
     document.getElementById("pph").onclick = function () { changePhoto(u, d); };
     document.getElementById("pdl").onclick = function () { downloadProfile(u, d); };
     document.getElementById("prm").onclick = function () { removePhoto(u, d); };
+    document.getElementById("pdel").onclick = function () { deleteAccount(u, d); };
+    document.getElementById("pc").onclick = function () { EDIT_KEY = null; close(); location.hash = "#/"; };
   }
 
   function changePhoto(u, d) {
