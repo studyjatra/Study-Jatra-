@@ -732,6 +732,7 @@ function head(w){
 }
 function extra(w){
   var r=[];
+  if(w.admin)r.push(["#/access","🔑","অ্যাক্সেস ম্যানেজার"]);
   if(w.p&&(w.p.role==="teacher"||w.p.role==="admin"))r.push(["#/teacher","👩‍🏫","শিক্ষক ড্যাশবোর্ড"],["#/teachers","🎓","শিক্ষক প্যানেল"]);
   r.push(["#/mysub","📚","আমার বিষয়"],["#/premium","⭐","প্রিমিয়াম প্ল্যান"],["#/chat","💬","সাপোর্ট চ্যাট"]);
   return r;
@@ -851,6 +852,11 @@ function off(){var x=document.getElementById("sjx");if(x)x.remove();document.bod
 async function route(){var h=location.hash.split("?")[0]||"#/",key=location.hash||"#/";
  authLook(h);if(h==="#/out"){me=null;off();["sjav","sjbell"].forEach(function(i){var e=document.getElementById(i);if(e)e.remove();});var b=document.getElementById("sjbar");if(b)b.remove();document.body.classList.remove("sjx");return;}
  var w=await who(),app=document.getElementById("app");if(!w||!app||(location.hash||"#/")!==key)return;
+ var ROLE=w.admin?"admin":(w.p&&w.p.role==="teacher"?"teacher":"student");
+ var ADMIN_PAGES=["#/admin","#/students","#/control","#/features","#/sjhub","#/access"];
+ if(ROLE!=="admin"&&ADMIN_PAGES.indexOf(h)>=0){location.hash=ROLE==="teacher"?"#/teacher":"#/";return;}
+ if(ROLE==="student"&&h==="#/teacher"){location.hash="#/";return;}
+ if(ROLE==="teacher"&&h==="#/"){location.hash="#/teacher";return;}
  if(!w.admin&&(!w.p.level||h==="#/setup")){var g=document.getElementById("sjx");if(g&&g.dataset.k==="setup")return;off();g=document.createElement("div");g.id="sjx";g.dataset.k="setup";app.after(g);document.body.classList.add("sjx","sjxo");var br=document.getElementById("sjbar");if(br)br.remove();setup(w,g);return;}
  document.body.classList.add("sjx");bar(w);head(w);
  var kind={"#/":"home","#":"home","#/live":"live","#/me":"me"}[h];if(!kind){off();return;}
