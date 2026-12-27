@@ -1,5 +1,12 @@
 /* Study Jatra — ধাপে ধাপে একাডেমিক লার্নিং (#/learn): শ্রেণি → বিভাগ → বিষয় → কোর্স → অধ্যায় → লেসন */
 (function(){"use strict";
+function upsertUser(f,ref,data){
+  return f.getDoc(ref).then(function(snap){
+    if(!snap.exists()) data.role="student";
+    return f.setDoc(ref,data,{merge:true});
+  });
+}
+
 var FB="https://www.gstatic.com/firebasejs/10.12.2/";
 var LV={class5:["🎒","ক্লাস ৫"],class6:["📒","ক্লাস ৬"],class7:["📐","ক্লাস ৭"],class8:["🔭","ক্লাস ৮"],class9_10:["📘","ক্লাস ৯–১০ / SSC"],hsc:["🎓","HSC"],admission:["🏛️","অ্যাডমিশন"],ielts:["🌍","IELTS"],skill:["💻","স্কিল ডেভেলপমেন্ট"]};
 var GR={sci:["🔬","বিজ্ঞান"],com:["📊","ব্যবসায় শিক্ষা"],art:["🎨","মানবিক"]};
@@ -327,7 +334,7 @@ async function setup(app){
    if(c==="level")h="<h1>কোন ক্লাসে পড়ো?</h1>"+pick("level",Object.keys(LV).map(function(k){return[k,LV[k][0],LV[k][1]];}));
    if(c==="group")h="<h1>তোমার বিভাগ?</h1>"+pick("group",Object.keys(GR).map(function(k){return[k,GR[k][0],GR[k][1]];}));
    if(c==="school")h='<h1>প্রতিষ্ঠান ও লক্ষ্য</h1><input data-i="school" maxlength="80" '+F+' placeholder="স্কুল / কলেজ" value="'+esc(W.school)+'"><input data-i="target" maxlength="60" '+F+' placeholder="লক্ষ্য (যেমন: মেডিকেল)" value="'+esc(W.target)+'">';
-   if(c==="goal")h="<h1>দিনে কতক্ষণ পড়বে?</h1>"+pick("goalMin",[[5,"🌱","৫ মিনিট"],[10,"🌿","১০ মিনিট"],[15,"🌳","১৫ মিনিট"],[30,"🏆","৩০ মিনিট"]]);
+   if(c==="goal")h="<h1>দিনে কতক্ষণ পড়বে?</h1>"+pick("goalMin",[[0,"⏭️","এখন দরকার নেই"],[5,"🌱","৫ মিনিট"],[10,"🌿","১০ মিনিট"],[15,"🌳","১৫ মিনিট"],[30,"🏆","৩০ মিনিট"]]);
    box.innerHTML=(no?"<p>🪪 "+sid(no)+"</p>":"")+'<div class="bar" style="height:10px;background:var(--line);border-radius:9px"><div style="height:10px;border-radius:9px;background:#2DB36B;width:'+(step+1)*100/all.length+'%"></div></div>'+h
     +'<button id="nx" class="btn" style="width:100%">'+(step===all.length-1?"💾 সেভ করো":"পরের ধাপ →")+'</button><p style="text-align:center"><a href="'+(step?"javascript:void 0":"#/profile")+'" id="bk">← পেছনে</a></p>';
    box.querySelectorAll("[data-i]").forEach(function(i){i.oninput=function(){W[i.dataset.i]=i.value;};});
@@ -336,7 +343,7 @@ async function setup(app){
    box.querySelector("#nx").onclick=function(){if((c==="me"&&!W.name.trim())||(c==="level"&&!W.level)||(c==="group"&&!W.group))return sheet({icon:"⚠️",title:"এই ধাপটা পূরণ করো",one:1});
     if(step<all.length-1){step++;return draw();}
     var btn=this;btn.disabled=true;
-    upsertUser(f,ref,{name:W.name.trim(),phone:W.phone.trim(),level:W.level,group:GROUPED[W.level]?W.group:"",school:W.school.trim(),target:W.target.trim(),goalMin:Number(W.goalMin),onboarded:true}).then(function(){location.hash="#/";location.reload();}).catch(function(e){btn.disabled=false;fail(e);});};};
+    upsertUser(f,ref,{name:W.name.trim(),phone:W.phone.trim(),level:W.level,group:GROUPED[W.level]?W.group:"",school:W.school.trim(),target:W.target.trim(),goalMin:Number(W.goalMin)||0,onboarded:true}).then(function(){location.hash="#/";location.reload();}).catch(function(e){btn.disabled=false;fail(e);});};};
   draw();
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
 var norm=function(x){return nf(x).toLowerCase().replace(/[০-৯]/g,function(d){return"০১২৩৪৫৬৭৮৯".indexOf(d);});};
