@@ -62,6 +62,21 @@
     return { courses: list, error: null };
   }
 
+  /* অ্যাডমিন যা লুকিয়ে রেখেছে সেগুলো বাদ দিয়ে তালিকা। hidden = ['c1','eng',...] */
+  const DEFAULT_HIDDEN = Object.freeze(['c1', 'c2', 'c3', 'c4', 'eng']);
+  function normalizeHidden(list) {
+    const ok = new Set([...CLASS_IDS, ...COURSE_IDS]);
+    return Array.isArray(list) ? [...new Set(list.filter(id => ok.has(id)))] : DEFAULT_HIDDEN.slice();
+  }
+  function visibleClasses(hidden) {
+    const h = new Set(normalizeHidden(hidden));
+    return CLASSES.filter(c => !h.has(c.id));
+  }
+  function visibleCourses(hidden) {
+    const h = new Set(normalizeHidden(hidden));
+    return COURSES.filter(c => !h.has(c.id));
+  }
+
   /* Vocabulary stage for a selected class or course. Each class maps to one stage
    * so a Class-5 student never sees Class-10 or IELTS-level words by default. */
   const VOCAB_STAGES = Object.freeze({
@@ -170,5 +185,6 @@
     classById, courseById, validateSelection, toggleCourse,
     vocabStageFor, parseVocabBulk, vocabForSelection,
     LEGACY_CLASS, LEGACY_COURSE, legacyKeysFor, missingLegacyFor,
+    DEFAULT_HIDDEN, normalizeHidden, visibleClasses, visibleCourses,
   };
 });
