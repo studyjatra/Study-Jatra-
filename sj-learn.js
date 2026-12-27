@@ -754,7 +754,7 @@ function homeExtra(w,box){
   }
   var tl=[["#/bank","📋","প্রশ্ন ব্যাংক","#2F80ED"],["#/exams","📝","পরীক্ষা","#EB5757"],["#/learn","📚","শেখা","#27AE60"],["#/live","🎥","লাইভ ক্লাস","#9B51E0"],["#/results","📊","ফলাফল","#F2994A"],["#/premium","⭐","প্রিমিয়াম","#B7791F"],["#/teachers","👩‍🏫","আমাদের শিক্ষক","#00857A"]];
   if(w.p&&(w.p.role==="teacher"||w.admin))tl.push(["#/teacher","🧑‍🏫","শিক্ষক ড্যাশবোর্ড","#17215E"]);
-  box.insertAdjacentHTML("afterbegin",'<div class="sjqt">'+tl.map(function(t){return'<a href="'+t[0]+'" style="background:'+t[3]+'"><span>'+t[1]+'</span><b>'+esc(t[2])+'</b></a>';}).join("")+'</div><div id="sjupd"></div>');
+  box.insertAdjacentHTML("afterbegin",'<div class="sjsec"><b>🚀 শুরু করো</b></div><div class="sjqt">'+tl.map(function(t){return'<a href="'+t[0]+'" style="background:'+t[3]+'"><span>'+t[1]+'</span><b>'+esc(t[2])+'</b></a>';}).join("")+'</div><div id="sjupd"></div>');
   loadUpdates(w);
 }
 function ms(x){var t=x.at||x.createdAt||0;return t&&t.toMillis?t.toMillis():Number(t)||0;}
@@ -791,7 +791,11 @@ function ensureVis(){
    +".sjqt a::after{content:'';position:absolute;right:-18px;bottom:-18px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.16)}"
    +".sjqt a span{position:relative;z-index:1;width:52px;height:52px;border-radius:18px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:26px}"
    +".sjqt a b{position:relative;z-index:1;font-size:1.05rem}"
-   +".sjuc{border-radius:26px!important;box-shadow:0 10px 26px rgba(23,33,94,.08)}";
+   +".sjuc{border-radius:26px!important;box-shadow:0 10px 26px rgba(23,33,94,.08)}"
+   +".sjsec b{display:block;font-size:1.1rem;color:#17215E;margin:4px 0 10px}"
+   +".sjqt{display:flex!important;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 16px 12px;margin:0 -16px 18px}.sjqt::-webkit-scrollbar{display:none}"
+   +".sjqt a{flex:0 0 150px;min-height:150px;scroll-snap-align:start}"
+   +"@media(min-width:900px){.sjqt a{flex-basis:180px}}";
   document.head.appendChild(st);
 }
 function bar(w){ensureVis();var b=document.getElementById("sjbar");if(!b){b=document.createElement("nav");b.id="sjbar";document.body.appendChild(b);}
