@@ -49,9 +49,6 @@
     { t: "ব্যক্তিগত তথ্য", ic: "cake", note: "এগুলো ঐচ্ছিক। না দিলেও চলবে, পরে যোগ করতে পারবে।", f: [
       { k: "birthDate", l: "জন্ম তারিখ (ঐচ্ছিক)", type: "date", req: false },
       { k: "district", l: "জেলা (ঐচ্ছিক)", type: "text", req: false, max: 60 }
-    ]},
-    { t: "একটি ছবি", ic: "camera", note: "ছবি ঐচ্ছিক। চাইলে এখন দিতে পারো, না হলে পরে।", f: [
-      { k: "photo", l: "প্রোফাইল ছবি", type: "photo", req: false }
     ]}
   ];
 
@@ -290,7 +287,10 @@
       ".pv.lk{color:#0F766E}" +
       ".pe{grid-column:2;grid-row:1/3;align-self:center;font-size:16px}" +
       ".pemp{color:#9ca3af;margin:8px 0 12px}" +
-      ".pbtn{width:100%;min-height:52px;border-radius:18px;margin:6px 0;font-weight:800}";
+      ".pbtn{width:100%;min-height:52px;border-radius:18px;margin:6px 0;font-weight:800}" +
+      ".pbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:8px;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.12);box-sizing:border-box}" +
+      ".pb{flex:1;min-height:52px;border-radius:16px;border:0;background:#EEF1FB;color:#17215E;font-weight:800;font-size:13px;padding:0 4px}" +
+      ".pb.pp{background:linear-gradient(135deg,#0F766E,#17215E);color:#fff}";
     document.head.appendChild(st);
   }
 
@@ -316,14 +316,59 @@
     o.innerHTML = '<div class="pwrap">' +
       '<div class="phero"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div>' +
       '<div><b>' + esc(d.name || "") + '</b><small>' + esc(u.email || "") + '</small></div></div>' +
-      sec +
-      '<button class="next pbtn" id="pe">✏️ সব তথ্য এডিট করো</button>' +
-      '<button class="back pbtn" id="pc">বন্ধ করো</button></div>';
+      sec + '</div>' +
+      '<div class="pbar"><button class="pb" id="pph">📷 ছবি</button><button class="pb" id="pdl">⬇️ ডাউনলোড</button><button class="pb pp" id="pe">✏️ এডিট</button><button class="pb" id="pc">✖ বন্ধ</button></div>';
     o.querySelectorAll(".prow").forEach(function (b) {
       b.onclick = function () { startWizard(u.uid, u.email, d, true, +b.getAttribute("data-step")); };
     });
     document.getElementById("pe").onclick = function () { startWizard(u.uid, u.email, d, true, 0); };
     document.getElementById("pc").onclick = function () { close(); location.hash = "#/"; };
+    document.getElementById("pph").onclick = function () { changePhoto(u, d); };
+    document.getElementById("pdl").onclick = function () { downloadProfile(u, d); };
+  }
+
+  function changePhoto(u, d) {
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var c = document.createElement("canvas"), N = 240, sz = Math.min(im.width, im.height);
+          c.width = N; c.height = N;
+          c.getContext("2d").drawImage(im, (im.width - sz) / 2, (im.height - sz) / 2, sz, sz, 0, 0, N, N);
+          var data = c.toDataURL("image/jpeg", 0.8);
+          env().then(function (e) {
+            return e.S.setDoc(e.S.doc(e.db, "users", u.uid), { photo: data }, { merge: true });
+          }).then(function () { d.photo = data; summary(u, d); })
+            .catch(function (e) { alert("ছবি সেভ হয়নি: " + ((e && (e.code || e.message)) || "অজানা সমস্যা")); });
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+    inp.click();
+  }
+
+  function downloadProfile(u, d) {
+    var lines = ["Study Jatra — আমার প্রোফাইল", "ইমেইল: " + (u.email || "")];
+    STEPS.forEach(function (st) {
+      lines.push("", "[" + st.t + "]");
+      st.f.forEach(function (f) {
+        if (f.type === "photo") return;
+        if (f.showIf && d.prevCourse !== f.showIf) return;
+        var v = d[f.k];
+        if (v === undefined || v === null || v === "") return;
+        lines.push(f.l.replace(/\s*\(.*\)$/, "") + ": " + String(v));
+      });
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "study-jatra-profile.txt";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
   function editRoute() {

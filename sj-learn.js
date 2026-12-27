@@ -707,20 +707,7 @@ function mine(w,box){var T=w.admin?[["#/profile","👤","প্রোফাই�
   :[["#/profile","👤","প্রোফাইল"],["#/setup","✎","পড়ার তথ্য"],["#/results","📊","ফলাফল"],["#/portfolio","🏅","পোর্টফোলিও"],["#/inbox","📨","অ্যাডমিনের বার্তা"],["#/notices","🔔","নোটিশ"],["#/parent","👪","অভিভাবক"],["#/my","📘","আমার কোর্স"]];
  box.innerHTML='<h1 style="margin:4px 0 14px">'+(w.admin?"🛠️ অ্যাডমিন":"🙂 আমি")+'</h1><div class="xt">'+T.concat(extra(w)).concat([["#/out","🚪","লগ আউট"]]).map(function(t){return'<a href="'+t[0]+'"><span>'+t[1]+"</span>"+t[2]+"</a>";}).join("")+"</div>";}
 /* ---- হেডার: 🔔 নোটিশ (উপরে) + গোল প্রোফাইল ছবি/অক্ষর (কোনায়) ---- */
-function head(w){
-  var hd=document.querySelector("header");if(!hd)return;
-  if(!document.getElementById("sjav")){
-    var st=document.createElement("style");st.id="sjhcss";
-    st.textContent="#sjbell,#sjav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;flex:0 0 auto;box-sizing:border-box}#sjbell{background:var(--card,#fff);border:1px solid var(--line,#ddd);font-size:20px}#sjav{position:relative;width:52px;height:52px;padding:3px;background:conic-gradient(#F4B400,#FFE58A,#F4B400,#C98A00,#F4B400);box-shadow:0 6px 16px rgba(244,180,0,.45);font-weight:800;color:#17215E;box-sizing:border-box}#sjav .sjin{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#17215E,#1F6F8B);color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:19px}#sjav img{width:100%;height:100%;object-fit:cover;border-radius:50%}#sjav .sjb{position:absolute;right:-4px;bottom:-4px;width:21px;height:21px;border-radius:50%;background:#F4B400;color:#17215E;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}#sjx-help{display:none!important}";
-    document.head.appendChild(st);
-    var b=document.createElement("a");b.id="sjbell";b.href="#/notices";b.setAttribute("aria-label","নোটিশ");b.textContent="🔔";
-    var a=document.createElement("a");a.id="sjav";a.href="#/me";a.setAttribute("aria-label","প্রোফাইল");
-    hd.appendChild(b);hd.appendChild(a);
-  }
-  var nm=String((w.p&&w.p.name)||(w.u&&w.u.displayName)||"?").trim()||"?";
-  var ph=img(w.p&&w.p.photo);
-  document.getElementById("sjav").innerHTML='<span class="sjin">'+(ph?'<img alt="" src="'+esc(ph)+'">':esc(nm.charAt(0).toUpperCase()))+'</span><span class="sjb">⭐</span>';
-}
+function head(w){ ["sjbell","sjav"].forEach(function(i){var e=document.getElementById(i);if(e)e.remove();}); }
 function extra(w){
   var r=[];
   if(w.p&&(w.p.role==="teacher"||w.p.role==="admin"))r.push(["#/teacher","👩‍🏫","শিক্ষক ড্যাশবোর্ড"],["#/teachers","🎓","শিক্ষক প্যানেল"]);
@@ -786,7 +773,7 @@ function ensureVis(){
   st.textContent="#sjbar{background:#fff!important;border-top:0!important;border-radius:26px 26px 0 0;box-shadow:0 -10px 28px rgba(23,33,94,.14);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important}"
    +"#sjbar a{display:flex!important;flex-direction:column;align-items:center;gap:3px;border-radius:20px;padding:8px 4px!important;color:#6B7280!important;font-weight:700;font-size:12px;text-decoration:none;min-height:56px;box-sizing:border-box}"
    +"#sjbar a.on{color:#17215E!important;background:linear-gradient(135deg,#EEF1FB,#FFF6DB)!important}"
-   +"#sjbar a svg{width:24px;height:24px}"
+   +"#sjbar a svg{width:24px;height:24px}#sjbar{overflow:hidden!important;grid-auto-columns:1fr!important}#sjbar a{min-width:0;font-size:11px!important}#sjbar a.on{background:linear-gradient(135deg,#17215E,#0F766E)!important;color:#fff!important;border-radius:18px}#sjbar a.on svg{stroke:#fff}"
    +".sjqt a{transition:transform .15s ease;border-radius:28px!important;position:relative;overflow:hidden}"
    +".sjqt a::after{content:'';position:absolute;right:-18px;bottom:-18px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.16)}"
    +".sjqt a span{position:relative;z-index:1;width:52px;height:52px;border-radius:18px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:26px}"
