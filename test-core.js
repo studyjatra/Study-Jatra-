@@ -134,4 +134,16 @@ t('no selection returns nothing (no leak of all words)', () => {
   assert.strictEqual(C.vocabForSelection(all, null).length, 0);
 });
 
+t('legacy keys: class 5 + IELTS -> class5 + ielts', () => {
+  assert.deepStrictEqual(C.legacyKeysFor({ classId: 'c5', courses: ['ielts'] }).sort(), ['class5','ielts']);
+});
+t('legacy keys: SSC and HSC map to the existing level keys', () => {
+  assert.deepStrictEqual(C.legacyKeysFor({ classId: 'c10', courses: [] }), ['class9_10']);
+  assert.deepStrictEqual(C.legacyKeysFor({ classId: 'c12', courses: ['adm'] }).sort(), ['admission','hsc']);
+});
+t('missing legacy keys are reported (class 1-4, spoken English)', () => {
+  assert.deepStrictEqual(C.missingLegacyFor({ classId: 'c2', courses: ['eng'] }).sort(), ['c2','eng']);
+  assert.deepStrictEqual(C.missingLegacyFor({ classId: 'c7', courses: ['ielts'] }), []);
+});
+
 console.log(`\n${passed} tests passed`);

@@ -140,9 +140,35 @@
     DUPLICATE_IN_PASTE: 'এই শব্দটি একবার আগে লেখা হয়েছে।',
   };
 
+  /* পুরোনো কনটেন্ট সিস্টেমের লেভেল কী (sj-learn.js-এর CL/কোর্স কী) এর সাথে মিল।
+   * null মানে এই ক্লাস/কোর্সের জন্য এখনো কনটেন্ট কী তৈরি হয়নি। */
+  const LEGACY_CLASS = Object.freeze({
+    c1: null, c2: null, c3: null, c4: null,        // ১ম–৪র্থ: নতুন কী দরকার
+    c5: 'class5', c6: 'class6', c7: 'class7', c8: 'class8',
+    c9: 'class9_10', c10: 'class9_10',
+    c11: 'hsc', c12: 'hsc',
+  });
+  const LEGACY_COURSE = Object.freeze({
+    adm: 'admission', ielts: 'ielts', skill: 'skill', free: 'free',
+    eng: null,                                     // স্পিকিং ইংলিশ: নতুন কী দরকার
+  });
+  function legacyKeysFor(sel) {
+    const keys = [];
+    if (sel && CLASS_IDS.has(sel.classId)) keys.push(LEGACY_CLASS[sel.classId]);
+    ((sel && sel.courses) || []).forEach(id => keys.push(LEGACY_COURSE[id]));
+    return keys.filter(Boolean);
+  }
+  function missingLegacyFor(sel) {
+    const miss = [];
+    if (sel && CLASS_IDS.has(sel.classId) && !LEGACY_CLASS[sel.classId]) miss.push(sel.classId);
+    ((sel && sel.courses) || []).forEach(id => { if (!LEGACY_COURSE[id]) miss.push(id); });
+    return miss;
+  }
+
   return {
     CLASSES, COURSES, MAX_COURSES, MAX_LINES, VOCAB_STAGES, ERROR_TEXT,
     classById, courseById, validateSelection, toggleCourse,
     vocabStageFor, parseVocabBulk, vocabForSelection,
+    LEGACY_CLASS, LEGACY_COURSE, legacyKeysFor, missingLegacyFor,
   };
 });
