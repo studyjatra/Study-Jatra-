@@ -317,7 +317,7 @@
       '<div class="phero"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div>' +
       '<div><b>' + esc(d.name || "") + '</b><small>' + esc(u.email || "") + '</small></div></div>' +
       sec + '</div>' +
-      '<div class="pbar"><button class="pb" id="pph">📷 ছবি</button><button class="pb" id="pdl">⬇️ ডাউনলোড</button><button class="pb pp" id="pe">✏️ এডিট</button><button class="pb" id="pc">✖ বন্ধ</button></div>';
+      '<div class="pbar"><button class="pb" id="pph">📷 ছবি</button><button class="pb" id="pdl">⬇️ ডাউনলোড</button><button class="pb" id="prm">🗑️ ছবি সরাও</button><button class="pb pp" id="pe">✏️ এডিট</button><button class="pb" id="pc">✖ বন্ধ</button></div>';
     o.querySelectorAll(".prow").forEach(function (b) {
       b.onclick = function () { startWizard(u.uid, u.email, d, true, +b.getAttribute("data-step")); };
     });
@@ -325,6 +325,7 @@
     document.getElementById("pc").onclick = function () { close(); location.hash = "#/"; };
     document.getElementById("pph").onclick = function () { changePhoto(u, d); };
     document.getElementById("pdl").onclick = function () { downloadProfile(u, d); };
+    document.getElementById("prm").onclick = function () { removePhoto(u, d); };
   }
 
   function changePhoto(u, d) {
@@ -350,6 +351,15 @@
       r.readAsDataURL(f);
     };
     inp.click();
+  }
+
+  function removePhoto(u, d) {
+    if (!d.photo) { alert("এখন কোনো ছবি নেই।"); return; }
+    if (!confirm("প্রোফাইল ছবি সরাতে চাও?")) return;
+    env().then(function (e) {
+      return e.S.setDoc(e.S.doc(e.db, "users", u.uid), { photo: "" }, { merge: true });
+    }).then(function () { d.photo = ""; summary(u, d); })
+      .catch(function (e) { alert("ছবি সরানো যায়নি: " + ((e && (e.code || e.message)) || "অজানা সমস্যা")); });
   }
 
   function downloadProfile(u, d) {

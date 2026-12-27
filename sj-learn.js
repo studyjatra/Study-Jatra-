@@ -707,7 +707,11 @@ function mine(w,box){var T=w.admin?[["#/profile","👤","প্রোফাই�
   :[["#/profile","👤","প্রোফাইল"],["#/setup","✎","পড়ার তথ্য"],["#/results","📊","ফলাফল"],["#/portfolio","🏅","পোর্টফোলিও"],["#/inbox","📨","অ্যাডমিনের বার্তা"],["#/notices","🔔","নোটিশ"],["#/parent","👪","অভিভাবক"],["#/my","📘","আমার কোর্স"]];
  box.innerHTML='<h1 style="margin:4px 0 14px">'+(w.admin?"🛠️ অ্যাডমিন":"🙂 আমি")+'</h1><div class="xt">'+T.concat(extra(w)).concat([["#/out","🚪","লগ আউট"]]).map(function(t){return'<a href="'+t[0]+'"><span>'+t[1]+"</span>"+t[2]+"</a>";}).join("")+"</div>";}
 /* ---- হেডার: 🔔 নোটিশ (উপরে) + গোল প্রোফাইল ছবি/অক্ষর (কোনায়) ---- */
+function hideOldProfile(){
+  document.body.classList.toggle("sjprof", /^#\/profile/.test(location.hash));
+}
 function head(w){
+  hideOldProfile();
   var hd=document.querySelector("header");if(!hd)return;
   var home=(location.hash===""||location.hash==="#"||location.hash==="#/");
   var row=document.getElementById("sjtop");
@@ -793,7 +797,7 @@ function ensureVis(){
   st.textContent="#sjbar{background:#fff!important;border-top:0!important;border-radius:26px 26px 0 0;box-shadow:0 -10px 28px rgba(23,33,94,.14);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important}"
    +"#sjbar a{display:flex!important;flex-direction:column;align-items:center;gap:3px;border-radius:20px;padding:8px 4px!important;color:#6B7280!important;font-weight:700;font-size:12px;text-decoration:none;min-height:56px;box-sizing:border-box}"
    +"#sjbar a.on{color:#17215E!important;background:linear-gradient(135deg,#EEF1FB,#FFF6DB)!important}"
-   +"#sjbar a svg{width:24px;height:24px}#sjbar{overflow:hidden!important;grid-auto-columns:1fr!important}#sjbar a{min-width:0;font-size:11px!important}#sjbar a.on{background:linear-gradient(135deg,#17215E,#0F766E)!important;color:#fff!important;border-radius:18px}#sjbar a.on svg{stroke:#fff}"
+   +"#sjbar a svg{width:24px;height:24px}#sjbar{overflow:hidden!important;grid-auto-columns:1fr!important}#sjbar a{min-width:0;font-size:11px!important}#sjbar a.on{background:linear-gradient(135deg,#17215E,#0F766E)!important;color:#fff!important;border-radius:18px}#sjbar a.on svg{stroke:#fff}body.sjprof #app,body.sjprof main,body.sjprof #root,body.sjprof .page{display:none!important}"
    +".sjqt a{transition:transform .15s ease;border-radius:28px!important;position:relative;overflow:hidden}"
    +".sjqt a::after{content:'';position:absolute;right:-18px;bottom:-18px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.16)}"
    +".sjqt a span{position:relative;z-index:1;width:52px;height:52px;border-radius:18px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:26px}"
