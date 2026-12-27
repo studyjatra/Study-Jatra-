@@ -1,9 +1,11 @@
-/*! sj-setup-route.js — opens the class/course picker at #/setup.
- *  Loads after sj-core.js and sj-setup.js. Does not change any other route. */
+/* Study Jatra — ক্লাস ও কোর্স বাছাই।
+ * ১) #/classes ঠিকানায় খুললে বাছাই পাতা দেখায়।
+ * ২) লগইন করা স্টুডেন্ট যার ক্লাস এখনো বাছা হয়নি, তাকে নিজে থেকে বাছাই পাতা দেখায়।
+ * অ্যাডমিন এটি দেখবে না। পুরোনো #/setup পাতার সঙ্গে কোনো সংঘর্ষ নেই। */
 (function () {
   'use strict';
-  function open() {
-    if (location.hash !== '#/setup' || !window.SJSetup) return;
+
+  function overlay() {
     var box = document.getElementById('sj-setup-overlay');
     if (!box) {
       box = document.createElement('div');
@@ -12,14 +14,34 @@
       document.body.appendChild(box);
     }
     box.style.display = 'block';
-    window.SJSetup.mount(box, {
-      onDone: function () {
-        box.style.display = 'none';
-        location.hash = '#/';
-      }
+    return box;
+  }
+
+  function openPicker() {
+    if (!window.SJSetup) return;
+    window.SJSetup.mount(overlay(), {
+      onDone: function () { location.hash = '#/'; location.reload(); }
     });
   }
-  window.addEventListener('hashchange', open);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
-  else open();
+
+  // ১) হ্যাশ দিয়ে খোলা
+  function onHash() { if (location.hash === '#/classes') openPicker(); }
+  window.addEventListener('hashchange', onHash);
+
+  // ২) নতুন স্টুডেন্টের জন্য স্বয়ংক্রিয়ভাবে
+  function autoGate() {
+    if (!window.sjhLoad) return;
+    window.sjhLoad().then(function (ctx) {
+      if (!ctx || !ctx.user || !ctx.user.emailVerified) return;
+      return ctx.f.getDoc(ctx.f.doc(ctx.db, 'users', ctx.user.uid)).then(function (snap) {
+        var d = snap.exists() ? snap.data() : {};
+        if (d.role === 'admin' || d.role === 'teacher') return;
+        if (!d.classId) openPicker();
+      });
+    }).catch(function () { /* নেটওয়ার্ক/অনুমতি সমস্যা হলে কিছু দেখাবে না */ });
+  }
+
+  function start() { onHash(); autoGate(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
