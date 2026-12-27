@@ -171,7 +171,7 @@ function render(){
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjblad"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjblad"><a href="#/blog">📰 ব্লগ লেখো →</a></p>');
  if(hm&&!app.querySelector("#sjsugo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjsugo" style="text-align:center"><a href="#/setup">✏️ প্রোফাইল ঠিক করো</a></p>');
  if(hm&&!app.querySelector("#sjfdgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjfdgo" style="text-align:center"><a href="#/feed">💬 শিক্ষার্থী ফিড →</a></p>');
- if(hm&&!app.querySelector("#sjchgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjchgo" style="text-align:center"><a href="#/chat">💬 সাপোর্ট চ্যাট →</a> · <a href="#/parent">👪 অভিভাবক</a></p>');
+ if(hm&&!app.querySelector("#sjchgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjchgo" style="text-align:center"><a href="#/parent">👪 অভিভাবক</a></p>');
  idBox(app);myNo();checkUser().catch(function(){});inboxLink(app);studentBar();adminHub(app);
  if(location.hash==="#/admin"&&app.querySelector("#sjgo")&&!app.querySelector("#sjstgo"))app.querySelector("#sjgo").insertAdjacentHTML("afterend",'<p id="sjstgo"><a href="#/students">🔍 শিক্ষার্থী খোঁজো →</a></p>');
  if(hm&&!app.querySelector("#sjpfgo"))hm.insertAdjacentHTML("beforebegin",'<p id="sjpfgo" style="text-align:center"><a href="#/portfolio">🧑‍🎓 আমার পোর্টফোলিও →</a></p>');
@@ -741,7 +741,7 @@ function extra(w){
   var r=[];
   if(w.admin)r.push(["#/access","🔑","অ্যাক্সেস ম্যানেজার"]);
   if(w.p&&(w.p.role==="teacher"||w.p.role==="admin"))r.push(["#/teacher","👩‍🏫","শিক্ষক ড্যাশবোর্ড"],["#/teachers","🎓","শিক্ষক প্যানেল"]);
-  r.push(["#/mysub","📚","আমার বিষয়"],["#/premium","⭐","প্রিমিয়াম প্ল্যান"],["#/chat","💬","সাপোর্ট চ্যাট"]);
+  r.push(["#/mysub","📚","আমার বিষয়"],["#/premium","⭐","প্রিমিয়াম প্ল্যান"]);
   return r;
 }
 /* ---- প্রিমিয়াম প্ল্যান (#/premium): পেমেন্ট গেটওয়ে যুক্ত না হলে কেনার বোতাম বন্ধ ---- */
