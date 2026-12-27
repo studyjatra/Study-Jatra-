@@ -707,7 +707,27 @@ function mine(w,box){var T=w.admin?[["#/profile","👤","প্রোফাই�
   :[["#/profile","👤","প্রোফাইল"],["#/setup","✎","পড়ার তথ্য"],["#/results","📊","ফলাফল"],["#/portfolio","🏅","পোর্টফোলিও"],["#/inbox","📨","অ্যাডমিনের বার্তা"],["#/notices","🔔","নোটিশ"],["#/parent","👪","অভিভাবক"],["#/my","📘","আমার কোর্স"]];
  box.innerHTML='<h1 style="margin:4px 0 14px">'+(w.admin?"🛠️ অ্যাডমিন":"🙂 আমি")+'</h1><div class="xt">'+T.concat(extra(w)).concat([["#/out","🚪","লগ আউট"]]).map(function(t){return'<a href="'+t[0]+'"><span>'+t[1]+"</span>"+t[2]+"</a>";}).join("")+"</div>";}
 /* ---- হেডার: 🔔 নোটিশ (উপরে) + গোল প্রোফাইল ছবি/অক্ষর (কোনায়) ---- */
-function head(w){ ["sjbell","sjav"].forEach(function(i){var e=document.getElementById(i);if(e)e.remove();}); }
+function head(w){
+  var hd=document.querySelector("header");if(!hd)return;
+  var home=(location.hash===""||location.hash==="#"||location.hash==="#/");
+  var row=document.getElementById("sjtop");
+  if(!home){ if(row)row.remove(); return; }
+  if(!document.getElementById("sjtcss")){
+    var st=document.createElement("style");st.id="sjtcss";
+    st.textContent="#sjtop{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;order:99;padding:6px 2px 12px;box-sizing:border-box}"
+     +"#sjtop .bl{width:50px;height:50px;border-radius:18px;border:1px solid #E3E8F5;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;box-shadow:0 6px 14px rgba(23,33,94,.08)}"
+     +"#sjtop .pv{position:relative;width:80px;height:80px;border-radius:28px;padding:3px;margin-top:-12px;background:linear-gradient(135deg,#F4B400,#FFE58A,#C98A00);box-shadow:0 12px 26px rgba(244,180,0,.4);text-decoration:none;display:block;box-sizing:border-box}"
+     +"#sjtop .pv .in{width:100%;height:100%;border-radius:25px;background:linear-gradient(135deg,#17215E,#0F766E);color:#fff;font-weight:800;font-size:30px;overflow:hidden;display:flex;align-items:center;justify-content:center}"
+     +"#sjtop .pv img{width:100%;height:100%;object-fit:cover;border-radius:25px}"
+     +"#sjtop .pv .st{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:10px;background:#F4B400;border:2px solid #fff;font-size:14px;display:flex;align-items:center;justify-content:center}";
+    document.head.appendChild(st);
+  }
+  if(!row){ row=document.createElement("div"); row.id="sjtop"; hd.appendChild(row); }
+  var ph=img(w.p&&w.p.photo);
+  var nm=String((w.p&&w.p.name)||(w.u&&w.u.displayName)||"?").trim()||"?";
+  row.innerHTML='<a class="bl" href="#/notices" aria-label="নোটিশ">🔔</a>'
+    +'<a class="pv" href="#/profile" aria-label="প্রোফাইল"><span class="in">'+(ph?'<img alt="" src="'+esc(ph)+'">':esc(nm.charAt(0).toUpperCase()))+'</span><span class="st">⭐</span></a>';
+}
 function extra(w){
   var r=[];
   if(w.p&&(w.p.role==="teacher"||w.p.role==="admin"))r.push(["#/teacher","👩‍🏫","শিক্ষক ড্যাশবোর্ড"],["#/teachers","🎓","শিক্ষক প্যানেল"]);
