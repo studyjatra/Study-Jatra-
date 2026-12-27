@@ -780,7 +780,21 @@ function postUpdate(w){
     f.addDoc(f.collection(L.db,"notices"),{title:t,body:b,link:l,at:Date.now(),by:w.u.uid}).then(function(){p.remove();loadUpdates(w);}).catch(function(e){alert("সেভ হয়নি: "+(e.code||e.message));});
   };
 }
-function bar(w){var b=document.getElementById("sjbar");if(!b){b=document.createElement("nav");b.id="sjbar";document.body.appendChild(b);}
+function ensureVis(){
+  if(document.getElementById("sjvcss"))return;
+  var st=document.createElement("style");st.id="sjvcss";
+  st.textContent="#sjbar{background:#fff!important;border-top:0!important;border-radius:26px 26px 0 0;box-shadow:0 -10px 28px rgba(23,33,94,.14);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important}"
+   +"#sjbar a{display:flex!important;flex-direction:column;align-items:center;gap:3px;border-radius:20px;padding:8px 4px!important;color:#6B7280!important;font-weight:700;font-size:12px;text-decoration:none;min-height:56px;box-sizing:border-box}"
+   +"#sjbar a.on{color:#17215E!important;background:linear-gradient(135deg,#EEF1FB,#FFF6DB)!important}"
+   +"#sjbar a svg{width:24px;height:24px}"
+   +".sjqt a{transition:transform .15s ease;border-radius:28px!important;position:relative;overflow:hidden}"
+   +".sjqt a::after{content:'';position:absolute;right:-18px;bottom:-18px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.16)}"
+   +".sjqt a span{position:relative;z-index:1;width:52px;height:52px;border-radius:18px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:26px}"
+   +".sjqt a b{position:relative;z-index:1;font-size:1.05rem}"
+   +".sjuc{border-radius:26px!important;box-shadow:0 10px 26px rgba(23,33,94,.08)}";
+  document.head.appendChild(st);
+}
+function bar(w){ensureVis();var b=document.getElementById("sjbar");if(!b){b=document.createElement("nav");b.id="sjbar";document.body.appendChild(b);}
  var h=location.hash.split("?")[0]||"#/",html=[["#/",I(IC.home),"হোম"],["#/learn",I(IC.book),"শেখা"],["#/bank",I(IC.bank),"প্রশ্ন ব্যাংক"],["#/exams",I(IC.test),"পরীক্ষা"],["#/live",I(IC.live),"লাইভ"],["#/me",I(IC.me),"আমি"]].map(function(t){return'<a href="'+t[0]+'"'+(h===t[0]?' class="on"':"")+"><span>"+t[1]+"</span>"+t[2]+"</a>";}).join("");
  if(b.dataset.k!==h+w.admin){b.dataset.k=h+w.admin;b.innerHTML=html;}}
 function off(){var x=document.getElementById("sjx");if(x)x.remove();document.body.classList.remove("sjxo");}
