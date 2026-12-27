@@ -46,8 +46,8 @@
     ".sjx-bd summary{font-weight:600;cursor:pointer;min-height:36px}" +
     ".sjx-bd details p{color:#3A4370;font-size:.9rem;line-height:1.7}" +
     "#sjx-help{position:fixed;right:18px;bottom:118px;z-index:850;width:62px;height:62px;border-radius:50%;border:0;padding:0;cursor:pointer;" +
-      "background:radial-gradient(circle at 30% 25%,#9DB8FF,#3F4FE0 55%,#1B2C9A);color:#fff;" +
-      "box-shadow:inset 0 -5px 12px rgba(255,255,255,.28),0 12px 24px rgba(47,85,232,.42);display:grid;place-items:center;animation:sjxFloat 3.2s ease-in-out infinite}" +
+      "background:radial-gradient(circle at 30% 25%,#FFE08A,#FF8A00 38%,#E0147A 72%,#7A1FD6);color:#fff;" +
+      "box-shadow:inset 0 -5px 12px rgba(255,255,255,.3),0 0 0 4px rgba(255,138,0,.25),0 12px 26px rgba(224,20,122,.5);display:grid;place-items:center;animation:sjxFloat 3.2s ease-in-out infinite}" +
     "#sjx-help svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}" +
     "@keyframes sjxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}" +
     "@media (prefers-reduced-motion:reduce){#sjx-help{animation:none}}" +
@@ -133,6 +133,23 @@
         '<details><summary>পরীক্ষা কীভাবে দেব?</summary><p>“শেখা” থেকে বিষয় ও ক্লাস বেছে পরীক্ষায় ঢুকুন।</p></details>' +
         '<details><summary>ফলাফল কোথায় দেখব?</summary><p>নিচের মেনুর “আমি” থেকে ফলাফল দেখা যাবে।</p></details>' +
         '<details><summary>সমস্যা হলে কী করব?</summary><p>স্ক্রিনের ছবি ও কী করছিলেন লিখে উপরের যোগাযোগ মাধ্যমে জানান।</p></details>';
+      // শুধু অ্যাডমিন: সাহায্য লিংক সম্পাদনার পাতায় যাওয়ার বোতাম
+      load().then(function (L) {
+        if (!L.user) return null;
+        return L.f.getDoc(L.f.doc(L.db, "users", L.user.uid)).then(function (us) {
+          return us.exists() && us.data().role === "admin";
+        });
+      }).then(function (isAdmin) {
+        if (!isAdmin) return;
+        var body = ov.querySelector("#sjx-body");
+        if (!body) return;
+        body.insertAdjacentHTML("afterbegin",
+          '<div class="sjx-links"><a class="sjx-link" href="#/adminpanel" data-sjx-adm>' +
+          '<span class="ic" style="background:#E0147A">⚙️</span>' +
+          '<span style="min-width:0"><b>লিংক যোগ/সম্পাদনা (অ্যাডমিন)</b><small>মেসেঞ্জার, ফেসবুক, WhatsApp যোগ করুন</small></span></a></div>');
+        var ab = ov.querySelector("[data-sjx-adm]");
+        if (ab) ab.onclick = function () { var x = ov.querySelector(".sjx-x"); if (x) x.click(); };
+      }).catch(function () {});
     }).catch(function () {
       ov.querySelector("#sjx-body").innerHTML = '<p>তথ্য লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>';
     });

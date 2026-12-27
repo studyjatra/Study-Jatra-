@@ -747,7 +747,10 @@ function extra(w){
 /* ---- প্রিমিয়াম প্ল্যান (#/premium): পেমেন্ট গেটওয়ে যুক্ত না হলে কেনার বোতাম বন্ধ ---- */
 async function premium(app){
   if(app.dataset.k==="premium")return;
-  off();var w=await who();if(!w)return;
+  off();
+  var w=await Promise.race([who().catch(function(){return null;}),new Promise(function(r){setTimeout(function(){r("timeout");},8000);})]);
+  if(w==="timeout"){app.innerHTML='<h1 style="margin:4px 0 10px">⭐ প্রিমিয়াম প্ল্যান</h1><p>সংযোগ ধীর হচ্ছে। একটু পরে আবার চেষ্টা করো।</p><p><a href="#/premium" onclick="location.reload()">🔄 আবার চেষ্টা করো</a> · <a href="#/">← হোম</a></p>';app.dataset.k="";return;}
+  if(!w){app.innerHTML='<h1 style="margin:4px 0 10px">⭐ প্রিমিয়াম প্ল্যান</h1><p>প্রিমিয়াম দেখতে আগে লগইন ও ইমেইল ভেরিফাই করো।</p><p><a href="#/profile">লগইন</a> · <a href="#/">← হোম</a></p>';return;}
   var on=false;
   try{var L=w.L,f=L.f,s=await f.getDoc(f.doc(L.db,"settings","features"));on=s.exists()&&s.data().premium===true;}catch(e){}
   var P=[
