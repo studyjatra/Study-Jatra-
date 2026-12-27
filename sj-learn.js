@@ -336,7 +336,7 @@ async function setup(app){
    box.querySelector("#nx").onclick=function(){if((c==="me"&&!W.name.trim())||(c==="level"&&!W.level)||(c==="group"&&!W.group))return sheet({icon:"⚠️",title:"এই ধাপটা পূরণ করো",one:1});
     if(step<all.length-1){step++;return draw();}
     var btn=this;btn.disabled=true;
-    f.updateDoc(ref,{name:W.name.trim(),phone:W.phone.trim(),level:W.level,group:GROUPED[W.level]?W.group:"",school:W.school.trim(),target:W.target.trim(),goalMin:Number(W.goalMin),onboarded:true}).then(function(){location.hash="#/";location.reload();}).catch(function(e){btn.disabled=false;fail(e);});};};
+    upsertUser(f,ref,{name:W.name.trim(),phone:W.phone.trim(),level:W.level,group:GROUPED[W.level]?W.group:"",school:W.school.trim(),target:W.target.trim(),goalMin:Number(W.goalMin),onboarded:true}).then(function(){location.hash="#/";location.reload();}).catch(function(e){btn.disabled=false;fail(e);});};};
   draw();
  }catch(e){box.innerHTML='<p>লোড হয়নি ('+esc(e.code||e.message)+')</p>';}}
 var norm=function(x){return nf(x).toLowerCase().replace(/[০-৯]/g,function(d){return"০১২৩৪৫৬৭৮৯".indexOf(d);});};
@@ -844,6 +844,12 @@ async function mysub(app){
     };});
   }
   draw();
+}
+function upsertUser(f,ref,data){
+  return f.getDoc(ref).then(function(snap){
+    if(!snap.exists()) data.role="student";
+    return f.setDoc(ref,data,{merge:true});
+  });
 }
 function bar(w){ensureVis();var b=document.getElementById("sjbar");if(!b){b=document.createElement("nav");b.id="sjbar";document.body.appendChild(b);}
  var h=location.hash.split("?")[0]||"#/",html=[["#/",I(IC.home),"হোম"],["#/learn",I(IC.book),"শেখা"],["#/bank",I(IC.bank),"প্রশ্ন ব্যাংক"],["#/exams",I(IC.test),"পরীক্ষা"],["#/live",I(IC.live),"লাইভ"],["#/me",I(IC.me),"আমি"]].map(function(t){return'<a href="'+t[0]+'"'+(h===t[0]?' class="on"':"")+"><span>"+t[1]+"</span>"+t[2]+"</a>";}).join("");
