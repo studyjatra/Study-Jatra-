@@ -30,6 +30,7 @@ function render(){
   var h=location.hash.split("?")[0];if(h!=="#/teachers")return;
   var id=(new URLSearchParams(location.hash.split("?")[1]||"")).get("id");
   if(!document.getElementById("sjt-css")){var st=document.createElement("style");st.id="sjt-css";st.textContent=CSS;document.head.appendChild(st);}
+  if(!document.getElementById("sjt-vis")){var sv=document.createElement("style");sv.id="sjt-vis";sv.textContent="#sjt .tb{background:linear-gradient(135deg,#17215E,#1F6F8B);color:#fff;border-radius:26px;padding:20px 18px;margin:0 0 16px;box-shadow:0 10px 26px rgba(23,33,94,.2)}#sjt .tb h2{margin:0 0 4px;color:#fff;font-size:1.25rem}#sjt .tb p{margin:0;opacity:.9;font-size:14px}#sjt .tc{border-radius:26px!important;overflow:hidden;padding:0 0 14px!important;text-align:center;background:var(--card,#fff);box-shadow:0 10px 24px rgba(23,33,94,.1);border:0!important}#sjt .tc .av{margin:0 auto;width:96px;height:96px;border-radius:50%;border:4px solid #fff;margin-top:-10px;box-shadow:0 6px 16px rgba(0,0,0,.18)}#sjt .tc .nm{font-weight:800;margin-top:10px}#sjt .tc .sb{font-size:13px;padding:0 10px}#sjt .g{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(min-width:800px){#sjt .g{grid-template-columns:repeat(4,1fr)}}#sjt #tAdd{min-height:48px;border-radius:16px;width:100%;margin:0 0 16px;background:#F4B400;color:#17215E;font-weight:800;border:0}";document.head.appendChild(sv);}
   app.innerHTML='<div id="sjt"><p style="text-align:center;padding:40px">⏳ লোড হচ্ছে…</p></div>';
   var box=document.getElementById("sjt");
   load().then(function(L){return isAdmin(L).then(function(adm){return{L:L,adm:adm};});}).then(function(x){
@@ -42,7 +43,7 @@ function list(box,L,adm){
   return L.f.getDocs(L.f.collection(L.db,"teachers")).then(function(snap){
     var arr=[];snap.forEach(function(d){var t=d.data();t.id=d.id;arr.push(t);});
     arr=arr.filter(function(t){return adm||t.active!==false;}).sort(function(a,b){return (a.order||0)-(b.order||0);});
-    var html='<h2>👩‍🏫 আমাদের শিক্ষকগণ</h2>';
+    var html='<div class="tb"><h2>👩‍🏫 আমাদের শিক্ষকগণ</h2><p>আমাদের অভিজ্ঞ শিক্ষকদের সাথে পরিচিত হও</p></div>';
     if(adm)html+='<button class="bt g2" id="tAdd">➕ নতুন শিক্ষক যোগ</button>';
     if(!arr.length)html+='<p class="sb">এখনো কোনো শিক্ষকের তথ্য যোগ করা হয়নি।</p>';
     html+='<div class="g">'+arr.map(function(t){return '<a class="tc '+(t.active===false?"hid":"")+'" href="#/teachers?id='+esc(t.id)+'">'+avatar(t)+'<div class="nm">'+esc(t.name)+'</div><div class="sb">'+esc(toList(t.subjects).join(" · ")||t.title||"")+'</div>'+(t.active===false?'<span class="sb">(আড়াল করা)</span>':'')+'</a>';}).join("")+'</div>';
