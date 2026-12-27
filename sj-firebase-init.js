@@ -1,19 +1,12 @@
-/* Study Jatra — Firebase শুরু করার ফাইল (একবারই চলে, সবার আগে)।
- * কনফিগ হুবহু sj-config.js থেকে নেওয়া। সব পেজ এই একই app ব্যবহার করে। */
+/* Study Jatra — Firebase শুরু করার ফাইল।
+ * কনফিগ আসে firebase-config.js থেকে, ঠিক যেভাবে app.js পড়ে।
+ * দুটি জায়গায় আলাদা কনফিগ থাকলে "duplicate-app" এরর হয়, তাই একটিই উৎস। */
+import { cfg } from "./firebase-config.js";
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAe0RFE40g6xSPF7XyYe9ZoZFjWz087Wec",
-  authDomain: "study-jatra.firebaseapp.com",
-  projectId: "study-jatra",
-  storageBucket: "study-jatra.firebasestorage.app",
-  messagingSenderId: "368980393415",
-  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2"
-};
-
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const app = getApps().length ? getApps()[0] : initializeApp(cfg);
 const auth = getAuth(app);
 const db = F.getFirestore(app);
 
