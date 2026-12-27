@@ -3,13 +3,27 @@
 (function () {
   if (window.__sjLg) return; window.__sjLg = 1;
   var FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+  function waitApp(A) {
+    return new Promise(function (res, rej) {
+      var t0 = Date.now();
+      (function tick() {
+        try { res(A.getApp()); }
+        catch (e) {
+          if (Date.now() - t0 > 15000) return rej(new Error("Firebase চালু হয়নি। পেজ রিফ্রেশ করো।"));
+          setTimeout(tick, 250);
+        }
+      })();
+    });
+  }
+
   var E = null;
   function env() {
     if (E) return Promise.resolve(E);
     return Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js")]).then(function (r) {
-      var app = r[0].getApp();
+      return waitApp(r[0]).then(function (app) {
       E = { A: r[1], auth: r[1].getAuth(app) };
       return E;
+        });
     });
   }
   var GI = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6C4.8 19.8 8.2 22 12 22z"/><path fill="#FBBC05" d="M6.4 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.5H3.1C2.4 8.9 2 10.4 2 12s.4 3.1 1.1 4.5l3.3-2.6z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 3.1 14.7 2 12 2 8.2 2 4.8 4.2 3.1 7.5l3.3 2.6C7.2 7.9 9.4 6.1 12 6.1z"/></svg>';

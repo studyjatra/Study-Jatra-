@@ -8,15 +8,29 @@
 
   var VAPID_KEY = "PASTE_VAPID_PUBLIC_KEY"; // Firebase Console > Project settings > Cloud Messaging > Web Push certificates
   var FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+  function waitApp(A) {
+    return new Promise(function (res, rej) {
+      var t0 = Date.now();
+      (function tick() {
+        try { res(A.getApp()); }
+        catch (e) {
+          if (Date.now() - t0 > 15000) return rej(new Error("Firebase চালু হয়নি। পেজ রিফ্রেশ করো।"));
+          setTimeout(tick, 250);
+        }
+      })();
+    });
+  }
+
   var E = null, USER = null, ALARMS = [], TIMER = null, SNOOZE = {};
 
   function env() {
     if (E) return Promise.resolve(E);
     return Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js"), import(FB + "firebase-messaging.js")])
       .then(function (r) {
-        var app = r[0].getApp();
+        return waitApp(r[0]).then(function (app) {
         E = { A: r[1], S: r[2], M: r[3], auth: r[1].getAuth(app), db: r[2].getFirestore(app), app: app };
         return E;
+        });
       });
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
