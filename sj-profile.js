@@ -78,7 +78,7 @@
     "#sjp .pv{width:84px;height:84px;border-radius:50%;background:#EAF7F3;border:2px dashed rgba(14,124,107,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#0E7C6B;flex:0 0 auto}" +
     "#sjp .pv img{width:100%;height:100%;object-fit:cover}" +
     "#sjp .fbtn{height:44px;border-radius:14px;border:1px solid rgba(14,124,107,.25);background:#fff;padding:0 14px;font-family:inherit;font-size:14px;font-weight:600;color:#0E7C6B;cursor:pointer}" +
-    "#sjp .err{min-height:18px;font-size:12.5px;color:#B3261E;margin:6px 2px 0}" +
+    "#sjp .err{min-height:18px;font-size:13px;color:#B3261E;margin:6px 2px 0;background:none;padding:0;line-height:1.6}#sjp .err:empty{display:none}" +
     "#sjp .nav{display:flex;gap:10px;margin-top:14px}" +
     "#sjp .nav button{flex:1;height:54px;border-radius:20px;border:0;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}" +
     "#sjp .back{background:#fff;color:#0B3B36;box-shadow:0 6px 14px rgba(14,124,107,.12)}" +
@@ -183,7 +183,11 @@
     if (done) { payload.profileComplete = true; payload.profileUpdatedAt = null; }
     return env().then(function (e) {
       if (payload.profileUpdatedAt === null) payload.profileUpdatedAt = e.S.serverTimestamp();
-      return e.S.setDoc(e.S.doc(e.db, "users", S.uid), payload, { merge: true });
+      var ref = e.S.doc(e.db, "users", S.uid);
+      return e.S.getDoc(ref).then(function (snap) {
+        if (!snap.exists()) payload.role = "student";
+        return e.S.setDoc(ref, payload, { merge: true });
+      });
     });
   }
 
@@ -231,7 +235,8 @@
         if (last) return finish();
         S.step++; render();
       }).catch(function (e) {
-        document.getElementById("err").textContent = "সেভ হয়নি: " + (e.code || e.message);
+        var msg = e && e.code === "permission-denied" ? "সেভ হয়নি: অনুমতি নেই। ইমেইল ভেরিফাই করা আছে কি না দেখো, তারপর আবার চেষ্টা করো।" : "সেভ হয়নি: " + ((e && (e.code || e.message)) || "অজানা সমস্যা");
+        document.getElementById("err").textContent = msg;
         nx.disabled = false; nx.textContent = last ? "সম্পন্ন করো" : "পরের ধাপ";
       });
     };
