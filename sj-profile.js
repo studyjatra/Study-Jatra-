@@ -293,9 +293,10 @@
       ".pb.pp{background:linear-gradient(135deg,#0F766E,#17215E);color:#fff}" +
       ".prow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef2f1;min-height:56px;box-sizing:border-box}.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pl{font-size:12.5px;color:#6b7280}.pv{font-weight:700;word-break:break-word}.pe{flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:0;background:#EEF1FB;font-size:17px;padding:0}.prow.ed{flex-wrap:wrap;gap:8px}.prow.ed .pl{width:100%}.prow.ed select,.prow.ed input{flex:1 1 100%;width:100%;min-height:46px;border-radius:14px;border:2px solid #d7e4e0;padding:0 12px;font:inherit;background:#fff;color:#111;box-sizing:border-box}.eb{display:flex;gap:8px;width:100%}.eb .pb{flex:1;min-height:44px}.phero{align-items:center}.hn{flex:1;min-width:0}.hn b{display:block;font-size:1.1rem;word-break:break-word}.hn small{opacity:.85;word-break:break-all}.phero .pe{background:rgba(255,255,255,.2);color:#fff}.phero .prow.ed .pl{color:#fff}.pbar .pb{font-size:12px}.pb.pd{background:#FDECEC;color:#B00}" +
       ".pcov{position:relative;height:150px;border-radius:26px;margin-bottom:-44px;background:linear-gradient(135deg,#17215E,#0F766E);background-size:cover;background-position:center;box-shadow:0 10px 24px rgba(23,33,94,.16)}" +
-      ".pcb{position:absolute;right:12px;bottom:12px;width:auto;height:auto;min-height:38px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:700;background:rgba(255,255,255,.92);color:#17215E}" +
+      ".pcb{position:absolute;right:12px;top:12px;width:auto;height:auto;min-height:38px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:700;background:rgba(255,255,255,.92);color:#17215E}" +
       ".phero{position:relative;margin-top:0;padding-top:50px}" +
-      ".pav{border-radius:50%}";
+      ".pav{border-radius:50%}" +
+      ".pavw{position:relative;flex:0 0 auto;width:96px;height:96px;cursor:pointer}.pavw .pav{width:100%;height:100%}.pcam{position:absolute;right:0;bottom:2px;width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:#F4B400;color:#17215E;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}";
     document.head.appendChild(st);
   }
 
@@ -368,7 +369,7 @@
     }).join("");
     o.innerHTML = '<div class="pwrap">' +
       '<div class="pcov" style="' + (/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/=]+$/.test(d.cover || "") ? 'background-image:url(' + d.cover + ')' : '') + '"><button class="pe pcb" data-cover="1" aria-label="কভার এডিট">📷 কভার বদলাও</button></div>' +
-      '<div class="phero"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div>' + nameBlock + '</div>' +
+      '<div class="phero"><div class="pavw" data-photo="1" title="প্রোফাইল ছবি বদলাও"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div><span class="pcam">📷</span></div>' + nameBlock + '</div>' +
       sec + '</div>' +
       '<div class="pbar"><button class="pb" id="pph">📷 ছবি</button><button class="pb" id="pdl">⬇️ ডাউনলোড</button><button class="pb" id="prm">🖼️ ছবি সরাও</button><button class="pb pd" id="pdel">⚠️ ডিলিট</button><button class="pb" id="pc">✖ বন্ধ</button></div>';
     o.querySelectorAll("[data-edit]").forEach(function (b) {
@@ -381,6 +382,8 @@
       if (err) { alert(err); return; }
       saveField(u, d, F.k, v);
     };
+    var pw = o.querySelector("[data-photo]");
+    if (pw) pw.onclick = function () { changePhoto(u, d); };
     var cv = o.querySelector("[data-cover]");
     if (cv) cv.onclick = function () { changeCover(u, d); };
     var cn = o.querySelector("[data-cancel]");
