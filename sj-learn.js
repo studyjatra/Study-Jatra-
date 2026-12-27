@@ -112,7 +112,16 @@ async function view(q){
    +(admin?'<button class="more" aria-label="সম্পাদনা" data-k="'+esc(c.k)+'">⋮</button>':"")+"</div>";}).join("")+"</div>":extra?"":'<p>📭 এখানে এখনো কিছু যোগ হয়নি।</p>')+(extra||"");};
  var plus=function(a,t){return admin?'<button class="add" data-add="'+a+'">＋ '+t+'</button>':"";};
  var exams=await list("exams");
- if(!q.l){var lv=Object.keys(LV).filter(function(k){return admin||all.concat(exams).some(function(c){return c.level===k;});});
+ var catSnap=null; try{catSnap=await f.getDoc(f.doc(db,"settings","catalog"));}catch(e){}
+ var catHidden=catSnap&&catSnap.exists()?catSnap.data().hidden:undefined;
+ var SC=window.SJCore, allowedKeys=null, hiddenKeys=[];
+ if(SC){
+   if(!admin&&p&&SC.classById(p.classId)) allowedKeys=SC.legacyKeysFor({classId:p.classId,courses:p.courses||[]});
+   SC.normalizeHidden(catHidden).forEach(function(id){var k=SC.LEGACY_CLASS[id]||SC.LEGACY_COURSE[id]; if(k) hiddenKeys.push(k);});
+ }
+ var keyOK=function(k){ if(admin) return true; if(hiddenKeys.indexOf(k)>=0) return false; return !allowedKeys||allowedKeys.indexOf(k)>=0; };
+ if(q.l&&!keyOK(q.l)) return out("পাওয়া যায়নি",'<p>এই শ্রেণি বা কোর্সটি এখন তোমার জন্য দেখানো হচ্ছে না।</p>');
+ if(!q.l){var lv=Object.keys(LV).filter(function(k){return keyOK(k)&&(admin||all.concat(exams).some(function(c){return c.level===k;}));});
   lv.sort(function(a,b){return(b===p.level)-(a===p.level);});
   return out("শ্রেণি বাছাই করো",await grid(lv.map(function(k){return card("l:"+k,url({l:k}),LV[k][0],LV[k][1],k===p.level?"তোমার শ্রেণি":"");})));}
  var cs=all.filter(function(c){return c.level===q.l;});
