@@ -251,14 +251,14 @@
   function finish() {
     if (S.edit) {
       close();
-      location.hash = "#/";
+      editRoute();
       return;
     }
     close();
   }
 
-  function startWizard(uid, email, data, edit) {
-    S.uid = uid; S.email = email || ""; S.data = data || {}; S.edit = !!edit; S.step = 0;
+  function startWizard(uid, email, data, edit, step) {
+    S.uid = uid; S.email = email || ""; S.data = data || {}; S.edit = !!edit; S.step = step || 0;
     render();
   }
 
@@ -273,21 +273,56 @@
     }).catch(function () { /* নেটওয়ার্ক সমস্যায় অপেক্ষা */ });
   }
 
+  function summaryCss() {
+    if (document.getElementById("sjpv")) return;
+    var st = document.createElement("style"); st.id = "sjpv";
+    st.textContent = ".pwrap{padding:16px 16px 140px;max-width:560px;margin:0 auto;box-sizing:border-box}" +
+      ".phero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0F766E,#17215E);color:#fff;border-radius:26px;padding:18px;margin-bottom:14px}" +
+      ".phero b{display:block;font-size:1.1rem;word-break:break-word}.phero small{opacity:.85;word-break:break-all}" +
+      ".pav{width:64px;height:64px;border-radius:50%;background:#fff;color:#0F766E;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;border:3px solid #FFE58A}" +
+      ".pav img{width:100%;height:100%;object-fit:cover}" +
+      ".psec{background:#fff;border-radius:22px;padding:4px 16px 8px;margin-bottom:14px;box-shadow:0 8px 20px rgba(23,33,94,.07)}" +
+      ".psec h3{margin:12px 0 2px;font-size:1rem;color:#0F766E}" +
+      ".prow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eef2f1;padding:12px 0;color:inherit;min-height:56px;font:inherit;box-sizing:border-box}" +
+      ".prow:last-child{border-bottom:0}" +
+      ".pl{grid-column:1;font-size:12.5px;color:#6b7280}" +
+      ".pv{grid-column:1;font-weight:700;word-break:break-word}" +
+      ".pv.lk{color:#0F766E}" +
+      ".pe{grid-column:2;grid-row:1/3;align-self:center;font-size:16px}" +
+      ".pemp{color:#9ca3af;margin:8px 0 12px}" +
+      ".pbtn{width:100%;min-height:52px;border-radius:18px;margin:6px 0;font-weight:800}";
+    document.head.appendChild(st);
+  }
+
   function summary(u, d) {
-    var o = box(), rows = "";
-    STEPS.forEach(function (st) {
-      st.f.forEach(function (f) {
-        if (f.type === "photo") return;
+    summaryCss();
+    var o = box();
+    var initial = String(d.name || "?").charAt(0).toUpperCase();
+    var sec = STEPS.map(function (st, si) {
+      var rows = st.f.filter(function (f) {
+        if (f.type === "photo") return false;
+        if (f.showIf && d.prevCourse !== f.showIf) return false;
         var v = d[f.k];
-        if (v === undefined || v === null || v === "") return;
-        rows += '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e6efec"><span style="color:#666">' + esc(f.l.replace(/\s*\(.*\)$/, "")) + '</span><b style="text-align:right">' + esc(String(v)) + '</b></div>';
-      });
+        return v !== undefined && v !== null && v !== "";
+      }).map(function (f) {
+        var v = String(d[f.k]), isLink = /^https?:\/\//i.test(v);
+        return '<button class="prow" data-step="' + si + '" data-k="' + esc(f.k) + '">' +
+          '<span class="pl">' + esc(f.l.replace(/\s*\(.*\)$/, "")) + '</span>' +
+          '<span class="pv' + (isLink ? " lk" : "") + '">' + esc(isLink ? "🔗 লিংক সেট করা আছে" : v) + '</span>' +
+          '<span class="pe">✏️</span></button>';
+      }).join("");
+      return '<section class="psec"><h3>' + esc(st.t) + '</h3>' + (rows || '<p class="pemp">এখনো কিছু যোগ করা হয়নি</p>') + '</section>';
+    }).join("");
+    o.innerHTML = '<div class="pwrap">' +
+      '<div class="phero"><div class="pav">' + (d.photo ? '<img alt="" src="' + esc(d.photo) + '">' : esc(initial)) + '</div>' +
+      '<div><b>' + esc(d.name || "") + '</b><small>' + esc(u.email || "") + '</small></div></div>' +
+      sec +
+      '<button class="next pbtn" id="pe">✏️ সব তথ্য এডিট করো</button>' +
+      '<button class="back pbtn" id="pc">বন্ধ করো</button></div>';
+    o.querySelectorAll(".prow").forEach(function (b) {
+      b.onclick = function () { startWizard(u.uid, u.email, d, true, +b.getAttribute("data-step")); };
     });
-    o.innerHTML = '<div class="c"><div class="hd"><div class="ico">' + svg("user") + '</div><h2>আমার প্রোফাইল</h2></div>' +
-      (rows || '<p class="note">এখনো কোনো তথ্য নেই।</p>') +
-      '<div class="nav"><button class="next" id="pe">এডিট করো</button></div>' +
-      '<div class="nav"><button class="back" id="pc">বন্ধ করো</button></div></div>';
-    document.getElementById("pe").onclick = function () { startWizard(u.uid, u.email, d, true); };
+    document.getElementById("pe").onclick = function () { startWizard(u.uid, u.email, d, true, 0); };
     document.getElementById("pc").onclick = function () { close(); location.hash = "#/"; };
   }
 
