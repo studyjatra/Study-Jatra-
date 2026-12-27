@@ -273,13 +273,33 @@
     }).catch(function () { /* নেটওয়ার্ক সমস্যায় অপেক্ষা */ });
   }
 
+  function summary(u, d) {
+    var o = box(), rows = "";
+    STEPS.forEach(function (st) {
+      st.f.forEach(function (f) {
+        if (f.type === "photo") return;
+        var v = d[f.k];
+        if (v === undefined || v === null || v === "") return;
+        rows += '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e6efec"><span style="color:#666">' + esc(f.l.replace(/\s*\(.*\)$/, "")) + '</span><b style="text-align:right">' + esc(String(v)) + '</b></div>';
+      });
+    });
+    o.innerHTML = '<div class="c"><div class="hd"><div class="ico">' + svg("user") + '</div><h2>আমার প্রোফাইল</h2></div>' +
+      (rows || '<p class="note">এখনো কোনো তথ্য নেই।</p>') +
+      '<div class="nav"><button class="next" id="pe">এডিট করো</button></div>' +
+      '<div class="nav"><button class="back" id="pc">বন্ধ করো</button></div></div>';
+    document.getElementById("pe").onclick = function () { startWizard(u.uid, u.email, d, true); };
+    document.getElementById("pc").onclick = function () { close(); location.hash = "#/"; };
+  }
+
   function editRoute() {
     var h = (location.hash || "").split("?")[0];
     if (h !== "#/profile") return;
     env().then(function (e) {
       var u = e.auth.currentUser; if (!u) return;
       return e.S.getDoc(e.S.doc(e.db, "users", u.uid)).then(function (snap) {
-        startWizard(u.uid, u.email, snap.exists() ? snap.data() : {}, true);
+        var d = snap.exists() ? snap.data() : {};
+        if (isComplete(d)) summary(u, d);
+        else startWizard(u.uid, u.email, d, true);
       });
     });
   }
