@@ -180,11 +180,27 @@
     return miss;
   }
 
+  /* ---------- স্ট্রিক (টানা দৈনিক চর্চা) ----------
+   * prev = { last: 'YYYY-MM-DD', count: n, best: n } | null ; today = 'YYYY-MM-DD'
+   * একই দিনে একাধিকবার ঢুকলে কিছু বদলায় না। গতকাল ছিল হলে +১, না হলে আবার ১ থেকে। */
+  function addDays(dateStr, n) {
+    const d = new Date(dateStr + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function nextStreak(prev, today) {
+    const p = prev && typeof prev === 'object' ? prev : {};
+    if (p.last === today) return { last: today, count: p.count || 1, best: p.best || (p.count || 1) };
+    const count = p.last === addDays(today, -1) ? (p.count || 0) + 1 : 1;
+    return { last: today, count, best: Math.max(count, p.best || 0) };
+  }
+
   return {
     CLASSES, COURSES, MAX_COURSES, MAX_LINES, VOCAB_STAGES, ERROR_TEXT,
     classById, courseById, validateSelection, toggleCourse,
     vocabStageFor, parseVocabBulk, vocabForSelection,
     LEGACY_CLASS, LEGACY_COURSE, legacyKeysFor, missingLegacyFor,
     DEFAULT_HIDDEN, normalizeHidden, visibleClasses, visibleCourses,
+    addDays, nextStreak,
   };
 });
