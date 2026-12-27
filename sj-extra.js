@@ -126,13 +126,18 @@
       return L.f.getDoc(L.f.doc(L.db, "settings", "help"));
     }).then(function (snap) {
       var items = snap.exists() && snap.data().items ? snap.data().items : [];
+      var chatBtn = '<div class="sjx-links"><a class="sjx-link" href="#/chat" data-sjx-chat>' +
+        '<span class="ic" style="background:#17215E">💬</span>' +
+        '<span style="min-width:0"><b>অ্যাপে সরাসরি চ্যাট</b><small>অ্যাডমিনের সাথে সাপোর্ট চ্যাট</small></span></a></div>';
       ov.querySelector("#sjx-body").innerHTML =
-        '<h3>যোগাযোগ করুন</h3>' + linksHtml(items) +
+        '<h3>যোগাযোগ করুন</h3>' + chatBtn + linksHtml(items) +
         '<h3>সাধারণ প্রশ্ন</h3>' +
         '<details><summary>PDF নোট কীভাবে দেখব?</summary><p>ক্লাসের “PDF নোট” চাপলে সাইটের ভেতরেই খুলবে। উপরের “ডাউনলোড” চাপলে ফাইল নামবে।</p></details>' +
         '<details><summary>পরীক্ষা কীভাবে দেব?</summary><p>“শেখা” থেকে বিষয় ও ক্লাস বেছে পরীক্ষায় ঢুকুন।</p></details>' +
         '<details><summary>ফলাফল কোথায় দেখব?</summary><p>নিচের মেনুর “আমি” থেকে ফলাফল দেখা যাবে।</p></details>' +
         '<details><summary>সমস্যা হলে কী করব?</summary><p>স্ক্রিনের ছবি ও কী করছিলেন লিখে উপরের যোগাযোগ মাধ্যমে জানান।</p></details>';
+      var cb = ov.querySelector("[data-sjx-chat]");
+      if (cb) cb.onclick = function () { var x = ov.querySelector(".sjx-x"); if (x) x.click(); };
     }).catch(function () {
       ov.querySelector("#sjx-body").innerHTML = '<p>তথ্য লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>';
     });

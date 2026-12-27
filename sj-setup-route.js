@@ -14,7 +14,21 @@
       document.body.appendChild(box);
     }
     box.style.display = 'block';
+    ensureClose(box);
     return box;
+  }
+
+  // পাতা আটকে গেলেও সাইট ব্যবহারের জন্য বন্ধ করার বোতাম (সবসময় দেখা যাবে)
+  function ensureClose(box) {
+    var old = document.getElementById('sj-setup-close');
+    if (old) { old.style.display = 'block'; return; }
+    var b = document.createElement('button');
+    b.id = 'sj-setup-close';
+    b.type = 'button';
+    b.textContent = '✕ বন্ধ করো';
+    b.style.cssText = 'position:fixed;top:12px;right:12px;z-index:10000;padding:10px 14px;border:0;border-radius:12px;background:#17215E;color:#fff;font-size:14px;font-weight:700;cursor:pointer';
+    b.onclick = function () { box.style.display = 'none'; b.style.display = 'none'; };
+    document.body.appendChild(b);
   }
 
   function openPicker() {
