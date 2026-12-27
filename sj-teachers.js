@@ -63,6 +63,9 @@ function profile(box,L,adm,id){
     if(t.bio)html+='<div class="box"><b>পরিচিতি</b><p>'+esc(t.bio).replace(/\n/g,"<br>")+'</p></div>';
     if(t.education)html+='<div class="box"><b>শিক্ষাগত যোগ্যতা</b><p>'+esc(t.education).replace(/\n/g,"<br>")+'</p></div>';
     if(t.experience)html+='<div class="box"><b>অভিজ্ঞতা</b><p>'+esc(t.experience).replace(/\n/g,"<br>")+'</p></div>';
+    if(t.achievements)html+='<div class="box"><b>অর্জন</b><ul>'+String(t.achievements).split(/\n+/).filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>';
+    if(t.classes)html+='<div class="box"><b>যে ক্লাসে পড়ান</b><p>'+esc(t.classes)+'</p></div>';
+    var lk=[];if(/^https:\/\//.test(t.facebook||""))lk.push('<a class="bt lt" href="'+esc(t.facebook)+'" target="_blank" rel="noopener">Facebook</a>');if(/^https:\/\//.test(t.youtube||""))lk.push('<a class="bt lt" href="'+esc(t.youtube)+'" target="_blank" rel="noopener">YouTube</a>');if(lk.length)html+='<div>'+lk.join("")+'</div>';
     if(adm)html+='<div><button class="bt" id="tEd">✏️ এডিট</button><button class="bt lt" id="tHd">'+(t.active===false?"👁 দৃশ্যমান করুন":"🙈 আড়াল করুন")+'</button></div>';
     box.innerHTML=html;
     if(adm){
@@ -84,6 +87,10 @@ function form(box,L,t){
   +'<label>পরিচিতি</label><textarea id="fB" rows="4">'+esc(t.bio)+'</textarea>'
   +'<label>শিক্ষাগত যোগ্যতা</label><textarea id="fE" rows="2">'+esc(t.education)+'</textarea>'
   +'<label>অভিজ্ঞতা</label><textarea id="fX" rows="2">'+esc(t.experience)+'</textarea>'
+  +'<label>অর্জন / সাফল্য (প্রতি লাইনে একটি)</label><textarea id="fA" rows="3">'+esc(t.achievements)+'</textarea>'
+  +'<label>কোন ক্লাসে পড়ান (যেমন: ক্লাস ৯-১০, HSC)</label><input id="fC" value="'+esc(t.classes)+'">'
+  +'<label>ফেসবুক প্রোফাইল লিংক (https://, ঐচ্ছিক)</label><input id="fF" value="'+esc(t.facebook)+'">'
+  +'<label>ইউটিউব চ্যানেল লিংক (https://, ঐচ্ছিক)</label><input id="fYT" value="'+esc(t.youtube)+'">'
   +'<label>পরিচিতি ভিডিও লিংক (YouTube, ঐচ্ছিক)</label><input id="fV" value="'+esc(t.video)+'">'
   +'<label>ক্রম (ছোট সংখ্যা আগে দেখাবে)</label><input id="fO" type="number" value="'+esc(t.order||0)+'">'
   +'<div style="margin-top:14px"><button class="bt g2" id="fSave">💾 সংরক্ষণ</button><button class="bt lt" id="fCancel">বাতিল</button></div><p id="fMsg" class="sb"></p></div>';
@@ -93,7 +100,7 @@ function form(box,L,t){
     var name=document.getElementById("fN").value.trim();var msg=document.getElementById("fMsg");
     if(!name){msg.textContent="নাম লিখুন।";return;}
     var id=t.id||("t_"+Date.now().toString(36));
-    var data={name:name,title:document.getElementById("fT").value.trim(),subjects:toList(document.getElementById("fS").value),photo:photo,bio:document.getElementById("fB").value.trim(),education:document.getElementById("fE").value.trim(),experience:document.getElementById("fX").value.trim(),video:document.getElementById("fV").value.trim(),order:Number(document.getElementById("fO").value)||0,updatedAt:Date.now()};
+    var data={name:name,title:document.getElementById("fT").value.trim(),subjects:toList(document.getElementById("fS").value),photo:photo,bio:document.getElementById("fB").value.trim(),education:document.getElementById("fE").value.trim(),experience:document.getElementById("fX").value.trim(),achievements:document.getElementById("fA").value.trim(),classes:document.getElementById("fC").value.trim(),facebook:document.getElementById("fF").value.trim(),youtube:document.getElementById("fYT").value.trim(),video:document.getElementById("fV").value.trim(),order:Number(document.getElementById("fO").value)||0,updatedAt:Date.now()};
     if(!t.id){data.active=true;data.createdAt=Date.now();}
     msg.textContent="সংরক্ষণ হচ্ছে…";
     L.f.setDoc(L.f.doc(L.db,"teachers",id),data,{merge:true}).then(function(){location.hash="#/teachers?id="+id;}).catch(function(e){msg.textContent="ব্যর্থ: "+(e.message||e);});
