@@ -493,4 +493,12 @@
   window.addEventListener("hashchange", function () {
     if ((location.hash || "").split("?")[0] === "#/profile") editRoute();
   });
+  /* প্রোফাইল পেজ ছাড়া অন্য পেজে গেলে প্রোফাইল কার্ড নিজে থেকে বন্ধ হবে */
+  window.addEventListener("hashchange", function () {
+    if (!/^#\/profile/.test(location.hash)) {
+      EDIT_KEY = null;
+      var o = document.getElementById("sjp");
+      if (o) o.remove();
+    }
+  });
 })();
