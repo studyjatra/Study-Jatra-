@@ -12,7 +12,7 @@
     { id: 'orange', name: 'কমলা',   color: '#E0631A' }
   ];
 
-  var CSS = ".sjf-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;margin:0 6px;border-radius:999px;border:0;cursor:pointer;" +
+  var CSS = ".sjf-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;margin:0 0 0 10px;align-self:center;border-radius:999px;border:0;cursor:pointer;" +
     "background:linear-gradient(135deg,#17215E,#2D4FD6);color:#fff;box-shadow:0 4px 12px rgba(23,33,94,.3);font-family:inherit;max-width:190px;text-align:left}" +
     ".sjf-badge.sjf-fixed{position:fixed;top:14px;right:14px;z-index:840}" +
     ".sjf-ring{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F5B400;color:#17215E;font-weight:900;font-size:15px;box-shadow:0 0 0 2px #fff3}" +
@@ -63,10 +63,12 @@
       b = document.createElement('button');
       b.id = 'sjf-badge'; b.type = 'button';
       b.onclick = openDash;
-      var langBtn = Array.prototype.filter.call(document.querySelectorAll('button,a,div'), function (el) {
-        return el.textContent && el.textContent.trim() === 'EN' && el.children.length === 0;
+      // হেডারে 'Study Jatra' নামের ঠিক পাশে বসাবে; ভাষা/থিম বাটন যেখানে আছে সেখানেই থাকবে
+      var brand = Array.prototype.filter.call(document.querySelectorAll('body *'), function (el) {
+        return el.children.length === 0 && el.textContent && el.textContent.trim() === 'Study Jatra';
       })[0];
-      if (langBtn && langBtn.parentNode) langBtn.parentNode.insertBefore(b, langBtn);
+      var wrap = brand && brand.parentNode;
+      if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(b, wrap.nextSibling);
       else { b.classList.add('sjf-fixed'); document.body.appendChild(b); }
     }
     b.className = 'sjf-badge' + (b.classList.contains('sjf-fixed') ? ' sjf-fixed' : '');
