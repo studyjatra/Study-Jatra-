@@ -12,8 +12,15 @@
     { id: 'orange', name: 'কমলা',   color: '#E0631A' }
   ];
 
-  var CSS = ".sjf-badge{position:fixed;left:14px;bottom:118px;z-index:840;padding:9px 13px;border-radius:999px;border:0;cursor:pointer;" +
-    "background:linear-gradient(135deg,#FF8A00,#E0147A);color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 18px rgba(224,20,122,.35)}" +
+  var CSS = ".sjf-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;margin:0 6px;border-radius:999px;border:0;cursor:pointer;" +
+    "background:linear-gradient(135deg,#17215E,#2D4FD6);color:#fff;box-shadow:0 4px 12px rgba(23,33,94,.3);font-family:inherit;max-width:190px;text-align:left}" +
+    ".sjf-badge.sjf-fixed{position:fixed;top:14px;right:14px;z-index:840}" +
+    ".sjf-ring{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F5B400;color:#17215E;font-weight:900;font-size:15px;box-shadow:0 0 0 2px #fff3}" +
+    ".sjf-txt b{display:block;font-size:12px;line-height:1.1}.sjf-txt small{display:block;font-size:10.5px;opacity:.85;line-height:1.2}" +
+    "#sjf-dash .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}" +
+    "#sjf-dash .wk div{border-radius:12px;padding:8px 2px;text-align:center;font-size:11px;background:#eef1fa;color:#667}" +
+    "#sjf-dash .wk div.on{background:#F5B400;color:#17215E;font-weight:800}" +
+    "#sjf-dash .wk b{display:block;font-size:14px}" +
     "#sjf-dash{position:fixed;inset:0;z-index:9000;background:#f3f5fb;overflow:auto;font-family:'Hind Siliguri',system-ui,sans-serif;color:#1b2340}" +
     "#sjf-dash .wrap{max-width:620px;margin:0 auto;padding:16px 16px 40px}" +
     "#sjf-dash h2{font-size:20px;margin:6px 0 10px}" +
@@ -49,15 +56,23 @@
       .then(function () { return next; }).catch(function () { return next; });
   }
   function badge(n) {
+    var st = n || { count: 1, last: todayDhaka() };
+    var cyc = C.streakCycle(st);
     var b = document.getElementById('sjf-badge');
     if (!b) {
       b = document.createElement('button');
-      b.id = 'sjf-badge'; b.className = 'sjf-badge'; b.type = 'button';
+      b.id = 'sjf-badge'; b.type = 'button';
       b.onclick = openDash;
-      document.body.appendChild(b);
+      var langBtn = Array.prototype.filter.call(document.querySelectorAll('button,a,div'), function (el) {
+        return el.textContent && el.textContent.trim() === 'EN' && el.children.length === 0;
+      })[0];
+      if (langBtn && langBtn.parentNode) langBtn.parentNode.insertBefore(b, langBtn);
+      else { b.classList.add('sjf-fixed'); document.body.appendChild(b); }
     }
-    b.textContent = '🔥 ' + (n && n.count ? n.count : 1) + ' দিন';
-    b.setAttribute('aria-label', 'স্ট্রিক ও ড্যাশবোর্ড খুলুন');
+    b.className = 'sjf-badge' + (b.classList.contains('sjf-fixed') ? ' sjf-fixed' : '');
+    b.innerHTML = '<span class="sjf-ring">' + (st.count || 1) + '</span>' +
+      '<span class="sjf-txt"><b>৭ দিনের স্টিক</b><small>সপ্তাহ ' + cyc.week + ' · ' + cyc.dayInWeek + '/৭ দিন</small></span>';
+    b.setAttribute('aria-label', 'স্টিক ও অগ্রগতি খুলুন');
   }
 
   // ---------- ড্যাশবোর্ড ----------
@@ -97,6 +112,7 @@
   function render(box, ctx, uid, u, subs, study) {
     var th = themeOf(u.theme);
     var st = u.streak || streakNow || { count: 1, best: 1 };
+    var cyc = C.streakCycle(st);
     var goals = (u.goals && typeof u.goals === 'object') ? u.goals : {};
     var mins = {};
     study.forEach(function (rec) { var k = subjectKey(rec); if (k) mins[k] = (mins[k] || 0) + minutesOf(rec); });
@@ -120,8 +136,12 @@
 
     box.innerHTML = '<div class="wrap" style="--sjf:' + th.color + '">' +
       '<button class="x" type="button" id="sjf-x">✕ বন্ধ করো</button><h2>📊 আমার অগ্রগতি</h2>' +
-      '<div class="card streak"><div><b>🔥 ' + (st.count || 0) + '</b></div><div><div style="font-weight:800">টানা চর্চা (স্ট্রিক)</div>' +
-      '<small>সর্বোচ্চ: ' + (st.best || st.count || 0) + ' দিন · প্রতিদিন সাইটে ঢুকলে বাড়ে</small></div></div>' +
+      '<div class="card streak" style="background:linear-gradient(135deg,#17215E,#2D4FD6);color:#fff">' +
+      '<div style="display:flex;align-items:center;gap:12px"><div class="sjf-ring" style="width:52px;height:52px;font-size:22px">' + (st.count || 0) + '</div>' +
+      '<div><div style="font-weight:800;font-size:16px">৭ দিনের স্টিক · সপ্তাহ ' + cyc.week + '</div>' +
+      '<small style="opacity:.85">মোট টানা: ' + (st.count || 0) + ' দিন · সর্বোচ্চ: ' + (st.best || st.count || 0) + ' দিন' + (st.start ? ' · শুরু: ' + esc(st.start) : '') + '</small></div></div>' +
+      '<div class="wk">' + cyc.days.map(function (d) { return '<div class="' + (d.done ? 'on' : '') + '"><b>' + (d.done ? '✓' : '·') + '</b>' + d.date.slice(8) + ' ' + ['জানু','ফেব্রু','মার্চ','এপ্রি','মে','জুন','জুলাই','আগ','সেপ্টে','অক্টো','নভে','ডিসে'][Number(d.date.slice(5,7))-1] + '</div>'; }).join('') + '</div>' +
+      '<small style="display:block;margin-top:8px;opacity:.9">প্রতিদিন সাইটে ঢুকলে স্টিক বাড়বে। ৭ দিন পূর্ণ হলে নতুন সপ্তাহ শুরু হবে।</small></div>' +
       '<div class="card"><b>মোট পড়া: ' + (totalMin / 60).toFixed(1) + ' ঘণ্টা</b><p style="margin:6px 0 0;color:#667;font-size:13px">বিষয়ভিত্তিক সময় ও লক্ষ্য নিচে।</p></div>' +
       '<div class="card"><b>বিষয়ভিত্তিক</b><div style="margin-top:6px">' + rows + '</div>' +
       (subs.length ? '<button class="btn" type="button" id="sjf-savegoal" style="margin-top:10px">লক্ষ্য সেভ করো</button>' : '') + '</div>' +

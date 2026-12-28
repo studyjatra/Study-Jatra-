@@ -190,10 +190,23 @@
   }
   function nextStreak(prev, today) {
     const p = prev && typeof prev === 'object' ? prev : {};
-    if (p.last === today) return { last: today, count: p.count || 1, best: p.best || (p.count || 1) };
-    const count = p.last === addDays(today, -1) ? (p.count || 0) + 1 : 1;
-    return { last: today, count, best: Math.max(count, p.best || 0) };
+    if (p.last === today) return { last: today, count: p.count || 1, best: p.best || (p.count || 1), start: p.start || today };
+    const cont = p.last === addDays(today, -1);
+    const count = cont ? (p.count || 0) + 1 : 1;
+    const start = cont && p.start ? p.start : today;
+    return { last: today, count, best: Math.max(count, p.best || 0), start };
   }
+  /* ৭ দিনের চক্র: কত নম্বর সপ্তাহ, এই সপ্তাহে কত দিন হলো, এবং সপ্তাহের ৭ দিনের তারিখ */
+  function streakCycle(st) {
+    const count = Math.max(1, st && st.count ? st.count : 1);
+    const week = Math.floor((count - 1) / 7) + 1;
+    const dayInWeek = ((count - 1) % 7) + 1;
+    const weekStart = addDays(st.last || todayFallback(), -(dayInWeek - 1));
+    const days = [];
+    for (let i = 0; i < 7; i++) days.push({ date: addDays(weekStart, i), done: i < dayInWeek });
+    return { week, dayInWeek, days, weekStart };
+  }
+  function todayFallback() { return new Date().toISOString().slice(0, 10); }
 
   return {
     CLASSES, COURSES, MAX_COURSES, MAX_LINES, VOCAB_STAGES, ERROR_TEXT,
@@ -201,6 +214,6 @@
     vocabStageFor, parseVocabBulk, vocabForSelection,
     LEGACY_CLASS, LEGACY_COURSE, legacyKeysFor, missingLegacyFor,
     DEFAULT_HIDDEN, normalizeHidden, visibleClasses, visibleCourses,
-    addDays, nextStreak,
+    addDays, nextStreak, streakCycle,
   };
 });
