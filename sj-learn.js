@@ -795,18 +795,35 @@ async function loadUpdates(w){
   items.sort(function(a,b){return ms(b)-ms(a);});
   items=items.slice(0,6);
   el.innerHTML='<div class="sjuc"><h2>🔔 নতুন আপডেট</h2>'+(w.admin?'<button class="sjbt" id="sjupadd">➕ নতুন আপডেট লিখো</button>':'')
-    +(items.length?items.map(function(i){return'<div class="sju"><b>'+esc(i.title||i.t||"")+'</b>'+(ms(i)?'<small>'+esc(new Date(ms(i)).toLocaleDateString("bn-BD"))+'</small>':'')+'<p>'+esc(i.body||i.text||i.msg||"")+'</p>'+(i.link&&/^https:\/\//.test(i.link)?'<a href="'+esc(i.link)+'">আরও দেখো →</a>':'')+(w.admin?'<br><button class="sjbt sjdl" data-del="'+esc(i.id)+'">🗑️ মুছো</button>':'')+'</div>';}).join(""):'<p>এখনো কোনো আপডেট নেই।</p>')+'</div>';
+    +(items.length?items.map(function(i){return'<div class="sju"><b>'+esc(i.title||i.t||"")+'</b>'+(ms(i)?'<small>'+esc(new Date(ms(i)).toLocaleDateString("bn-BD"))+'</small>':'')+'<p>'+esc(i.body||i.text||i.msg||"")+'</p>'+noticeExtras(i)+(w.admin?'<br><button class="sjbt sjdl" data-del="'+esc(i.id)+'">🗑️ মুছো</button>':'')+'</div>';}).join(""):'<p>এখনো কোনো আপডেট নেই।</p>')+'</div>';
   var add=document.getElementById("sjupadd");if(add)add.onclick=function(){postUpdate(w);};
   el.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){if(!confirm("এই আপডেটটি মুছবে?"))return;f.deleteDoc(f.doc(L.db,"notices",b.dataset.del)).then(function(){loadUpdates(w);}).catch(function(e){alert("মুছা যায়নি: "+(e.code||e.message));});};});
 }
+function ytId(u){var m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);return m?m[1]:null;}
+function noticeExtras(i){
+  var h="",frame='width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:8px 0';
+  if(i.image&&/^https:\/\//.test(i.image))h+='<img src="'+esc(i.image)+'" alt="" loading="lazy" style="max-width:100%;border-radius:14px;margin:8px 0">';
+  if(i.video&&/^https:\/\//.test(i.video)){
+    var y=ytId(i.video);
+    if(y)h+='<iframe src="https://www.youtube-nocookie.com/embed/'+esc(y)+'" style="'+frame+'" allowfullscreen></iframe>';
+    else if(/drive\.google\.com/.test(i.video))h+='<iframe src="'+esc(i.video.replace(/\/view.*$/,"/preview"))+'" style="'+frame+'" allow="autoplay"></iframe>';
+    else h+='<a href="'+esc(i.video)+'">ভিডিও দেখো →</a>';
+  }
+  var ls=[].concat(i.link||[],i.links||[]).filter(function(u){return typeof u==="string"&&/^https:\/\//.test(u);});
+  ls.forEach(function(u,k){h+='<a href="'+esc(u)+'" style="display:block;margin-top:6px">লিংক '+(k+1)+' →</a>';});
+  return h;
+}
 function postUpdate(w){
-  var p=panel('<h2>🔔 নতুন আপডেট</h2><label>শিরোনাম<input id="uT" maxlength="120"></label><label>বিস্তারিত<textarea id="uB" rows="4"></textarea></label><label>লিংক (ঐচ্ছিক, https:// দিয়ে)<input id="uL" placeholder="https://"></label><button class="xb" id="uS">প্রকাশ করো</button>');
+  var p=panel('<h2>🔔 নতুন আপডেট</h2><label>শিরোনাম<input id="uT" maxlength="120"></label><label>বিস্তারিত<textarea id="uB" rows="4"></textarea></label><label>লিংক (ঐচ্ছিক, https:// দিয়ে)<input id="uL" placeholder="https://"></label><label>ছবির লিংক (ঐচ্ছিক, https:// দিয়ে)<input id="uI" placeholder="https://"></label><label>ভিডিও লিংক (ঐচ্ছিক: YouTube বা Google Drive)<input id="uV" placeholder="https://"></label><label>আরও লিংক (ঐচ্ছিক, কমা দিয়ে আলাদা করো)<input id="uM" placeholder="https://..., https://..."></label><button class="xb" id="uS">প্রকাশ করো</button>');
   p.querySelector("#uS").onclick=function(){
     var t=p.querySelector("#uT").value.trim(),b=p.querySelector("#uB").value.trim(),l=p.querySelector("#uL").value.trim();
+    var im=p.querySelector("#uI").value.trim(),vd=p.querySelector("#uV").value.trim();
+    var more=p.querySelector("#uM").value.split(",").map(function(x){return x.trim();}).filter(Boolean);
     if(!t)return alert("শিরোনাম লেখো");
-    if(l&&!/^https:\/\//.test(l))return alert("https:// দিয়ে লিংক দাও");
+    var bad=[l,im,vd].concat(more).filter(function(u){return u&&!/^https:\/\//.test(u);});
+    if(bad.length)return alert("সব লিংক https:// দিয়ে শুরু হতে হবে");
     var L=w.L,f=L.f;
-    f.addDoc(f.collection(L.db,"notices"),{title:t,body:b,link:l,at:Date.now(),by:w.u.uid}).then(function(){p.remove();loadUpdates(w);}).catch(function(e){alert("সেভ হয়নি: "+(e.code||e.message));});
+    f.addDoc(f.collection(L.db,"notices"),{title:t,body:b,link:l,image:im,video:vd,links:more,at:Date.now(),by:w.u.uid}).then(function(){p.remove();loadUpdates(w);}).catch(function(e){alert("সেভ হয়নি: "+(e.code||e.message));});
   };
 }
 function ensureVis(){
