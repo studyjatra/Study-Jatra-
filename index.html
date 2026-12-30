@@ -1,172 +1,236 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="light" data-card="glass" data-density="comfortable" data-tilt="1">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Study Jatra — স্টাডি যাত্রা</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="description" content="Study Jatra — শেখো • অনুশীলন করো • উন্নতি করো • সফল হও" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232347E6'/%3E%3Ctext x='32' y='41' font-size='24' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ESJ%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Inter:wght@400;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
-  :root{
-    --sj-primary:#1E3A8A;
-    --sj-accent:#F59E0B;
-    --sj-bg:#0B1220;
-    --sj-text:#FFFFFF;
-    --sj-muted:rgba(255,255,255,.78);
-    --ease-out:cubic-bezier(.22,.61,.36,1);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--sj-bg);color:var(--sj-text);
-    font-family:"Hind Siliguri","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@property --sky1 { syntax:'<color>'; inherits:true; initial-value:#1E3A8A; }
+@property --sky2 { syntax:'<color>'; inherits:true; initial-value:#312E81; }
 
-  /* ---------- INTRO OVERLAY ---------- */
-  .intro{
-    position:fixed;inset:0;z-index:999;background:var(--sj-bg);overflow:hidden;
-    opacity:1;transition:opacity .7s var(--ease-out),visibility .7s;
-    animation:introFadeIn .3s ease both;
-  }
-  .intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-  @keyframes introFadeIn{from{opacity:0}to{opacity:1}}
+:root{
+  --primary:#2347E6; --secondary:#0EA5A4; --accent:#FF7A59;
+  --success:#16A34A; --warning:#EAB308; --error:#DC2626;
+  --radius:20px; --pad:22px; --gap:20px;
+  --heading:#0F172A; --body:#475569; --border:rgba(35,71,230,.14);
+  --sheet:#FFFFFF; --card:rgba(255,255,255,.8); --field:rgba(35,71,230,.06);
+  --shadow:0 20px 40px -20px rgba(15,23,42,.35);
+  --font-bn:'Hind Siliguri',system-ui,sans-serif; --font-en:'Inter',system-ui,sans-serif;
+}
+html[data-theme="dark"]{
+  --heading:#F1F5FF; --body:#C7D2EE; --border:rgba(255,255,255,.12);
+  --sheet:#17213D; --card:rgba(25,36,66,.72); --field:rgba(255,255,255,.07);
+  --shadow:0 20px 40px -20px rgba(0,0,0,.6);
+}
+html[data-card="solid"]{ --card:var(--sheet); }
+html[data-card="flat"]{ --card:transparent; --shadow:none; }
+html[data-density="compact"]{ --pad:14px; --gap:12px; }
 
-  .intro__media{
-    position:absolute;inset:0;width:100%;height:100%;
-    object-fit:cover;transform:scale(1.08);
-    animation:slowZoom 3s var(--ease-out) forwards;
-  }
-  @keyframes slowZoom{to{transform:scale(1)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--sky2);font-size:100%;transition:background .6s}
+body{font-family:var(--font-bn),var(--font-en);color:var(--body);min-height:100vh;overflow-x:hidden;background:transparent;-webkit-font-smoothing:antialiased;padding-bottom:70px}
+body[data-lang="en"]{font-family:var(--font-en),var(--font-bn)}
+button,input,select,textarea{font-family:inherit}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 
-  /* হালকা গ্রেডিয়েন্ট যাতে টেক্সট পড়া যায় */
-  .intro::after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(11,18,32,.15) 0%,rgba(11,18,32,.05) 40%,rgba(11,18,32,.65) 100%);
-  }
+.sky{position:fixed;inset:0;z-index:-2;background:var(--img,none),linear-gradient(180deg,var(--sky1),var(--sky2));background-size:cover;background-position:center;transition:--sky1 1.2s ease,--sky2 1.2s ease}
+#wx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 
-  .intro__text{
-    position:absolute;left:0;right:0;bottom:14%;z-index:2;text-align:center;padding:0 24px;
-  }
-  .intro__brand{
-    font-family:"Inter",sans-serif;font-weight:800;letter-spacing:.02em;
-    font-size:clamp(28px,6vw,56px);
-    opacity:0;transform:translateY(16px);
-    animation:riseIn .7s var(--ease-out) .8s forwards;
-  }
-  .intro__bn{
-    font-weight:700;font-size:clamp(18px,3.2vw,26px);margin-top:6px;color:var(--sj-accent);
-    opacity:0;animation:riseIn .7s var(--ease-out) 1.3s forwards;
-  }
-  .intro__tag{
-    margin-top:14px;font-size:clamp(12px,2vw,15px);letter-spacing:.18em;text-transform:uppercase;
-    color:var(--sj-muted);opacity:0;animation:riseIn .7s var(--ease-out) 1.8s forwards;
-  }
-  @keyframes riseIn{to{opacity:1;transform:translateY(0)}}
+nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--card);border-bottom:1px solid var(--border)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--heading);font-weight:800;font-size:1.06rem}
+.brand small{display:block;font-weight:600;font-size:.75rem;color:var(--body)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-family:Inter,sans-serif;font-weight:800;font-size:.95rem;box-shadow:0 8px 18px -8px var(--primary)}
+.links{display:flex;gap:4px}
+.links a{padding:8px 12px;border-radius:999px;color:var(--body);text-decoration:none;font-weight:600;font-size:.9rem}
+.links a:hover{background:var(--border);color:var(--heading)}
+.tools{display:flex;gap:8px;align-items:center}
 
-  .intro__skip{
-    position:absolute;right:16px;z-index:3;
-    top:calc(16px + env(safe-area-inset-top,0px));
-    background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
-    border-radius:999px;padding:8px 16px;font:600 14px/1 inherit;cursor:pointer;
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  }
-  .intro__skip:focus-visible{outline:2px solid var(--sj-accent);outline-offset:2px}
+.btn{border:0;cursor:pointer;padding:10px 16px;border-radius:999px;font-weight:700;font-size:.9rem;transition:transform .2s,background .2s,box-shadow .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--heading);background:var(--card);border:1px solid var(--border);backdrop-filter:blur(8px)}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--primary);color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px var(--primary)}
+.btn-primary:hover{background:color-mix(in srgb,var(--primary) 85%,#000)}
+.btn-mini{padding:6px 12px;font-size:.8rem}
+.btn-icon{padding:8px;width:36px;height:36px}
+.danger{background:var(--error);color:#fff;border-color:transparent}
+.btn:focus-visible,.card:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[data-seg]:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}
+html[data-theme="dark"] .ico-sun{display:none}
+html:not([data-theme="dark"]) .ico-moon{display:none}
 
-  /* ভিডিও না চললে */
-  .intro.no-video .intro__media{display:none}
-  .intro.no-video{background:radial-gradient(ellipse at 50% 80%,#7a4a1e 0%,var(--sj-bg) 70%)}
+.hero{padding:64px 0 36px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--heading);font-weight:600;font-size:.85rem;backdrop-filter:blur(8px)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+h1{font-size:clamp(1.9rem,5vw,3.3rem);line-height:1.15;color:var(--heading);font-weight:800;margin:18px 0 12px}
+.tagline{font-size:1.05rem;color:var(--body);font-weight:600}
+.search{margin:28px auto 0;max-width:560px;display:flex;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.search input{flex:1;border:0;background:transparent;padding:12px 16px;font-size:1rem;color:var(--heading);outline:none;min-width:0}
+.search input::placeholder{color:var(--body);opacity:.7}
 
-  /* ---------- HERO (intro-এর পরে) ---------- */
-  .hero{
-    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:24px;
-    background:linear-gradient(180deg,#0b1220 0%,var(--sj-primary) 100%);
-  }
-  .hero h1{font-size:clamp(26px,5vw,48px);font-weight:800;margin-bottom:12px}
-  .hero p{color:var(--sj-muted);font-size:clamp(15px,2vw,18px);max-width:560px}
+.sec-h{margin:48px 0 20px}
+.sec-h h2{font-size:1.6rem;color:var(--heading);font-weight:800}
+.sec-h p{font-size:.9rem;margin-top:4px}
 
-  /* ---------- REDUCED MOTION ---------- */
-  @media (prefers-reduced-motion: reduce){
-    .intro__media,.intro__brand,.intro__bn,.intro__tag{animation:none;opacity:1;transform:none}
-    .intro__media{transform:none}
-  }
-</style>
-</head>
-<body>
+/* ---- class rows & carousel ---- */
+.cls-block{margin-bottom:34px}
+.cls-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cls-h{font-size:1.2rem;font-weight:800;color:var(--heading);padding:4px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
+.rowwrap{position:relative}
+.row-scroll{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row-scroll::-webkit-scrollbar{display:none}
+.row-scroll .card{width:260px;flex:0 0 260px;scroll-snap-align:start}
+.arr{position:absolute;top:50%;transform:translateY(-60%);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--heading);cursor:pointer;font-size:1.3rem;line-height:1;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.arr-l{left:-10px}.arr-r{right:-10px}
+.arr:hover{background:var(--primary);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;transform:translateZ(8px)}
+.chips span{font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
+.edit-dot{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;z-index:2}
+.edit-dot svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hidden-tag{position:absolute;top:14px;left:14px;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--warning);color:#111;z-index:2}
+.add-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px;border-style:dashed;cursor:pointer}
+.add-card .plus{font-size:2.4rem;color:var(--primary);font-weight:800;line-height:1}
+.empty{color:var(--body);padding:20px 0}
 
-<!-- ===== INTRO ===== -->
-<div class="intro" id="intro" aria-hidden="false" role="region" aria-label="Study Jatra intro">
-  <video id="introVideo" class="intro__media"
-         muted playsinline autoplay preload="auto"
-         poster="/assets/intro/hero-poster.jpg">
-    <!-- মোবাইল: portrait ফাইল -->
-    <source src="/assets/intro/hero-mobile.webm"  type="video/webm; codecs=vp9" media="(max-width: 768px)">
-    <source src="/assets/intro/hero-mobile.mp4"   type="video/mp4"              media="(max-width: 768px)">
-    <!-- ডেস্কটপ -->
-    <source src="/assets/intro/hero-desktop.webm" type="video/webm; codecs=vp9">
-    <source src="/assets/intro/hero-desktop.mp4"  type="video/mp4">
-  </video>
+.card{position:relative;display:block;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,box-shadow .25s;overflow:hidden}
+html[data-card="flat"] .card{backdrop-filter:none}
+html[data-tilt="0"] .card{transform:none!important}
+.card:hover{box-shadow:0 30px 50px -22px color-mix(in srgb,var(--primary) 50%,transparent)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::after{opacity:1}
+.badge{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:Inter,sans-serif;font-size:.8rem;background:var(--c,var(--primary));box-shadow:0 12px 22px -10px var(--c,var(--primary));transform:translateZ(30px)}
+.card h3{margin-top:16px;color:var(--heading);font-size:1.12rem;font-weight:700;transform:translateZ(20px)}
+.card p{margin-top:6px;font-size:.9rem;transform:translateZ(10px)}
+.meta{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--primary)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--gap);padding-bottom:40px}
+.feat .card{cursor:default}
+.feat .card:hover{box-shadow:var(--shadow)}
 
-  <div class="intro__text">
-    <div class="intro__brand">Study Jatra</div>
-    <div class="intro__bn">স্টাডি যাত্রা</div>
-    <div class="intro__tag">Learn • Practice • Improve • Succeed</div>
-  </div>
+footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter:blur(10px);padding:26px 0;text-align:center;font-size:.9rem;color:var(--body)}
 
-  <button class="intro__skip" id="introSkip" type="button" aria-label="Intro এড়িয়ে যান">Skip</button>
-</div>
+/* ---- admin only & intro ---- */
+body:not(.is-admin) .admin-only{display:none!important}
+#intro{position:fixed;inset:0;z-index:300;overflow:hidden;background:linear-gradient(180deg,#0B1B4B 0%,#1E3A8A 55%,#0EA5A4 100%);display:grid;place-items:center;transition:opacity .5s}
+#intro.out{opacity:0;pointer-events:none}
+#intro[hidden]{display:none}
+.intro-rider{position:absolute;left:-240px;top:40%;animation:ride 2.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes ride{0%{transform:translateX(0)}100%{transform:translateX(calc(100vw + 480px))}}
+.intro-road{position:absolute;left:0;right:0;top:calc(40% + 142px);height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 30px,transparent 30px 60px);animation:road .4s linear infinite}
+@keyframes road{to{background-position:60px 0}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .45s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.intro-logo{position:absolute;bottom:20%;text-align:center;color:#fff;opacity:0;animation:fadeUp .7s 2.2s forwards;padding:0 20px}
+.intro-logo .logo{width:72px;height:72px;font-size:1.6rem;margin:0 auto 10px}
+.intro-logo h2{font-size:1.8rem;font-weight:800}
+.intro-logo p{opacity:.9;margin-top:6px;font-weight:600}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.intro-skip{position:absolute;top:18px;right:18px;z-index:2;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer}
 
-<!-- ===== HERO ===== -->
-<main class="hero" id="hero">
-  <div>
-    <h1>স্বাগতম, Study Jatra-তে</h1>
-    <p>প্রতিদিনের অধ্যয়ন, অনুশীলন ও পরীক্ষার প্রস্তুতি এক জায়গায়।</p>
-  </div>
-</main>
+/* ---- intro motion, auth, student area ---- */
+body:not(.is-admin) .admin-only{display:none!important}
+.intro-rider .bob{animation:bob .34s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.crank{transform-box:fill-box;transform-origin:center;animation:spin .9s linear infinite}
+.hills{position:absolute;left:0;top:30%;width:200%;height:30%;pointer-events:none;animation:hills 10s linear infinite}
+@keyframes hills{to{transform:translateX(-50%)}}
+#studentView{padding:40px 0 120px}
+.sv-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.sv-hi{font-size:.9rem;color:var(--body);font-weight:600}
+.sv-top h2{font-size:1.9rem;font-weight:800;color:var(--heading)}
+.sv-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.2rem;overflow:hidden;box-shadow:var(--shadow);flex:0 0 auto}
+.sv-av img{width:100%;height:100%;object-fit:cover}
+.sv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--gap);margin-bottom:10px}
+.sv-stat{display:flex;flex-direction:column;gap:4px;padding:18px;cursor:default}
+.sv-stat:hover{box-shadow:var(--shadow)}
+.sv-n{font-size:1.8rem;font-weight:800;color:var(--heading)}
+.sv-stat>span:last-child{font-size:.85rem;font-weight:600}
+.my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--gap)}
+.my-card{cursor:default}
+.empty-card{cursor:default;display:grid;gap:12px;justify-items:start}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--gap)}
+.qk{display:flex;flex-direction:column;gap:8px;padding:20px;min-height:120px;justify-content:center}
+.qk strong{color:var(--heading);font-size:1rem}
+.qk small{color:var(--body)}
+.soon-tag{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
+.sv-foot{margin-top:30px;display:flex;justify-content:center}
+#authModal .sheet{width:min(420px,100%)}
+.auth-logo{display:flex;justify-content:center}
+.auth-logo .logo{width:56px;height:56px;font-size:1.2rem}
+#authModal h3,#authModal .auth-sub{text-align:center}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--border);margin:16px 0}
+.auth-tabs button{border:0;background:transparent;padding:9px;border-radius:10px;font-weight:700;color:var(--body);cursor:pointer}
+.auth-tabs button.on{background:var(--primary);color:#fff}
+.g-btn{width:100%;justify-content:center;gap:10px;padding:12px;font-size:.95rem}
+.gdot{width:24px;height:24px;border-radius:50%;background:#fff;color:#4285F4;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1px solid var(--border)}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--body);font-size:.8rem}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+.fld{display:grid;gap:6px;margin-bottom:12px;font-size:.85rem;font-weight:700;color:var(--heading)}
+.wide{width:100%}
+.linkbtn{border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;margin:10px auto 0;display:block}
+.auth-msg{font-size:.85rem;font-weight:600;margin-top:10px;min-height:1.2em;text-align:center}
+.auth-msg.bad{color:var(--error)}
+.auth-msg.ok{color:var(--success)}
+.legal{font-size:.75rem;text-align:center;margin-top:12px;opacity:.8}
 
-<script>
-(function(){
-  var intro = document.getElementById('intro');
-  var video = document.getElementById('introVideo');
-  var skip  = document.getElementById('introSkip');
-  var MAX_MS = 3000;
+/* ---- login flash (1s) ---- */
+#flash{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:rgba(8,14,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
+#flash[hidden]{display:none!important}
+.fl-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.fl-book{position:relative;width:220px;height:140px;perspective:800px;animation:lift .5s ease-out both}
+@keyframes lift{from{transform:translateY(18px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.fl-l,.fl-r,.fl-turn{position:absolute;top:0;width:50%;height:100%;background:#FBFCFF;border:1px solid rgba(35,71,230,.18);background-image:repeating-linear-gradient(transparent 0 15px,rgba(35,71,230,.16) 15px 16px);background-position:0 18px;background-repeat:repeat-y;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+.fl-l{left:0;border-radius:10px 0 0 10px;transform-origin:right center}
+.fl-r{right:0;border-radius:0 10px 10px 0;transform-origin:left center}
+.fl-turn{right:0;border-radius:0 10px 10px 0;transform-origin:left center;transform:rotateY(0deg);animation:turn .6s .25s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes turn{to{transform:rotateY(-160deg)}}
+.fl-logo{margin-top:26px;text-align:center;color:#fff;opacity:0;animation:fadeUp .4s .72s forwards}
+.fl-logo .logo{width:56px;height:56px;font-size:1.2rem;margin:0 auto 8px}
+.fl-logo p{font-weight:700;font-size:1.05rem}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FACC15;box-shadow:0 0 12px #FACC15;opacity:0;animation:burst .75s .35s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+html[data-motion="off"] #flash *{animation:none!important;opacity:1}
 
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // একই session-এ একবারই দেখানো (sessionStorage ব্যর্থ হলে চুপচাপ উপেক্ষা)
-  var seen = false;
-  try { seen = sessionStorage.getItem('sj_intro_seen') === '1'; } catch(e){}
-
-  var finished = false;
-  var timer = null;
-
-  function finish(){
-    if (finished) return;
-    finished = true;
-    clearTimeout(timer);
-    try { sessionStorage.setItem('sj_intro_seen','1'); } catch(e){}
-    if (video) { try { video.pause(); } catch(e){} }
-    intro.classList.add('is-leaving');
-    setTimeout(function(){ if (intro && intro.parentNode) intro.parentNode.removeChild(intro); }, 800);
-  }
-
-  // আগে দেখা হয়ে থাকলে বা Reduced Motion হলে সরাসরি Hero
-  if (seen || reduceMotion) { finish(); return; }
-
-  // ভিডিও লোড/প্লে ব্যর্থ হলে স্থির ছবি/গ্রেডিয়েন্ট দেখিয়ে timer চালিয়ে যাওয়া
-  function fallback(){ intro.classList.add('no-video'); }
-
-  if (video) {
-    video.addEventListener('error', fallback, true);
-    var p = video.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(fallback); // autoplay বন্ধ থাকলে
-    }
-    video.addEventListener('ended', finish);
-  } else {
-    fallback();
-  }
-
-  timer = setTimeout(finish, MAX_MS);
-  skip.addEventListener('click', finish);
-})();
-</script>
-</body>
-</html>
+/* ---- v10: dreamy scene, login sheet, nod/shake ---- */
+#intro .intro-logo{top:14%;bottom:auto}
+#intro .intro-vid{display:none}
+#intro.use-video .scene{display:none}
+#intro.use-video .intro-vid{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro.use-video .intro-logo{display:none}
+.scene{position:absolute;inset:0;overflow:hidden}
+.sc-sky{position:absolute;inset:0;background:linear-gradient(180deg,#1E1B4B 0%,#5B21B6 30%,#DB2777 58%,#FB923C 80%,#FDE68A 100%)}
+.sc-sun{position:absolute;right:12%;top:20%;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#FFFBEB 0%,#FDE68A 30%,rgba(253,186,116,0) 70%);animation:sunpulse 6s ease-in-out infinite}
+@keyframes sunpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.07);opacity:1}}
+.sc-mtn{position:absolute;left:0;width:200%;pointer-events:none}
+.sc-m1{bottom:24%;height:50%;animation:par 46s linear infinite;filter:blur(1.2px)}
+.sc-m2{bottom:17%;height:42%;animation:par 26s linear infinite;filter:blur(.5px)}
+.sc-m3{bottom:0;height:34%;animation:par 14s linear infinite}
+@keyframes par{to{transform:translateX(-50%)}}
+.sc-mist{position:absolute;left:-10%;right:-10%;bottom:18%;height:26%;background:radial-gradient(ellipse at 30% 60%,rgba(255,255,255,.38),transparent 60%),radial-gradient(ellipse at 75% 55%,rgba(255,255,255,.28),transparent 62%);animation:mist 12s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.sc-road{position:absolute;left:0;right:0;bottom:calc(26% - 12px);height:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 40px,transparent 40px 80px);background-size:80px 10px;animation:road2 .5s linear infinite;opacity:.8}
+@keyframes road2{to{background-position:80px 0}}
+.sc-rider{position:absolute;left:-270px;bottom:calc(26% - 6px);animation:ride 3.2s cubic-bezier(.35,0,.25,1) forwards}
+.sc-rider .bob{animation:bob .34s ease-in-out infinite}
+.sc-rider .wheel{transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
+.sc-rider .crank{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
+/* login sheet */
+.auth-sheet{background:linear-gradient(120deg,#7C3AED,#2563EB,#06B6D4,#F97316,#EC4899,#7C3AED);background-size:300% 300%;animation:authgrad 10s ease infinite;border:none;padding:12px;overflow:hidden}
+@keyframes authgrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.auth-card{background:rgba(255,255,255,.95);border-radius:20px;padding:22px;color:#334155;box-shadow:0 18px 40px -18px rgba(15,23,42,.5)}
+.auth-card h3{color:#0F172A}
+.auth-card .auth-sub{color:#64748B}
+.auth-card .auth-tabs{background:#F1F5FF;border-color:#E2E8F0}
+.auth-card .auth-tabs button{color:#475569}
+.auth-card .auth-tabs button.on{color:#fff}
+.auth-card .g-btn{background:#fff;color:#0F172A;border:1px solid #E2E8F0;box-shadow:0 8px 20px -12px rgba(15,23,42,.35)}
+.auth-card .or{color:#64748B}
+.auth-card .or::before,.auth-card .or::after{background:#E2E8F0}
+.auth-card .fld{color:#0F172A}
+.auth-card .legal{color:#64748B}
+.auth-card .linkbtn{color:#2347E6}
+.ifield{display:flex;align-items:center;gap:10px;border:1.5px solid #DCE3
