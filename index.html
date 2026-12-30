@@ -12,7 +12,6 @@
 <style>
 @property --sky1 { syntax:'<color>'; inherits:true; initial-value:#1E3A8A; }
 @property --sky2 { syntax:'<color>'; inherits:true; initial-value:#312E81; }
-
 :root{
   --primary:#2347E6; --secondary:#0EA5A4; --accent:#FF7A59;
   --success:#16A34A; --warning:#EAB308; --error:#DC2626;
@@ -30,29 +29,28 @@ html[data-theme="dark"]{
 html[data-card="solid"]{ --card:var(--sheet); }
 html[data-card="flat"]{ --card:transparent; --shadow:none; }
 html[data-density="compact"]{ --pad:14px; --gap:12px; }
-
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--sky2);font-size:100%;transition:background .6s}
-body{font-family:var(--font-bn),var(--font-en);color:var(--body);min-height:100vh;overflow-x:hidden;background:transparent;-webkit-font-smoothing:antialiased;padding-bottom:70px}
+html{scroll-behavior:smooth;background:var(--sky2);transition:background .6s}
+body{font-family:var(--font-bn),var(--font-en);color:var(--body);min-height:100vh;overflow-x:hidden;background:transparent;padding-bottom:70px;-webkit-font-smoothing:antialiased}
 body[data-lang="en"]{font-family:var(--font-en),var(--font-bn)}
 button,input,select,textarea{font-family:inherit}
 [hidden]{display:none!important}
-svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
-
+.admin-only{}
+body:not(.is-admin) .admin-only{display:none!important}
 .sky{position:fixed;inset:0;z-index:-2;background:var(--img,none),linear-gradient(180deg,var(--sky1),var(--sky2));background-size:cover;background-position:center;transition:--sky1 1.2s ease,--sky2 1.2s ease}
 #wx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 
 nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--card);border-bottom:1px solid var(--border)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--heading);font-weight:800;font-size:1.06rem}
 .brand small{display:block;font-weight:600;font-size:.75rem;color:var(--body)}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-family:Inter,sans-serif;font-weight:800;font-size:.95rem;box-shadow:0 8px 18px -8px var(--primary)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-family:Inter,sans-serif;font-weight:800;font-size:.95rem;box-shadow:0 8px 18px -8px var(--primary);flex:0 0 auto}
 .links{display:flex;gap:4px}
 .links a{padding:8px 12px;border-radius:999px;color:var(--body);text-decoration:none;font-weight:600;font-size:.9rem}
 .links a:hover{background:var(--border);color:var(--heading)}
 .tools{display:flex;gap:8px;align-items:center}
-
 .btn{border:0;cursor:pointer;padding:10px 16px;border-radius:999px;font-weight:700;font-size:.9rem;transition:transform .2s,background .2s,box-shadow .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--heading);background:var(--card);border:1px solid var(--border);backdrop-filter:blur(8px)}
 .btn:hover{transform:translateY(-1px)}
 .btn-primary{background:var(--primary);color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px var(--primary)}
@@ -72,12 +70,10 @@ h1{font-size:clamp(1.9rem,5vw,3.3rem);line-height:1.15;color:var(--heading);font
 .search{margin:28px auto 0;max-width:560px;display:flex;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .search input{flex:1;border:0;background:transparent;padding:12px 16px;font-size:1rem;color:var(--heading);outline:none;min-width:0}
 .search input::placeholder{color:var(--body);opacity:.7}
-
 .sec-h{margin:48px 0 20px}
 .sec-h h2{font-size:1.6rem;color:var(--heading);font-weight:800}
 .sec-h p{font-size:.9rem;margin-top:4px}
 
-/* ---- class rows & carousel ---- */
 .cls-block{margin-bottom:34px}
 .cls-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .cls-h{font-size:1.2rem;font-weight:800;color:var(--heading);padding:4px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
@@ -88,15 +84,6 @@ h1{font-size:clamp(1.9rem,5vw,3.3rem);line-height:1.15;color:var(--heading);font
 .arr{position:absolute;top:50%;transform:translateY(-60%);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--heading);cursor:pointer;font-size:1.3rem;line-height:1;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
 .arr-l{left:-10px}.arr-r{right:-10px}
 .arr:hover{background:var(--primary);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;transform:translateZ(8px)}
-.chips span{font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
-.edit-dot{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;z-index:2}
-.edit-dot svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.hidden-tag{position:absolute;top:14px;left:14px;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--warning);color:#111;z-index:2}
-.add-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px;border-style:dashed;cursor:pointer}
-.add-card .plus{font-size:2.4rem;color:var(--primary);font-weight:800;line-height:1}
-.empty{color:var(--body);padding:20px 0}
-
 .card{position:relative;display:block;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,box-shadow .25s;overflow:hidden}
 html[data-card="flat"] .card{backdrop-filter:none}
 html[data-tilt="0"] .card{transform:none!important}
@@ -106,156 +93,23 @@ html[data-tilt="0"] .card{transform:none!important}
 .badge{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:Inter,sans-serif;font-size:.8rem;background:var(--c,var(--primary));box-shadow:0 12px 22px -10px var(--c,var(--primary));transform:translateZ(30px)}
 .card h3{margin-top:16px;color:var(--heading);font-size:1.12rem;font-weight:700;transform:translateZ(20px)}
 .card p{margin-top:6px;font-size:.9rem;transform:translateZ(10px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
 .meta{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--primary)}
+.edit-dot{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;z-index:2}
+.edit-dot svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hidden-tag{position:absolute;top:14px;left:14px;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--warning);color:#111;z-index:2}
+.add-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px;border-style:dashed}
+.add-card .plus{font-size:2.4rem;color:var(--primary);font-weight:800;line-height:1}
+.empty{color:var(--body);padding:20px 0}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--gap);padding-bottom:40px}
 .feat .card{cursor:default}
 .feat .card:hover{box-shadow:var(--shadow)}
-
 footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter:blur(10px);padding:26px 0;text-align:center;font-size:.9rem;color:var(--body)}
 
-/* ---- admin only & intro ---- */
-body:not(.is-admin) .admin-only{display:none!important}
-#intro{position:fixed;inset:0;z-index:300;overflow:hidden;background:linear-gradient(180deg,#0B1B4B 0%,#1E3A8A 55%,#0EA5A4 100%);display:grid;place-items:center;transition:opacity .5s}
-#intro.out{opacity:0;pointer-events:none}
-#intro[hidden]{display:none}
-.intro-rider{position:absolute;left:-240px;top:40%;animation:ride 2.6s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes ride{0%{transform:translateX(0)}100%{transform:translateX(calc(100vw + 480px))}}
-.intro-road{position:absolute;left:0;right:0;top:calc(40% + 142px);height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 30px,transparent 30px 60px);animation:road .4s linear infinite}
-@keyframes road{to{background-position:60px 0}}
-.wheel{transform-box:fill-box;transform-origin:center;animation:spin .45s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.intro-logo{position:absolute;bottom:20%;text-align:center;color:#fff;opacity:0;animation:fadeUp .7s 2.2s forwards;padding:0 20px}
-.intro-logo .logo{width:72px;height:72px;font-size:1.6rem;margin:0 auto 10px}
-.intro-logo h2{font-size:1.8rem;font-weight:800}
-.intro-logo p{opacity:.9;margin-top:6px;font-weight:600}
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.intro-skip{position:absolute;top:18px;right:18px;z-index:2;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer}
-
-/* ---- intro motion, auth, student area ---- */
-body:not(.is-admin) .admin-only{display:none!important}
-.intro-rider .bob{animation:bob .34s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.crank{transform-box:fill-box;transform-origin:center;animation:spin .9s linear infinite}
-.hills{position:absolute;left:0;top:30%;width:200%;height:30%;pointer-events:none;animation:hills 10s linear infinite}
-@keyframes hills{to{transform:translateX(-50%)}}
-#studentView{padding:40px 0 120px}
-.sv-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
-.sv-hi{font-size:.9rem;color:var(--body);font-weight:600}
-.sv-top h2{font-size:1.9rem;font-weight:800;color:var(--heading)}
-.sv-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.2rem;overflow:hidden;box-shadow:var(--shadow);flex:0 0 auto}
-.sv-av img{width:100%;height:100%;object-fit:cover}
-.sv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--gap);margin-bottom:10px}
-.sv-stat{display:flex;flex-direction:column;gap:4px;padding:18px;cursor:default}
-.sv-stat:hover{box-shadow:var(--shadow)}
-.sv-n{font-size:1.8rem;font-weight:800;color:var(--heading)}
-.sv-stat>span:last-child{font-size:.85rem;font-weight:600}
-.my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--gap)}
-.my-card{cursor:default}
-.empty-card{cursor:default;display:grid;gap:12px;justify-items:start}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--gap)}
-.qk{display:flex;flex-direction:column;gap:8px;padding:20px;min-height:120px;justify-content:center}
-.qk strong{color:var(--heading);font-size:1rem}
-.qk small{color:var(--body)}
-.soon-tag{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
-.sv-foot{margin-top:30px;display:flex;justify-content:center}
-#authModal .sheet{width:min(420px,100%)}
-.auth-logo{display:flex;justify-content:center}
-.auth-logo .logo{width:56px;height:56px;font-size:1.2rem}
-#authModal h3,#authModal .auth-sub{text-align:center}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--border);margin:16px 0}
-.auth-tabs button{border:0;background:transparent;padding:9px;border-radius:10px;font-weight:700;color:var(--body);cursor:pointer}
-.auth-tabs button.on{background:var(--primary);color:#fff}
-.g-btn{width:100%;justify-content:center;gap:10px;padding:12px;font-size:.95rem}
-.gdot{width:24px;height:24px;border-radius:50%;background:#fff;color:#4285F4;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1px solid var(--border)}
-.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--body);font-size:.8rem}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
-.fld{display:grid;gap:6px;margin-bottom:12px;font-size:.85rem;font-weight:700;color:var(--heading)}
-.wide{width:100%}
-.linkbtn{border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;margin:10px auto 0;display:block}
-.auth-msg{font-size:.85rem;font-weight:600;margin-top:10px;min-height:1.2em;text-align:center}
-.auth-msg.bad{color:var(--error)}
-.auth-msg.ok{color:var(--success)}
-.legal{font-size:.75rem;text-align:center;margin-top:12px;opacity:.8}
-
-/* ---- login flash (1s) ---- */
-#flash{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:rgba(8,14,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
-#flash[hidden]{display:none!important}
-.fl-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
-.fl-book{position:relative;width:220px;height:140px;perspective:800px;animation:lift .5s ease-out both}
-@keyframes lift{from{transform:translateY(18px) scale(.92);opacity:0}to{transform:none;opacity:1}}
-.fl-l,.fl-r,.fl-turn{position:absolute;top:0;width:50%;height:100%;background:#FBFCFF;border:1px solid rgba(35,71,230,.18);background-image:repeating-linear-gradient(transparent 0 15px,rgba(35,71,230,.16) 15px 16px);background-position:0 18px;background-repeat:repeat-y;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
-.fl-l{left:0;border-radius:10px 0 0 10px;transform-origin:right center}
-.fl-r{right:0;border-radius:0 10px 10px 0;transform-origin:left center}
-.fl-turn{right:0;border-radius:0 10px 10px 0;transform-origin:left center;transform:rotateY(0deg);animation:turn .6s .25s cubic-bezier(.45,0,.2,1) forwards}
-@keyframes turn{to{transform:rotateY(-160deg)}}
-.fl-logo{margin-top:26px;text-align:center;color:#fff;opacity:0;animation:fadeUp .4s .72s forwards}
-.fl-logo .logo{width:56px;height:56px;font-size:1.2rem;margin:0 auto 8px}
-.fl-logo p{font-weight:700;font-size:1.05rem}
-.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FACC15;box-shadow:0 0 12px #FACC15;opacity:0;animation:burst .75s .35s ease-out forwards}
-@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
-html[data-motion="off"] #flash *{animation:none!important;opacity:1}
-
-/* ---- v10: dreamy scene, login sheet, nod/shake ---- */
-#intro .intro-logo{top:14%;bottom:auto}
-#intro .intro-vid{display:none}
-#intro.use-video .scene{display:none}
-#intro.use-video .intro-vid{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#intro.use-video .intro-logo{display:none}
-.scene{position:absolute;inset:0;overflow:hidden}
-.sc-sky{position:absolute;inset:0;background:linear-gradient(180deg,#1E1B4B 0%,#5B21B6 30%,#DB2777 58%,#FB923C 80%,#FDE68A 100%)}
-.sc-sun{position:absolute;right:12%;top:20%;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#FFFBEB 0%,#FDE68A 30%,rgba(253,186,116,0) 70%);animation:sunpulse 6s ease-in-out infinite}
-@keyframes sunpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.07);opacity:1}}
-.sc-mtn{position:absolute;left:0;width:200%;pointer-events:none}
-.sc-m1{bottom:24%;height:50%;animation:par 46s linear infinite;filter:blur(1.2px)}
-.sc-m2{bottom:17%;height:42%;animation:par 26s linear infinite;filter:blur(.5px)}
-.sc-m3{bottom:0;height:34%;animation:par 14s linear infinite}
-@keyframes par{to{transform:translateX(-50%)}}
-.sc-mist{position:absolute;left:-10%;right:-10%;bottom:18%;height:26%;background:radial-gradient(ellipse at 30% 60%,rgba(255,255,255,.38),transparent 60%),radial-gradient(ellipse at 75% 55%,rgba(255,255,255,.28),transparent 62%);animation:mist 12s ease-in-out infinite alternate}
-@keyframes mist{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
-.sc-road{position:absolute;left:0;right:0;bottom:calc(26% - 12px);height:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 40px,transparent 40px 80px);background-size:80px 10px;animation:road2 .5s linear infinite;opacity:.8}
-@keyframes road2{to{background-position:80px 0}}
-.sc-rider{position:absolute;left:-270px;bottom:calc(26% - 6px);animation:ride 3.2s cubic-bezier(.35,0,.25,1) forwards}
-.sc-rider .bob{animation:bob .34s ease-in-out infinite}
-.sc-rider .wheel{transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
-.sc-rider .crank{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
-/* login sheet */
-.auth-sheet{background:linear-gradient(120deg,#7C3AED,#2563EB,#06B6D4,#F97316,#EC4899,#7C3AED);background-size:300% 300%;animation:authgrad 10s ease infinite;border:none;padding:12px;overflow:hidden}
-@keyframes authgrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.auth-card{background:rgba(255,255,255,.95);border-radius:20px;padding:22px;color:#334155;box-shadow:0 18px 40px -18px rgba(15,23,42,.5)}
-.auth-card h3{color:#0F172A}
-.auth-card .auth-sub{color:#64748B}
-.auth-card .auth-tabs{background:#F1F5FF;border-color:#E2E8F0}
-.auth-card .auth-tabs button{color:#475569}
-.auth-card .auth-tabs button.on{color:#fff}
-.auth-card .g-btn{background:#fff;color:#0F172A;border:1px solid #E2E8F0;box-shadow:0 8px 20px -12px rgba(15,23,42,.35)}
-.auth-card .or{color:#64748B}
-.auth-card .or::before,.auth-card .or::after{background:#E2E8F0}
-.auth-card .fld{color:#0F172A}
-.auth-card .legal{color:#64748B}
-.auth-card .linkbtn{color:#2347E6}
-.ifield{display:flex;align-items:center;gap:10px;border:1.5px solid #DCE3F5;border-radius:16px;padding:0 12px 0 14px;background:#fff;box-shadow:0 10px 22px -16px rgba(15,23,42,.45);transition:border-color .2s,box-shadow .2s}
-.ifield:focus-within{border-color:#2347E6;box-shadow:0 0 0 4px rgba(35,71,230,.14),0 10px 22px -16px rgba(15,23,42,.45)}
-.ifield input{flex:1;min-width:0;border:0;outline:none;background:transparent;padding:13px 0;font-size:1rem;color:#0F172A}
-.ico-f{width:19px;height:19px;stroke:#2347E6;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(15,23,42,.25))}
-.eye{border:0;background:transparent;cursor:pointer;color:#64748B;padding:6px;border-radius:10px;display:grid;place-items:center}
-.eye:hover{background:#EEF2FF}
-.eye.on{color:#2347E6}
-.eye svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cta{background:linear-gradient(135deg,#2347E6,#7C3AED);margin-top:6px;padding:14px;font-size:1rem;box-shadow:0 14px 28px -12px rgba(35,71,230,.7)}
-.cta.is-ready{box-shadow:0 0 0 4px rgba(124,58,237,.25),0 14px 28px -12px rgba(35,71,230,.7)}
-.cta.is-nod{animation:nod .6s ease}
-.cta.is-no{animation:noShake .5s ease}
-.cta.is-dodge{animation:dodge .7s cubic-bezier(.3,.7,.3,1)}
-@keyframes nod{0%{transform:translateY(0)}25%{transform:translateY(7px) rotate(2deg)}50%{transform:translateY(-2px)}75%{transform:translateY(4px)}100%{transform:translateY(0)}}
-@keyframes noShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}30%{transform:translateX(10px)}45%{transform:translateX(-8px)}60%{transform:translateX(8px)}75%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
-@keyframes dodge{0%{transform:translate(0,0)}35%{transform:translate(var(--dx,90px),var(--dy,-20px)) rotate(-6deg)}70%{transform:translate(calc(var(--dx,90px)*-.35),calc(var(--dy,-20px)*.4)) rotate(3deg)}100%{transform:translate(0,0)}}
-
-/* ---- admin edit mode ---- */
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
-body.admin-edit [data-edit]:focus,body.admin-edit [data-clsedit]:focus{outline:2px solid var(--secondary)}
 #adminBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;padding:8px;border-radius:999px;background:var(--sheet);border:1px solid var(--border);box-shadow:var(--shadow);max-width:96vw;flex-wrap:wrap;justify-content:center}
 #saveStatus{font-size:.78rem;font-weight:600;color:var(--body);padding:0 8px}
-
 .sim{position:fixed;left:14px;bottom:14px;z-index:90}
 .sim-panel{position:absolute;left:0;bottom:50px;background:var(--sheet);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow);width:250px}
 .sim-panel p{font-weight:700;color:var(--heading);font-size:.9rem;margin-bottom:10px}
@@ -264,7 +118,6 @@ body.admin-edit [data-edit]:focus,body.admin-edit [data-clsedit]:focus{outline:2
 .sim-grid .btn.active{outline:2px solid var(--secondary)}
 #gearBtn{position:fixed;right:14px;bottom:14px;z-index:90;box-shadow:var(--shadow);padding:12px 18px}
 
-/* ---- settings panel ---- */
 .panel{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--sheet);color:var(--body);z-index:120;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto;box-shadow:-24px 0 60px -24px rgba(0,0,0,.5);display:flex;flex-direction:column}
 .panel.open{transform:none}
 .p-top{position:sticky;top:0;z-index:2;padding:18px 18px 14px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;display:flex;justify-content:space-between;align-items:center}
@@ -284,15 +137,14 @@ body.admin-edit [data-edit]:focus,body.admin-edit [data-clsedit]:focus{outline:2
 .lbl{font-size:.85rem;font-weight:600;color:var(--heading);margin-bottom:6px;display:block}
 .line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.88rem;color:var(--heading);font-weight:600}
 .hint{font-size:.78rem;opacity:.75;font-weight:500}
-
 .seg{display:flex;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
-.seg button{flex:1 1 auto;border:0;background:transparent;color:var(--body);padding:8px 10px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
+.seg button{flex:1 1 auto;border:0;background:transparent;color:var(--body);padding:8px 10px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--primary);color:#fff;box-shadow:0 6px 14px -8px var(--primary)}
 .seg button:hover:not(.on){background:var(--border);color:var(--heading)}
 .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sw-chip{position:relative;height:56px;border-radius:14px;border:2px solid transparent;cursor:pointer;color:#fff;font-weight:700;font-size:.8rem;text-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:6px 8px;box-shadow:0 6px 14px -10px rgba(0,0,0,.6);background:linear-gradient(135deg,var(--c1),var(--c2))}
 .sw-chip.on{border-color:var(--heading);box-shadow:0 0 0 3px var(--sheet),0 0 0 5px var(--primary)}
-.switch{position:relative;width:46px;height:26px;flex:0 0 auto}
+.switch{position:relative;width:46px;height:26px;flex:0 0 auto;display:inline-block}
 .switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
 .switch i{position:absolute;inset:0;border-radius:999px;background:var(--border);transition:background .25s}
 .switch i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -318,9 +170,7 @@ textarea{width:100%;min-height:70px;padding:10px 12px;border-radius:12px;border:
 .lay .mv svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .actions .btn{font-size:.82rem;padding:10px 8px}
-.f-row{display:grid;gap:10px}
 
-/* ---- modals ---- */
 .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100;padding:16px;overflow-y:auto}
 .modal.open{display:flex;animation:fade .25s}
 .sheet{width:min(480px,100%);background:var(--sheet);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);margin:auto}
@@ -328,18 +178,145 @@ textarea{width:100%;min-height:70px;padding:10px 12px;border-radius:12px;border:
 .sheet h3{font-size:1.3rem;color:var(--heading);margin-top:14px;font-weight:800}
 .sheet p{margin-top:8px}
 .note{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--border);font-size:.85rem;color:var(--heading)}
+.note[hidden]{display:none}
 .m-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .ed-grid{display:grid;gap:10px;margin-top:12px}
 .ed-grid label{font-size:.82rem;font-weight:700;color:var(--heading);display:grid;gap:5px}
 .ed-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ed-two>label{min-width:0}
 select.ed{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-size:.9rem}
+.ed-grid .line{display:flex}
 
+/* login sheet */
+.auth-sheet{background:linear-gradient(120deg,#7C3AED,#2563EB,#06B6D4,#F97316,#EC4899,#7C3AED);background-size:300% 300%;animation:authgrad 10s ease infinite;border:none;padding:12px;overflow:hidden}
+@keyframes authgrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.auth-card{background:rgba(255,255,255,.95);border-radius:20px;padding:22px;color:#334155;box-shadow:0 18px 40px -18px rgba(15,23,42,.5)}
+.auth-card h3{color:#0F172A;text-align:center}
+.auth-card .auth-sub{color:#64748B;text-align:center}
+.auth-logo{display:flex;justify-content:center}
+.auth-logo .logo{width:56px;height:56px;font-size:1.2rem}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:#F1F5FF;border:1px solid #E2E8F0;margin:16px 0}
+.auth-tabs button{border:0;background:transparent;padding:9px;border-radius:10px;font-weight:700;color:#475569;cursor:pointer}
+.auth-tabs button.on{background:#2347E6;color:#fff}
+.g-btn{width:100%;justify-content:center;gap:10px;padding:12px;font-size:.95rem;background:#fff;color:#0F172A;border:1px solid #E2E8F0;box-shadow:0 8px 20px -12px rgba(15,23,42,.35)}
+.gdot{width:24px;height:24px;border-radius:50%;background:#fff;color:#4285F4;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1px solid #E2E8F0}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:#64748B;font-size:.8rem}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#E2E8F0}
+.fld{display:grid;gap:6px;margin-bottom:12px;font-size:.85rem;font-weight:700;color:#0F172A}
+.fld[hidden]{display:none}
+.ifield{display:flex;align-items:center;gap:10px;border:1.5px solid #DCE3F5;border-radius:16px;padding:0 12px 0 14px;background:#fff;box-shadow:0 10px 22px -16px rgba(15,23,42,.45);transition:border-color .2s,box-shadow .2s}
+.ifield:focus-within{border-color:#2347E6;box-shadow:0 0 0 4px rgba(35,71,230,.14),0 10px 22px -16px rgba(15,23,42,.45)}
+.ifield input{flex:1;min-width:0;border:0;outline:none;background:transparent;padding:13px 0;font-size:1rem;color:#0F172A}
+.ico-f{width:19px;height:19px;stroke:#2347E6;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(15,23,42,.25))}
+.eye{border:0;background:transparent;cursor:pointer;color:#64748B;padding:6px;border-radius:10px;display:grid;place-items:center}
+.eye:hover{background:#EEF2FF}
+.eye.on{color:#2347E6}
+.eye svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wide{width:100%}
+.cta{background:linear-gradient(135deg,#2347E6,#7C3AED);margin-top:6px;padding:14px;font-size:1rem;color:#fff;box-shadow:0 14px 28px -12px rgba(35,71,230,.7)}
+.cta.is-ready{box-shadow:0 0 0 4px rgba(124,58,237,.25),0 14px 28px -12px rgba(35,71,230,.7)}
+.cta.is-nod{animation:nod .6s ease}
+.cta.is-no{animation:noShake .5s ease}
+.cta.is-dodge{animation:dodge .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes nod{0%{transform:translateY(0)}25%{transform:translateY(7px) rotate(2deg)}50%{transform:translateY(-2px)}75%{transform:translateY(4px)}100%{transform:translateY(0)}}
+@keyframes noShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}30%{transform:translateX(10px)}45%{transform:translateX(-8px)}60%{transform:translateX(8px)}75%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+@keyframes dodge{0%{transform:translate(0,0)}35%{transform:translate(var(--dx,90px),var(--dy,-20px)) rotate(-6deg)}70%{transform:translate(calc(var(--dx,90px)*-.35),calc(var(--dy,-20px)*.4)) rotate(3deg)}100%{transform:translate(0,0)}}
+.linkbtn{border:0;background:none;color:#2347E6;font-weight:700;cursor:pointer;margin:10px auto 0;display:block}
+.auth-msg{font-size:.85rem;font-weight:600;margin-top:10px;min-height:1.2em;text-align:center;color:#334155}
+.auth-msg.bad{color:#DC2626}
+.auth-msg.ok{color:#16A34A}
+.legal{font-size:.75rem;text-align:center;margin-top:12px;color:#64748B}
+.legal[hidden]{display:none}
+
+/* toast */
 .toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,160px);background:var(--heading);color:var(--sheet);padding:12px 18px;border-radius:14px;font-weight:600;font-size:.9rem;transition:transform .35s;z-index:200;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.show{transform:translate(-50%,0)}
 
+/* student area */
+#studentView{padding:40px 0 120px}
+.sv-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.sv-hi{font-size:.9rem;color:var(--body);font-weight:600}
+.sv-top h2{font-size:1.9rem;font-weight:800;color:var(--heading)}
+.sv-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.2rem;overflow:hidden;box-shadow:var(--shadow);flex:0 0 auto}
+.sv-av img{width:100%;height:100%;object-fit:cover}
+.sv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--gap);margin-bottom:10px}
+.sv-stat{display:flex;flex-direction:column;gap:4px;padding:18px;cursor:default}
+.sv-n{font-size:1.8rem;font-weight:800;color:var(--heading)}
+.sv-stat>span:last-child{font-size:.85rem;font-weight:600}
+.my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--gap)}
+.my-card{cursor:default}
+.empty-card{cursor:default;display:grid;gap:12px;justify-items:start}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--gap)}
+.qk{display:flex;flex-direction:column;gap:8px;padding:20px;min-height:120px;justify-content:center}
+.qk strong{color:var(--heading);font-size:1rem}
+.qk small{color:var(--body)}
+.soon-tag{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
+.sv-foot{margin-top:30px;display:flex;justify-content:center}
+
+/* location & flash */
+#flash{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:rgba(8,14,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
+.fl-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.fl-book{position:relative;width:220px;height:140px;perspective:800px;animation:lift .5s ease-out both}
+@keyframes lift{from{transform:translateY(18px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.fl-l,.fl-r,.fl-turn{position:absolute;top:0;width:50%;height:100%;background:#FBFCFF;border:1px solid rgba(35,71,230,.18);background-image:repeating-linear-gradient(transparent 0 15px,rgba(35,71,230,.16) 15px 16px);background-position:0 18px;background-repeat:repeat-y;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+.fl-l{left:0;border-radius:10px 0 0 10px;transform-origin:right center}
+.fl-r{right:0;border-radius:0 10px 10px 0;transform-origin:left center}
+.fl-turn{right:0;border-radius:0 10px 10px 0;transform-origin:left center;transform:rotateY(0deg);animation:turn .6s .25s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes turn{to{transform:rotateY(-160deg)}}
+.fl-logo{margin-top:26px;text-align:center;color:#fff;opacity:0;animation:fadeUp .4s .72s forwards}
+.fl-logo .logo{width:56px;height:56px;font-size:1.2rem;margin:0 auto 8px}
+.fl-logo p{font-weight:700;font-size:1.05rem}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FACC15;box-shadow:0 0 12px #FACC15;opacity:0;animation:burst .75s .35s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* intro scene */
+#intro{position:fixed;inset:0;z-index:300;overflow:hidden;transition:opacity .5s;background:#1E1B4B}
+#intro.out{opacity:0;pointer-events:none}
+#intro[hidden]{display:none}
+.scene{position:absolute;inset:0;overflow:hidden}
+.sc-sky{position:absolute;inset:0;background:linear-gradient(180deg,#1E1B4B 0%,#5B21B6 30%,#DB2777 58%,#FB923C 80%,#FDE68A 100%)}
+.sc-sun{position:absolute;right:12%;top:18%;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#FFFBEB 0%,#FDE68A 28%,rgba(253,186,116,0) 70%);animation:sunpulse 6s ease-in-out infinite}
+@keyframes sunpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.07);opacity:1}}
+.sc-mtn{position:absolute;left:0;width:200%;pointer-events:none}
+.sc-m1{bottom:30%;height:44%;animation:par 60s linear infinite;filter:blur(1.4px)}
+.sc-m2{bottom:24%;height:36%;animation:par 34s linear infinite;filter:blur(.6px)}
+.sc-m3{bottom:18%;height:30%;animation:par 18s linear infinite}
+@keyframes par{to{transform:translateX(-50%)}}
+.sc-mist{position:absolute;left:-10%;right:-10%;bottom:28%;height:24%;background:radial-gradient(ellipse at 30% 60%,rgba(255,255,255,.38),transparent 60%),radial-gradient(ellipse at 75% 55%,rgba(255,255,255,.28),transparent 62%);animation:mist 12s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+/* winding road in 3D perspective */
+.road-wrap{position:absolute;left:0;right:0;bottom:0;height:50%;perspective:620px;perspective-origin:50% 0%;overflow:hidden}
+.road-plane{position:absolute;left:-30%;right:-30%;bottom:-18%;height:150%;transform:rotateX(62deg);transform-origin:50% 100%;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotateX(62deg) translateX(-2.5%)}to{transform:rotateX(62deg) translateX(2.5%)}}
+.road-plane svg{width:100%;height:100%;display:block}
+.lane{animation:lane 1.1s linear infinite}
+@keyframes lane{to{stroke-dashoffset:-260}}
+/* cyclist */
+.sc-rider{position:absolute;left:50%;bottom:calc(20% - 4px);width:260px;margin-left:-130px;transform-origin:50% 100%;animation:enter 1s ease-out both,lean 7s ease-in-out 1s infinite alternate}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes lean{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.sc-rider svg{width:100%;height:auto;display:block;overflow:visible}
+.sc-rider .bob{animation:bob .34s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.sc-rider .wheel{transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
+.sc-rider .crank{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sc-shadow{position:absolute;left:50%;bottom:calc(20% - 10px);width:230px;height:18px;margin-left:-115px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%);animation:enter 1s ease-out both}
+.intro-logo{position:absolute;top:13%;left:0;right:0;text-align:center;color:#fff;opacity:0;animation:fadeUp .7s 2.4s forwards;padding:0 20px;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.intro-logo .logo{width:72px;height:72px;font-size:1.6rem;margin:0 auto 10px}
+.intro-logo h2{font-size:1.8rem;font-weight:800}
+.intro-logo p{opacity:.92;margin-top:6px;font-weight:600}
+.intro-skip{position:absolute;top:18px;right:18px;z-index:5;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer}
+.intro-vid{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro.use-video .scene{display:none}
+#intro.use-video .intro-vid{display:block}
+#intro.use-video .intro-logo{display:none}
+html[data-motion="off"] #intro *{animation:none!important}
+
+/* ---- admin-only, responsive ---- */
 @media (max-width:720px){
   .links{display:none}
   .hero{padding:44px 0 24px}
@@ -347,6 +324,7 @@ select.ed{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(-
   .arr{display:none}
   .sv-top h2{font-size:1.5rem}
   .ed-two{grid-template-columns:1fr}
+  .row-scroll .card{width:230px;flex-basis:230px}
 }
 html[data-motion="off"] *{transition:none!important;animation:none!important}
 </style>
@@ -382,7 +360,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 <main id="main">
   <header class="hero" data-sec="hero">
     <div class="wrap">
-      <span class="pill" id="pill"><span class="dot"></span><span id="wxText">…</span></span>
+      <span class="pill admin-only-wx" id="pill"><span class="dot"></span><span id="wxText">…</span></span>
       <h1 data-k="hero_title" data-edit="hero_title">শেখো, অনুশীলন করো, উন্নতি করো</h1>
       <p class="tagline" data-k="hero_sub" data-edit="hero_sub">Learn • Practice • Improve • Succeed</p>
       <div class="search"><input id="q" type="search" data-ph="search_ph" placeholder="কোর্স খুঁজুন…" aria-label="Search courses" /></div>
@@ -408,6 +386,31 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 
   <footer id="footer" data-sec="footer"><div class="wrap" data-k="footer" data-edit="footer">© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও</div></footer>
 </main>
+
+<section id="studentView" hidden>
+  <div class="wrap">
+    <div class="sv-top">
+      <div><span class="sv-hi" data-k="sv_hi">স্বাগতম</span><h2 id="svName">—</h2></div>
+      <div class="sv-av" id="svAv">S</div>
+    </div>
+    <div class="sv-stats">
+      <div class="card sv-stat"><span class="sv-n" id="svCourses">0</span><span data-k="sv_courses">আমার কোর্স</span></div>
+      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_lessons">সম্পন্ন পাঠ</span></div>
+      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_streak">দিনের ধারা</span></div>
+      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_exam">পরীক্ষা</span></div>
+    </div>
+    <div class="sec-h"><h2 data-k="sv_mycourses">আমার কোর্স</h2></div>
+    <div class="my-grid" id="myCourses"></div>
+    <div class="sec-h"><h2 data-k="sv_quick">দ্রুত প্রবেশ</h2></div>
+    <div class="quick">
+      <button class="card qk" type="button" data-go="courses"><strong data-k="qk_courses">কোর্স ব্রাউজ করো</strong><small data-k="qk_courses_s">সব কোর্স দেখো ও ভর্তি হও</small></button>
+      <button class="card qk" type="button" data-soon="exam"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_exam">পরীক্ষা</strong><small data-k="qk_exam_s">MCQ ও CQ পরীক্ষা</small></button>
+      <button class="card qk" type="button" data-soon="assign"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_assign">অ্যাসাইনমেন্ট</strong><small data-k="qk_assign_s">বাড়ির কাজ জমা দাও</small></button>
+      <button class="card qk" type="button" data-go="site"><strong data-k="qk_site">ওয়েবসাইট দেখো</strong><small data-k="qk_site_s">হোম পেজে ফিরে যাও</small></button>
+    </div>
+    <div class="sv-foot"><button class="btn" id="svLogout" type="button" data-k="logout">লগআউট</button></div>
+  </div>
+</section>
 
 <div class="sim admin-only" id="simWrap">
   <button class="btn" id="simBtn" type="button" data-k="sim_btn">আবহাওয়া</button>
@@ -443,7 +446,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
     </button>
   </div>
   <div class="p-body">
-    <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে। ভাষা ও থিম আপনি নিজে বদলাতে পারবেন।</div>
+    <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে।</div>
 
     <details class="sec" open>
       <summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span data-k="g_lang">ভাষা ও থিম</span></summary>
@@ -462,7 +465,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
     </details>
 
-    <details class="sec sharedsec" open>
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg></span><span data-k="g_bg">ব্যাকগ্রাউন্ড</span></summary>
       <div class="sec-b">
         <div><span class="lbl" data-k="set_bgmode">ধরন</span>
@@ -551,9 +554,8 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </aside>
 
-<!-- Course detail (visitors) -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="sheet pop" id="sheet">
+  <div class="sheet pop">
     <span class="badge" id="mBadge"></span>
     <h3 id="mTitle"></h3>
     <p id="mDesc"></p>
@@ -566,7 +568,6 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </div>
 
-<!-- Course editor (admin) -->
 <div class="modal" id="cmodal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="sheet pop">
     <h3 id="cTitle">কোর্স এডিট</h3>
@@ -582,7 +583,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
       <label><span>বর্ণনা (বাংলা)</span><textarea id="cDbn" rows="2"></textarea></label>
       <label><span>Description (English)</span><textarea id="cDen" rows="2"></textarea></label>
-      <label><span>বিষয়সমূহ (প্রতি লাইনে একটি)</span><textarea id="cSubs" rows="5" placeholder="বাংলা&#10;ইংরেজি&#10;গণিত"></textarea></label>
+      <label><span>বিষয়সমূহ (প্রতি লাইনে একটি)</span><textarea id="cSubs" rows="5"></textarea></label>
       <label class="line"><span>ওয়েবসাইটে দেখাও</span><span class="switch"><input type="checkbox" id="cVis"><i></i></span></label>
     </div>
     <div class="m-actions">
@@ -591,55 +592,6 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       <button class="btn danger" id="cDel" type="button">মুছো</button>
       <button class="btn" id="cCancel" type="button">বাতিল</button>
       <button class="btn btn-primary" id="cSave" type="button">সেভ</button>
-    </div>
-  </div>
-</div>
-
-<div id="intro" hidden>
-  <button class="intro-skip" id="introSkip" type="button" data-k="skip">বাদ দাও</button>
-  <video class="intro-vid" id="introVid" data-ok="0" muted playsinline preload="auto" src="intro.mp4" aria-hidden="true"></video>
-  <div class="scene" aria-hidden="true">
-    <div class="sc-sky"></div>
-    <div class="sc-sun"></div>
-    <svg class="sc-mtn sc-m1" viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="scg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBCFE8" stop-opacity=".7"/><stop offset="1" stop-color="#C4B5FD" stop-opacity=".2"/></linearGradient></defs><path fill="url(#scg1)" d="M0,190 L110,120 L230,175 L380,85 L520,180 L660,118 L790,200 L900,150 L1000,190 L1110,120 L1230,175 L1380,85 L1520,180 L1660,118 L1790,200 L1900,150 L2000,190 V400 H0Z"/></svg>
-    <svg class="sc-mtn sc-m2" viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="scg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A78BFA" stop-opacity=".8"/><stop offset="1" stop-color="#4C1D95" stop-opacity=".6"/></linearGradient></defs><path fill="url(#scg2)" d="M0,250 L150,185 L300,240 L460,160 L620,235 L760,190 L880,250 L1000,250 L1150,185 L1300,240 L1460,160 L1620,235 L1760,190 L1880,250 L2000,250 V400 H0Z"/></svg>
-    <div class="sc-mist"></div>
-    <svg class="sc-mtn sc-m3" viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="scg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E1B4B" stop-opacity=".95"/><stop offset="1" stop-color="#0F172A" stop-opacity="1"/></linearGradient></defs><path fill="url(#scg3)" d="M0,320 L200,292 L420,330 L640,296 L820,326 L1000,320 L1200,292 L1420,330 L1640,296 L1820,326 L2000,320 V400 H0Z"/></svg>
-    <div class="sc-road"></div>
-    <div class="sc-rider">
-        <svg class="bob" viewBox="0 0 240 150" width="240" height="150" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))">
-          <ellipse cx="120" cy="144" rx="80" ry="5" fill="rgba(0,0,0,.3)" stroke="none"/>
-          <g class="wheel"><circle cx="60" cy="112" r="30"/><path d="M60 82v60M30 112h60M40 92l40 40M80 92L40 132" stroke-width="2.4" opacity=".75"/></g>
-          <g class="wheel"><circle cx="180" cy="112" r="30"/><path d="M180 82v60M150 112h60M160 92l40 40M200 92l-40 40" stroke-width="2.4" opacity=".75"/></g>
-          <path d="M60 112L92 64L150 64L180 112M92 64L120 112L60 112M120 112L150 64M150 64L158 46"/>
-          <path d="M150 46h14" stroke-width="5"/>
-          <g class="crank"><path d="M120 112L134 126M120 112L106 98" stroke-width="3.5"/></g>
-          <path d="M92 64L100 30" stroke-width="5"/>
-          <path d="M100 36L150 46" stroke-width="4.5"/>
-          <path d="M96 62L124 84L118 112" stroke-width="4.5"/>
-          <circle cx="104" cy="22" r="11" fill="#FDE68A" stroke="none"/>
-          <rect x="74" y="26" width="24" height="30" rx="7" fill="#F59E0B" stroke="none"/>
-          <rect x="28" y="60" width="34" height="9" rx="2" fill="#F43F5E" stroke="none"/>
-          <rect x="31" y="70" width="30" height="9" rx="2" fill="#FACC15" stroke="none"/>
-          <rect x="26" y="80" width="36" height="9" rx="2" fill="#22C55E" stroke="none"/>
-          <path d="M166 58h24l-4 22h-16z" stroke-width="3" fill="rgba(255,255,255,.25)"/>
-        </svg>
-    </div>
-  </div>
-  <div class="intro-logo">
-    <span class="logo">SJ</span>
-    <h2>স্টাডি যাত্রা</h2>
-    <p data-k="intro_tag">আজ থেকে শেখার যাত্রা শুরু</p>
-  </div>
-</div>
-
-<div class="modal" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locTitle">
-  <div class="sheet pop">
-    <h3 id="locTitle" data-k="loc_title">আপনার এলাকার আবহাওয়া দেখুন</h3>
-    <p data-k="loc_body" style="font-size:.92rem;line-height:1.6"></p>
-    <div class="m-actions">
-      <button class="btn" id="locNo" type="button" data-k="loc_no">ঢাকার আবহাওয়া দেখি</button>
-      <button class="btn btn-primary" id="locYes" type="button" data-k="loc_yes">অনুমতি দিন</button>
     </div>
   </div>
 </div>
@@ -673,30 +625,16 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </div>
 
-<section id="studentView" hidden>
-  <div class="wrap">
-    <div class="sv-top">
-      <div><span class="sv-hi" data-k="sv_hi">স্বাগতম</span><h2 id="svName">—</h2></div>
-      <div class="sv-av" id="svAv">S</div>
+<div class="modal" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locTitle">
+  <div class="sheet pop">
+    <h3 id="locTitle" data-k="loc_title">আপনার এলাকার আবহাওয়া দেখুন</h3>
+    <p data-k="loc_body" style="font-size:.92rem;line-height:1.6"></p>
+    <div class="m-actions">
+      <button class="btn" id="locNo" type="button" data-k="loc_no">ঢাকার আবহাওয়া দেখি</button>
+      <button class="btn btn-primary" id="locYes" type="button" data-k="loc_yes">অনুমতি দিন</button>
     </div>
-    <div class="sv-stats">
-      <div class="card sv-stat"><span class="sv-n" id="svCourses">0</span><span data-k="sv_courses">আমার কোর্স</span></div>
-      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_lessons">সম্পন্ন পাঠ</span></div>
-      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_streak">দিনের ধারা</span></div>
-      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_exam">পরীক্ষা</span></div>
-    </div>
-    <div class="sec-h"><h2 data-k="sv_mycourses">আমার কোর্স</h2></div>
-    <div class="my-grid" id="myCourses"></div>
-    <div class="sec-h"><h2 data-k="sv_quick">দ্রুত প্রবেশ</h2></div>
-    <div class="quick">
-      <button class="card qk" type="button" data-go="courses"><strong data-k="qk_courses">কোর্স ব্রাউজ করো</strong><small data-k="qk_courses_s">সব কোর্স দেখো ও ভর্তি হও</small></button>
-      <button class="card qk" type="button" data-soon="exam"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_exam">পরীক্ষা</strong><small data-k="qk_exam_s">MCQ ও CQ পরীক্ষা</small></button>
-      <button class="card qk" type="button" data-soon="assign"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_assign">অ্যাসাইনমেন্ট</strong><small data-k="qk_assign_s">বাড়ির কাজ জমা দাও</small></button>
-      <button class="card qk" type="button" data-go="site"><strong data-k="qk_site">ওয়েবসাইট দেখো</strong><small data-k="qk_site_s">হোম পেজে ফিরে যাও</small></button>
-    </div>
-    <div class="sv-foot"><button class="btn" id="svLogout" type="button" data-k="logout">লগআউট</button></div>
   </div>
-</section>
+</div>
 
 <div id="flash" hidden aria-hidden="true">
   <div class="fl-wrap">
@@ -709,6 +647,57 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   <i class="spark" style="--dx:150px;--dy:10px"></i>
   <i class="spark" style="--dx:-80px;--dy:90px"></i>
   <i class="spark" style="--dx:80px;--dy:90px"></i>
+</div>
+
+<div id="intro" hidden>
+  <button class="intro-skip" id="introSkip" type="button" data-k="skip">বাদ দাও</button>
+  <video class="intro-vid" id="introVid" data-ok="0" muted playsinline preload="auto" src="intro.mp4" aria-hidden="true"></video>
+  <div class="scene" aria-hidden="true">
+    <div class="sc-sky"></div>
+    <div class="sc-sun"></div>
+    <svg class="sc-mtn sc-m1" viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="scg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBCFE8" stop-opacity=".7"/><stop offset="1" stop-color="#C4B5FD" stop-opacity=".2"/></linearGradient></defs><path fill="url(#scg1)" d="M0,190 L110,120 L230,175 L380,85 L520,180 L660,118 L790,200 L900,150 L1000,190 L1110,120 L1230,175 L1380,85 L1520,180 L1660,118 L1790,200 L1900,150 L2000,190 V400 H0Z"/></svg>
+    <svg class="sc-mtn sc-m2" viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="scg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A78BFA" stop-opacity=".8"/><stop offset="1" stop-color="#4C1D95" stop-opacity=".65"/></linearGradient></defs><path fill="url(#scg2)" d="M0,250 L150,185 L300,240 L460,160 L620,235 L760,190 L880,250 L1000,250 L1150,185 L1300,240 L1460,160 L1620,235 L1760,190 L1880,250 L2000,250 V400 H0Z"/></svg>
+    <svg class="sc-mtn sc-m3" viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="scg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312E81" stop-opacity=".95"/><stop offset="1" stop-color="#0F172A" stop-opacity="1"/></linearGradient></defs><path fill="url(#scg3)" d="M0,320 L200,292 L420,330 L640,296 L820,326 L1000,320 L1200,292 L1420,330 L1640,296 L1820,326 L2000,320 V400 H0Z"/></svg>
+    <div class="sc-mist"></div>
+    <div class="road-wrap">
+      <div class="road-plane">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="rdGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F6212"/><stop offset="1" stop-color="#65A30D"/></linearGradient>
+            <linearGradient id="rdAsph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#1E293B"/></linearGradient>
+          </defs>
+          <path d="M380 1000 C300 820 720 740 560 560 S330 330 560 160 S700 20 620 -20" fill="none" stroke="url(#rdGrass)" stroke-width="430" stroke-linecap="round"/>
+          <path d="M380 1000 C300 820 720 740 560 560 S330 330 560 160 S700 20 620 -20" fill="none" stroke="url(#rdAsph)" stroke-width="250" stroke-linecap="butt"/>
+          <path class="lane" d="M380 1000 C300 820 720 740 560 560 S330 330 560 160 S700 20 620 -20" fill="none" stroke="#FACC15" stroke-width="14" stroke-dasharray="70 120" opacity=".9"/>
+        </svg>
+      </div>
+    </div>
+    <div class="sc-shadow"></div>
+    <div class="sc-rider">
+      <svg class="bob" viewBox="0 0 240 150" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))">
+        <defs><linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDBA74"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs>
+        <g class="wheel"><circle cx="60" cy="112" r="30" stroke="#E2E8F0"/><path d="M60 82v60M30 112h60M40 92l40 40M80 92L40 132" stroke-width="2.2" opacity=".7"/></g>
+        <g class="wheel"><circle cx="180" cy="112" r="30" stroke="#E2E8F0"/><path d="M180 82v60M150 112h60M160 92l40 40M200 92l-40 40" stroke-width="2.2" opacity=".7"/></g>
+        <path d="M60 112L92 64L150 64L180 112M92 64L120 112L60 112M120 112L150 64M150 64L158 46" stroke="#F8FAFC"/>
+        <path d="M150 46h14" stroke-width="5"/>
+        <g class="crank"><path d="M120 112L134 126M120 112L106 98" stroke-width="3.5"/></g>
+        <path d="M92 64L100 30" stroke="url(#jacket)" stroke-width="7"/>
+        <path d="M100 36L150 46" stroke="url(#jacket)" stroke-width="6"/>
+        <path d="M96 62L124 84L118 112" stroke="#1E3A8A" stroke-width="5"/>
+        <circle cx="104" cy="22" r="11" fill="#FDE68A" stroke="none"/>
+        <rect x="74" y="26" width="24" height="30" rx="7" fill="#F59E0B" stroke="none"/>
+        <rect x="28" y="60" width="34" height="9" rx="2" fill="#F43F5E" stroke="none"/>
+        <rect x="31" y="70" width="30" height="9" rx="2" fill="#FACC15" stroke="none"/>
+        <rect x="26" y="80" width="36" height="9" rx="2" fill="#22C55E" stroke="none"/>
+        <path d="M166 58h24l-4 22h-16z" stroke-width="3" fill="rgba(255,255,255,.25)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="intro-logo">
+    <span class="logo">SJ</span>
+    <h2>স্টাডি যাত্রা</h2>
+    <p data-k="intro_tag">আজ থেকে শেখার যাত্রা শুরু</p>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -730,7 +719,6 @@ const firebaseConfig = {
   measurementId: "G-7TJG6NB3N8"
 };
 const ADMIN_EMAIL = "studyjatraofficial@gmail.com";
-
 const app = initializeApp(firebaseConfig);
 isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 const auth = getAuth(app);
@@ -743,7 +731,6 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const canHover = matchMedia('(hover: hover)').matches;
 const reduceSys = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const motionOff = () => reduceSys || S.reduceMotion;
 const ICO_UP = '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
 const ICO_DN = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 const ICO_PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
@@ -762,12 +749,12 @@ function merge(d, s){
 
 /* ===== Defaults ===== */
 const DEFAULT_CLASSES = [
-  {id:'c5',   bn:'ক্লাস ৫',          en:'Class 5'},
-  {id:'ssc',  bn:'এসএসসি',           en:'SSC'},
-  {id:'hsc',  bn:'এইচএসসি',          en:'HSC'},
-  {id:'adm',  bn:'ভর্তি পরীক্ষা',     en:'Admission'},
-  {id:'lang', bn:'ভাষা ও IELTS',     en:'Languages & IELTS'},
-  {id:'tech', bn:'ICT ও দক্ষতা',     en:'ICT & Skills'}
+  {id:'c5',   bn:'ক্লাস ৫',       en:'Class 5'},
+  {id:'ssc',  bn:'এসএসসি',        en:'SSC'},
+  {id:'hsc',  bn:'এইচএসসি',       en:'HSC'},
+  {id:'adm',  bn:'ভর্তি পরীক্ষা',  en:'Admission'},
+  {id:'lang', bn:'ভাষা ও IELTS',  en:'Languages & IELTS'},
+  {id:'tech', bn:'ICT ও দক্ষতা',  en:'ICT & Skills'}
 ];
 const DEFAULT_COURSES = [
   {id:'c5all', cls:'c5',   code:'CLASS 5', c:'#2347E6', bn:'ক্লাস ৫ — সব বিষয়', en:'Class 5 — All subjects', dbn:'ক্লাস ৫-এর সব বিষয়ের পাঠ ও অনুশীলন।', den:'Lessons and practice for all Class 5 subjects.', subs:['বাংলা','ইংরেজি','গণিত','বিজ্ঞান','বাংলাদেশ ও বিশ্বপরিচয়'], vis:true},
@@ -782,28 +769,24 @@ const DEFAULT_COURSES = [
 ];
 const DEFAULTS = {
   bgMode:'weather', solidColor:'#1E3A8A', gradient:'aurora', g1:'#4338CA', g2:'#0EA5A4', imageUrl:'',
-  fxOn:true, fxIntensity:100, liveWeather:true,
+  fxOn:true, fxIntensity:100, liveWeather:true, wxPublic:false,
   primary:'#2347E6', secondary:'#0EA5A4', accent:'#FF7A59', radius:20,
   cardStyle:'glass', density:'comfortable', tilt:true, showPill:true,
   bnFont:'Hind Siliguri', enFont:'Inter', fontScale:100,
   sec:{hero:true, courses:true, features:true, footer:true},
   order:['hero','courses','features','footer'],
   autoSlide:false,
-  wxPublic:false,
   texts:{bn:{}, en:{}},
   customCss:'',
   classes: DEFAULT_CLASSES,
   courses: DEFAULT_COURSES,
-  // personal (kept per device, never written to shared doc)
   lang:'bn', theme:'auto', reduceMotion:false
 };
 const PERSONAL = ['lang','theme','reduceMotion'];
+const PRESETS = { aurora:['#4338CA','#0EA5A4'], sunset:['#F97316','#EC4899'], ocean:['#0369A1','#0EA5E9'], forest:['#065F46','#84CC16'], lavender:['#7C3AED','#F0ABFC'] };
+const PRESET_LABEL = { aurora:'Aurora', sunset:'Sunset', ocean:'Ocean', forest:'Forest', lavender:'Lavender' };
 
 /* ===== State ===== */
-let S = loadLocal();
-let isAdmin = false, editMode = false, currentUser = null;
-let lastRemote = null, saveTimer = null;
-
 function normalize(o){
   o.texts = o.texts || {}; o.texts.bn = o.texts.bn || {}; o.texts.en = o.texts.en || {};
   o.classes = Array.isArray(o.classes) && o.classes.length ? o.classes : structuredClone(DEFAULT_CLASSES);
@@ -816,19 +799,17 @@ function loadLocal(){
   try { personal = JSON.parse(localStorage.getItem('sj-personal') || '{}'); } catch(e){}
   return normalize(merge(structuredClone(DEFAULTS), {...shared, ...personal}));
 }
-function savePersonal(){
-  const p = {}; PERSONAL.forEach(k => p[k] = S[k]);
-  try { localStorage.setItem('sj-personal', JSON.stringify(p)); } catch(e){}
-}
-function sharedPart(){
-  const p = structuredClone(S); PERSONAL.forEach(k => delete p[k]); return p;
-}
-function cacheShared(){
-  try { localStorage.setItem('sj-shared', JSON.stringify(sharedPart())); } catch(e){}
-}
-function save(){
-  savePersonal(); cacheShared(); saveShared();
-}
+let S = loadLocal();
+let isAdmin = false, editMode = false, currentUser = null, viewMode = 'site';
+let lastRemote = null, saveTimer = null, unsubEnroll = null;
+let cur = null, editing = null, editingIsNew = false, authTab = 'in';
+let introDone = null, emptyTries = 0, wasReady = false;
+
+function personalOnly(){ const p = {}; PERSONAL.forEach(k => p[k] = S[k]); return p; }
+function sharedPart(){ const p = structuredClone(S); PERSONAL.forEach(k => delete p[k]); return p; }
+function savePersonal(){ try { localStorage.setItem('sj-personal', JSON.stringify(personalOnly())); } catch(e){} }
+function cacheShared(){ try { localStorage.setItem('sj-shared', JSON.stringify(sharedPart())); } catch(e){} }
+function save(){ savePersonal(); cacheShared(); saveShared(); }
 function setStatus(msg){ const el = $('#saveStatus'); if (el) el.textContent = msg; }
 function saveShared(){
   if (!isAdmin) return;
@@ -839,18 +820,12 @@ function saveShared(){
     const str = stable(part);
     if (str === lastRemote){ setStatus('সেভ আছে ✓'); return; }
     lastRemote = str;
-    try {
-      await setDoc(HOME_REF, part);
-      setStatus('সেভ হয়েছে ✓');
-    } catch(e){
-      lastRemote = null;
-      setStatus('সেভ ব্যর্থ — লগইন বা রুলস চেক করো');
-      console.warn(e);
-    }
+    try { await setDoc(HOME_REF, part); setStatus('সেভ হয়েছে ✓'); }
+    catch(e){ lastRemote = null; setStatus('সেভ ব্যর্থ — লগইন বা রুলস চেক করো'); console.warn(e); }
   }, 500);
 }
 
-/* ===== Realtime sync ===== */
+/* ===== Realtime homepage sync ===== */
 onSnapshot(HOME_REF, snap => {
   if (snap.metadata.hasPendingWrites || !snap.exists()) return;
   const data = snap.data();
@@ -861,7 +836,6 @@ onSnapshot(HOME_REF, snap => {
   cacheShared();
   applyAll(); syncPanel();
 }, err => console.warn('Firestore:', err.message));
-function personalOnly(){ const p = {}; PERSONAL.forEach(k => p[k] = S[k]); return p; }
 
 /* ===== Auth ===== */
 getRedirectResult(auth).catch(() => {});
@@ -885,66 +859,68 @@ async function signIn(){
   p.setCustomParameters({prompt:'select_account'});
   try { await signInWithPopup(auth, p); }
   catch(e){
-    if (e.code === 'auth/popup-blocked') { await signInWithRedirect(auth, p); }
+    if (e.code === 'auth/popup-blocked') await signInWithRedirect(auth, p);
     else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') toast(e.message);
   }
 }
-function updateAuthUI(){
-  const btn = $('#loginBtn'), l = S.lang;
-  if (!currentUser){ btn.textContent = T[l].login; btn.dataset.mode = 'in'; }
-  else if (isAdmin){ btn.textContent = editMode ? (l === 'bn' ? 'এডিট বন্ধ করো' : 'Stop editing') : (l === 'bn' ? 'এডিট মোড' : 'Edit mode'); btn.dataset.mode = 'edit'; }
-  else { btn.textContent = viewMode === 'student' ? T[l].view_site : T[l].view_me; btn.dataset.mode = 'view'; }
-  $('#adminBar').hidden = !isAdmin;
-  $('#editToggle').textContent = (l === 'bn' ? 'এডিট মোড: ' : 'Edit mode: ') + (editMode ? (l === 'bn' ? 'চালু' : 'On') : (l === 'bn' ? 'বন্ধ' : 'Off'));
-  $('#editToggle').classList.toggle('btn-primary', editMode);
-  $('#lockNote').hidden = isAdmin;
-  $('#panel').classList.toggle('locked', !isAdmin);
-}
-$('#loginBtn').addEventListener('click', () => {
-  const m = $('#loginBtn').dataset.mode;
-  if (m === 'in') playLoginFlash(() => openAuth('in'));
-  else if (m === 'edit'){ editMode = !editMode; applyAll(); }
-  else if (m === 'view') setView(viewMode === 'student' ? 'site' : 'student');
-});
-$('#editToggle').addEventListener('click', () => { editMode = !editMode; applyAll(); });
 
 /* ===== Translations ===== */
 const T = {
-  bn:{ err_empty:'ইমেইল ও পাসওয়ার্ড দুটোই লেখো।', show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', flash_msg:'স্বাগতম', set_wxpublic:'আবহাওয়ার ব্যাজ সবাইকে দেখাও', auth_title:'স্টুডেন্ট লগইন', auth_sub:'Study Jatra-তে স্বাগতম। লগইন করো অথবা নতুন অ্যাকাউন্ট খোলো।', tab_in:'লগইন', tab_up:'নতুন অ্যাকাউন্ট', g_signin:'Google দিয়ে চালিয়ে যাও', or:'অথবা', f_name:'তোমার নাম', f_email:'ইমেইল', f_pass:'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', forgot:'পাসওয়ার্ড ভুলে গেছো?', auth_legal:'চালিয়ে গেলে তুমি আমাদের ব্যবহারের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছো।', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ', sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ', qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও', empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', need_login:'ভর্তি হতে লগইন করো।', verify_first:'আগে ইমেইল যাচাই করো (ইনবক্সের লিংকে ক্লিক করো)।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', verify_sent:'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে লগইন করো।', verify_needed:'ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সের লিংকে ক্লিক করো। নতুন লিংক পাঠানো হয়েছে।', reset_sent:'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।', err_input:'ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।', err_name:'তোমার নাম লেখো।', err_email:'আগে ইমেইল লেখো।', err_invalid_email:'ইমেইলটি ঠিক নেই।', err_cred:'ইমেইল বা পাসওয়ার্ড ভুল।', err_exists:'এই ইমেইলে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করো।', err_weak:'পাসওয়ার্ড দুর্বল, কমপক্ষে ৬ অক্ষর দাও।', err_rate:'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করো।', err_net:'ইন্টারনেট সংযোগ দেখো।', err_generic:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।',
-  skip:'বাদ দাও', intro_tag:'আজ থেকে শেখার যাত্রা শুরু', loc_title:'আপনার এলাকার আবহাওয়া দেখুন', loc_yes:'অনুমতি দিন', loc_no:'ঢাকার আবহাওয়া দেখি', loc_body:'Study Jatra-র ব্যাকগ্রাউন্ড আপনার এলাকার আবহাওয়ার সাথে মিলে সাজে। এলাকায় বৃষ্টি হলে বৃষ্টির দৃশ্য, রোদ থাকলে রোদের দৃশ্য দেখা যাবে। এটি শুধু ওয়েবসাইটের সৌন্দর্যের জন্য ব্যবহৃত হবে। আপনার লোকেশন আমরা কোথাও সংরক্ষণ করি না। অনুমতি না দিলে ঢাকার আবহাওয়া দেখানো হবে।', nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন', hero_title:'শেখো, অনুশীলন করো, উন্নতি করো', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
+  bn:{ nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন', hero_title:'শেখো, অনুশীলন করো, উন্নতি করো', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
        courses_h:'আমাদের কোর্স', courses_p:'যে বিষয়ে এগোতে চাও, সেটি বেছে নাও', features_h:'কেন Study Jatra?',
        f1_h:'সাজানো পাঠ', f1_p:'বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।', f2_h:'অনুশীলন', f2_p:'প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।', f3_h:'অগ্রগতি', f3_p:'কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।',
-       enroll:'ভর্তি হও', close:'বন্ধ করো', demo_note:'এটি ডেমো। Backend ও পেমেন্ট এখনো যুক্ত হয়নি, তাই এখন কোনো ভর্তি সম্পন্ন হবে না।',
-       no_result:'এই নামে কোনো কোর্স পাওয়া যায়নি', loading:'আবহাওয়া লোড হচ্ছে…', offline:'অফলাইন — ডেমো আবহাওয়া', demo:'ডেমো',
+       enroll:'ভর্তি হও', close:'বন্ধ করো', need_login:'ভর্তি হতে লগইন করো।', no_result:'এই নামে কোনো কোর্স পাওয়া যায়নি', loading:'আবহাওয়া লোড হচ্ছে…', offline:'অফলাইন — ডেমো আবহাওয়া', demo:'ডেমো',
        sim_btn:'আবহাওয়া', sim_h:'আবহাওয়া বদলে দেখো', sim_live:'লাইভ', w_clear_day:'রোদ', w_clear_night:'রাত', w_cloudy:'মেঘ', w_rain:'বৃষ্টি', w_storm:'ঝড়', w_snow:'তুষার', w_fog:'কুয়াশা',
        footer:'© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও', details:'বিস্তারিত দেখো', dhaka:'ঢাকা', you:'আপনার অবস্থান', settings:'সেটিংস',
        g_lang:'ভাষা ও থিম', set_lang:'ভাষা', set_theme:'থিম', th_auto:'স্বয়ংক্রিয়', th_light:'Light', th_dark:'Dark',
        g_bg:'ব্যাকগ্রাউন্ড', set_bgmode:'ধরন', bg_weather:'আবহাওয়া', bg_solid:'রং', bg_grad:'গ্রেডিয়েন্ট', bg_image:'ছবি', set_solid:'রং', set_preset:'প্রিসেট', set_g1:'রং ১', set_g2:'রং ২', set_img:'ছবির লিংক (https)',
-       g_fx:'আবহাওয়ার প্রভাব', set_fx:'প্রভাব দেখাও', set_fxint:'তীব্রতা', set_live:'লাইভ আবহাওয়া ব্যবহার',
+       g_fx:'আবহাওয়ার প্রভাব', set_fx:'প্রভাব দেখাও', set_fxint:'তীব্রতা', set_wxpublic:'আবহাওয়ার ব্যাজ সবাইকে দেখাও', set_live:'লাইভ আবহাওয়া ব্যবহার',
        g_colors:'রং ও আকার', set_primary:'প্রাথমিক রং', set_secondary:'দ্বিতীয় রং', set_accent:'অ্যাকসেন্ট', set_radius:'কোণের গোলাকৃতি', set_card:'কার্ডের ধরন', cd_glass:'কাচ', cd_solid:'সলিড', cd_flat:'ফ্ল্যাট', set_density:'ঘনত্ব', dn_comfy:'আরামদায়ক', dn_compact:'ঘন', set_tilt:'3D টিল্ট', set_pill:'আবহাওয়ার ব্যাজ দেখাও',
        g_type:'ফন্ট ও অ্যানিমেশন', set_bnfont:'বাংলা ফন্ট', set_enfont:'English ফন্ট', set_fscale:'লেখার আকার', set_motion:'কম অ্যানিমেশন',
        g_layout:'লেআউট', set_auto:'কোর্স নিজে থেকে সরবে', sec_hero:'হিরো', sec_courses:'কোর্স', sec_features:'সুবিধা', sec_footer:'ফুটার',
        g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে ব্যাকআপ হবে।', export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
-       reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে', add_course:'+ নতুন কোর্স', del:'মুছো', vis:'দেখাও', hidden:'লুকানো', new_class:'নতুন শ্রেণী', confirm_del_class:'এই শ্রেণী ও এর সব কোর্স মুছবে। নিশ্চিত?', confirm_del_course:'এই কোর্স মুছবে। নিশ্চিত?' },
-  en:{ err_empty:'Please enter both email and password.', show_pass:'Show password', hide_pass:'Hide password', flash_msg:'Welcome', set_wxpublic:'Show weather badge to everyone', auth_title:'Student login', auth_sub:'Welcome to Study Jatra. Log in or create a new account.', tab_in:'Log in', tab_up:'New account', g_signin:'Continue with Google', or:'or', f_name:'Your name', f_email:'Email', f_pass:'Password (min 6 characters)', forgot:'Forgot password?', auth_legal:'By continuing you agree to our terms of use and privacy policy.', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page', sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access', qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page', empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', need_login:'Log in to enrol.', verify_first:'Verify your email first (click the link in your inbox).', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', verify_sent:'Account created. A verification link has been emailed. Click it, then log in.', verify_needed:'Your email is not verified yet. Click the link in your inbox. A new link has been sent.', reset_sent:'A password reset link has been sent to your email.', err_input:'Enter an email and a password of at least 6 characters.', err_name:'Please enter your name.', err_email:'Enter your email first.', err_invalid_email:'The email is not valid.', err_cred:'Email or password is incorrect.', err_exists:'An account with this email already exists. Please log in.', err_weak:'Password is too weak. Use at least 6 characters.', err_rate:'Too many attempts. Please try again later.', err_net:'Check your internet connection.', err_generic:'Something went wrong. Please try again.',
-  skip:'Skip', intro_tag:'Your learning journey starts today', loc_title:'See your local weather', loc_yes:'Allow', loc_no:'Show Dhaka', loc_body:'Study Jatra’s background matches the weather where you are: rain shows rain, sunshine shows sunshine. Your location is used only for this view and is never stored by us. If you say no, Dhaka’s weather is shown.', nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
+       reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে', add_course:'+ নতুন কোর্স', del:'মুছো', vis:'দেখাও', hidden:'লুকানো', new_class:'নতুন শ্রেণী',
+       confirm_del_class:'এই শ্রেণী ও এর সব কোর্স মুছবে। নিশ্চিত?', confirm_del_course:'এই কোর্স মুছবে। নিশ্চিত?',
+       skip:'বাদ দাও', intro_tag:'আজ থেকে শেখার যাত্রা শুরু', flash_msg:'স্বাগতম', loc_title:'আপনার এলাকার আবহাওয়া দেখুন', loc_yes:'অনুমতি দিন', loc_no:'ঢাকার আবহাওয়া দেখি',
+       loc_body:'Study Jatra-র ব্যাকগ্রাউন্ড আপনার এলাকার আবহাওয়ার সাথে মিলে সাজে। এলাকায় বৃষ্টি হলে বৃষ্টির দৃশ্য, রোদ থাকলে রোদের দৃশ্য দেখা যাবে। এটি শুধু ওয়েবসাইটের সৌন্দর্যের জন্য ব্যবহৃত হবে। আপনার লোকেশন আমরা কোথাও সংরক্ষণ করি না। অনুমতি না দিলে ঢাকার আবহাওয়া দেখানো হবে।',
+       auth_title:'স্টুডেন্ট লগইন', auth_sub:'Study Jatra-তে স্বাগতম। লগইন করো অথবা নতুন অ্যাকাউন্ট খোলো।', tab_in:'লগইন', tab_up:'নতুন অ্যাকাউন্ট', g_signin:'Google দিয়ে চালিয়ে যাও', or:'অথবা',
+       f_name:'তোমার নাম', f_email:'ইমেইল', f_pass:'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', forgot:'পাসওয়ার্ড ভুলে গেছো?', auth_legal:'চালিয়ে গেলে তুমি আমাদের ব্যবহারের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছো।',
+       err_empty:'ইমেইল ও পাসওয়ার্ড দুটোই লেখো।', err_input:'ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।', err_name:'তোমার নাম লেখো।', err_email:'আগে ইমেইল লেখো।', err_invalid_email:'ইমেইলটি ঠিক নেই।',
+       err_cred:'ইমেইল বা পাসওয়ার্ড ভুল।', err_exists:'এই ইমেইলে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করো।', err_weak:'পাসওয়ার্ড দুর্বল, কমপক্ষে ৬ অক্ষর দাও।', err_rate:'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করো।', err_net:'ইন্টারনেট সংযোগ দেখো।', err_generic:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।',
+       verify_sent:'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে লগইন করো।', verify_needed:'ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সের লিংকে ক্লিক করো। নতুন লিংক পাঠানো হয়েছে।', reset_sent:'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।',
+       show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
+       sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
+       qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
+       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।' },
+  en:{ nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
        courses_h:'Our Courses', courses_p:'Pick the subject you want to move forward in', features_h:'Why Study Jatra?',
        f1_h:'Structured lessons', f1_p:'A clear learning path, organised by subject and chapter.', f2_h:'Practice', f2_p:'Test yourself with questions and build confidence.', f3_h:'Progress', f3_p:'See where you are weak and plan the next step.',
-       enroll:'Enroll', close:'Close', demo_note:'This is a demo. Backend and payment are not connected yet, so no enrolment is completed.',
-       no_result:'No course found for this name', loading:'Loading weather…', offline:'Offline — demo weather', demo:'Demo',
+       enroll:'Enrol', close:'Close', need_login:'Log in to enrol.', no_result:'No course found for this name', loading:'Loading weather…', offline:'Offline — demo weather', demo:'Demo',
        sim_btn:'Weather', sim_h:'Switch weather and see', sim_live:'Live', w_clear_day:'Sunny', w_clear_night:'Night', w_cloudy:'Cloudy', w_rain:'Rain', w_storm:'Storm', w_snow:'Snow', w_fog:'Fog',
        footer:'© Study Jatra — Learn • Practice • Improve • Succeed', details:'View details', dhaka:'Dhaka', you:'Your location', settings:'Settings',
        g_lang:'Language & theme', set_lang:'Language', set_theme:'Theme', th_auto:'Auto', th_light:'Light', th_dark:'Dark',
        g_bg:'Background', set_bgmode:'Type', bg_weather:'Weather', bg_solid:'Colour', bg_grad:'Gradient', bg_image:'Image', set_solid:'Colour', set_preset:'Preset', set_g1:'Colour 1', set_g2:'Colour 2', set_img:'Image link (https)',
-       g_fx:'Weather effects', set_fx:'Show effects', set_fxint:'Intensity', set_live:'Use live weather',
+       g_fx:'Weather effects', set_fx:'Show effects', set_fxint:'Intensity', set_wxpublic:'Show weather badge to everyone', set_live:'Use live weather',
        g_colors:'Colours & shape', set_primary:'Primary colour', set_secondary:'Secondary colour', set_accent:'Accent', set_radius:'Corner radius', set_card:'Card style', cd_glass:'Glass', cd_solid:'Solid', cd_flat:'Flat', set_density:'Density', dn_comfy:'Comfortable', dn_compact:'Compact', set_tilt:'3D tilt', set_pill:'Show weather badge',
        g_type:'Fonts & motion', set_bnfont:'Bangla font', set_enfont:'English font', set_fscale:'Text size', set_motion:'Reduce motion',
        g_layout:'Layout', set_auto:'Auto-slide courses', sec_hero:'Hero', sec_courses:'Courses', sec_features:'Features', sec_footer:'Footer',
        g_css:'Custom CSS', g_data:'Data & reset', export_hint:'Copy this JSON to keep a backup.', export:'Export', import:'Import', reset:'Reset', import_bad:'Invalid JSON', imported:'Settings imported',
-       reset_q:'All settings and courses will return to default. Continue?', reset_ok:'Everything has been reset', add_course:'+ New course', del:'Delete', vis:'Show', hidden:'Hidden', new_class:'New class', confirm_del_class:'This class and all its courses will be deleted. Continue?', confirm_del_course:'This course will be deleted. Continue?' }
+       reset_q:'All settings and courses will return to default. Continue?', reset_ok:'Everything has been reset', add_course:'+ New course', del:'Delete', vis:'Show', hidden:'Hidden', new_class:'New class',
+       confirm_del_class:'This class and all its courses will be deleted. Continue?', confirm_del_course:'This course will be deleted. Continue?',
+       skip:'Skip', intro_tag:'Your learning journey starts today', flash_msg:'Welcome', loc_title:'See your local weather', loc_yes:'Allow', loc_no:'Show Dhaka',
+       loc_body:'Study Jatra’s background matches the weather where you are: rain shows rain, sunshine shows sunshine. Your location is used only for this view and is never stored by us. If you say no, Dhaka’s weather is shown.',
+       auth_title:'Student login', auth_sub:'Welcome to Study Jatra. Log in or create a new account.', tab_in:'Log in', tab_up:'New account', g_signin:'Continue with Google', or:'or',
+       f_name:'Your name', f_email:'Email', f_pass:'Password (min 6 characters)', forgot:'Forgot password?', auth_legal:'By continuing you agree to our terms of use and privacy policy.',
+       err_empty:'Please enter both email and password.', err_input:'Enter an email and a password of at least 6 characters.', err_name:'Please enter your name.', err_email:'Enter your email first.', err_invalid_email:'The email is not valid.',
+       err_cred:'Email or password is incorrect.', err_exists:'An account with this email already exists. Please log in.', err_weak:'Password is too weak. Use at least 6 characters.', err_rate:'Too many attempts. Please try again later.', err_net:'Check your internet connection.', err_generic:'Something went wrong. Please try again.',
+       verify_sent:'Account created. A verification link has been emailed. Click it, then log in.', verify_needed:'Your email is not verified yet. Click the link in your inbox. A new link has been sent.', reset_sent:'A password reset link has been sent to your email.',
+       show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
+       sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
+       qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
+       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.' }
 };
 const L = () => T[S.lang];
-const TX = (k) => (S.texts[S.lang] && S.texts[S.lang][k] != null) ? S.texts[S.lang][k] : (T[S.lang][k] ?? '');
+const TX = k => (S.texts[S.lang] && S.texts[S.lang][k] != null) ? S.texts[S.lang][k] : (T[S.lang][k] ?? '');
 
 /* ===== Background & weather ===== */
 const DARK_KEYS = ['night','rain','storm'];
@@ -952,10 +928,9 @@ const SKY = {
   light:{ clear:['#8EC5FF','#EAF6FF'], night:['#3B4F8A','#6B7FB8'], cloudy:['#B8C4D6','#EEF2F7'], rain:['#7A8BA6','#C5D0E0'], storm:['#4B5670','#8A96AE'], snow:['#DDEBFA','#FFFFFF'], fog:['#D5D9DE','#F2F4F6'] },
   dark:{  clear:['#1E3A8A','#312E81'], night:['#1E1B4B','#0F172A'], cloudy:['#334155','#1E293B'], rain:['#1E3A5F','#0F2740'], storm:['#312E81','#1E1B4B'], snow:['#2C4A6E','#1E3A5F'], fog:['#475569','#334155'] }
 };
-const PRESETS = { aurora:['#4338CA','#0EA5A4'], sunset:['#F97316','#EC4899'], ocean:['#0369A1','#0EA5E9'], forest:['#065F46','#84CC16'], lavender:['#7C3AED','#F0ABFC'] };
-const PRESET_LABEL = { aurora:'Aurora', sunset:'Sunset', ocean:'Ocean', forest:'Forest', lavender:'Lavender', custom:null };
-
+const PRED = { clear:'clear' };
 const state = { mode:'clear', isDay:true, temp:null, city:null, source:'demo', loading:false, offline:false, lastDemo:'clear-day' };
+const sky = $('#sky'), cv = $('#wx'), ctx = cv.getContext('2d'), grid = $('#grid');
 function wxKey(){ return (state.mode === 'clear' && !state.isDay) ? 'night' : state.mode; }
 function lum(hex){ const n = parseInt(hex.slice(1), 16); return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255; }
 function resolveBg(){
@@ -975,8 +950,6 @@ function resolveBg(){
   }
   return {c1, c2, img, tone};
 }
-
-const cv = $('#wx'), ctx = cv.getContext('2d');
 let DPR = 1, parts = [], t = 0, flash = 0, running = false;
 function seed(){
   parts = [];
@@ -1078,6 +1051,8 @@ function startLoop(){
   const f = () => { if (motionOff()){ running = false; render(); return; } render(); requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
+function motionOff(){ return reduceSys || S.reduceMotion; }
+const reduceSysRef = reduceSys;
 function resize(){
   DPR = Math.min(devicePixelRatio || 1, 2);
   cv.width = innerWidth*DPR; cv.height = innerHeight*DPR;
@@ -1172,15 +1147,16 @@ function applyAll(){
   updateWxText();
   setActiveSim(state.source === 'live' ? 'live' : state.lastDemo);
   seed();
-  if (!motionOff()) startLoop(); else render();
   $$('[data-edit]').forEach(e => e.contentEditable = (isAdmin && editMode) ? 'true' : 'false');
+  if (!motionOff()) startLoop(); else render();
 }
-const sky = $('#sky');
-const sharedSec = () => {};
 function applyText(){
   const l = S.lang;
-  $$('[data-k]').forEach(e => { const k = e.dataset.k; const v = TX(k); if (T[l][k] !== undefined) e.textContent = (e.dataset.edit !== undefined) ? v : T[l][k]; });
-  $('#loginBtn').textContent = currentUser ? $('#loginBtn').textContent : T[l].login;
+  $$('[data-k]').forEach(e => {
+    const k = e.dataset.k;
+    const v = e.hasAttribute('data-edit') ? TX(k) : T[l][k];
+    if (v !== undefined) e.textContent = v;
+  });
   $$('[data-ph]').forEach(e => e.placeholder = T[l][e.dataset.ph] || e.placeholder);
   $('#langBtn').textContent = l === 'bn' ? 'EN' : 'বাং';
   renderSwatches();
@@ -1198,7 +1174,7 @@ function renderSwatches(){
     const pair = PRESETS[key];
     const on = S.gradient === key && S.bgMode === 'gradient' ? ' on' : '';
     return `<button type="button" class="sw-chip${on}" data-seg="gradient" data-val="${key}" style="--c1:${pair[0]};--c2:${pair[1]}"><span>${esc(PRESET_LABEL[key])}</span></button>`;
-  }).join('') + `<button type="button" class="sw-chip${S.gradient === 'custom' && S.bgMode === 'gradient' ? ' on' : ''}" data-seg="gradient" data-val="custom" style="--c1:${S.g1};--c2:${S.g2}"><span>${S.lang==='bn'?'নিজের':'Custom'}</span></button>`;
+  }).join('') + `<button type="button" class="sw-chip${S.gradient === 'custom' && S.bgMode === 'gradient' ? ' on' : ''}" data-seg="gradient" data-val="custom" style="--c1:${S.g1};--c2:${S.g2}"><span>${S.lang === 'bn' ? 'নিজের' : 'Custom'}</span></button>`;
 }
 function renderLayout(){
   const l = S.lang;
@@ -1225,8 +1201,7 @@ function cardHTML(c, E){
   </button>`;
 }
 function renderCourses(q = ''){
-  const l = S.lang, E = isAdmin && editMode;
-  const ql = q.toLowerCase();
+  const l = S.lang, E = isAdmin && editMode, ql = q.toLowerCase();
   const html = S.classes.map((cl, ci) => {
     const items = S.courses.filter(c => c.cls === cl.id && (E || c.vis !== false) && matchQ(c, ql));
     if (!items.length && !E) return '';
@@ -1249,30 +1224,31 @@ function renderCourses(q = ''){
   grid.innerHTML = html || `<p class="empty">${T[l].no_result}</p>`;
   if (E) grid.insertAdjacentHTML('beforeend', `<div class="m-actions" style="justify-content:flex-start"><button class="btn btn-primary btn-mini" type="button" data-addclass="1">${T[l].new_class} +</button></div>`);
 }
-const grid = $('#grid');
 function syncPanel(){
   $$('[data-set]').forEach(el => {
     const v = S[el.dataset.set];
     if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+    el.disabled = !isAdmin && !PERSONAL.includes(el.dataset.set);
   });
   $$('[data-seg]').forEach(b => {
     const cur = b.dataset.seg === 'gradient' ? (S.bgMode === 'gradient' ? S.gradient : null) : S[b.dataset.seg];
     b.classList.toggle('on', cur === b.dataset.val);
   });
   $$('output[data-for]').forEach(o => o.textContent = S[o.dataset.for]);
-  $$('[data-set]').forEach(el => el.disabled = !isAdmin && !['lang','theme'].includes(el.dataset.set));
+  $('#lockNote').hidden = isAdmin;
+  $('#panel').classList.toggle('locked', !isAdmin);
 }
 
-/* ===== Panel events ===== */
+/* ===== Panel & grid events ===== */
 function setLang(l){ S.lang = l; save(); applyAll(); syncPanel(); }
 $('#panel').addEventListener('input', e => {
   const el = e.target;
   if (!el.dataset.set) return;
+  if (!isAdmin && !PERSONAL.includes(el.dataset.set)) return;
   let v;
   if (el.type === 'checkbox') v = el.checked;
   else if (el.type === 'range') v = Number(el.value);
   else v = el.value;
-  if (!isAdmin && !['lang','theme'].includes(el.dataset.set)) return;
   S[el.dataset.set] = v;
   if (el.dataset.set === 'g1' || el.dataset.set === 'g2') S.gradient = 'custom';
   save(); applyAll(); syncPanel();
@@ -1303,8 +1279,20 @@ $('#panel').addEventListener('click', e => {
     save(); applyAll();
   }
 });
+$('#exportBtn').addEventListener('click', () => { if (isAdmin) $('#ioBox').value = JSON.stringify(sharedPart(), null, 2); });
+$('#importBtn').addEventListener('click', () => {
+  if (!isAdmin) return;
+  try {
+    S = normalize(merge(structuredClone(DEFAULTS), {...JSON.parse($('#ioBox').value), ...personalOnly()}));
+    save(); applyAll(); syncPanel(); toast(L().imported);
+  } catch(e){ toast(L().import_bad); }
+});
+$('#resetBtn').addEventListener('click', () => {
+  if (!isAdmin || !confirm(L().reset_q)) return;
+  S = normalize(merge(structuredClone(DEFAULTS), personalOnly()));
+  save(); applyAll(); syncPanel(); toast(L().reset_ok);
+});
 
-/* ===== Course grid events ===== */
 document.addEventListener('input', e => {
   const el = e.target.closest?.('[data-edit]');
   if (el && isAdmin && editMode){ S.texts[S.lang][el.dataset.edit] = el.textContent.trim(); save(); return; }
@@ -1314,12 +1302,16 @@ document.addEventListener('input', e => {
 grid.addEventListener('click', e => {
   const t2 = e.target;
   const arr = t2.closest('[data-arr]');
-  if (arr){ const row = grid.querySelector(`.row-scroll[data-ri="${arr.dataset.ri}"]`); const w = row ? (row.querySelector('.card')?.offsetWidth || 260) + S.radius/1 : 260; row?.scrollBy({left: Number(arr.dataset.arr) * (w + 20), behavior:'smooth'}); return; }
+  if (arr){
+    const row = grid.querySelector(`.row-scroll[data-ri="${arr.dataset.ri}"]`);
+    const w = (row && row.querySelector('.card') ? row.querySelector('.card').offsetWidth : 260) + 20;
+    row?.scrollBy({left: Number(arr.dataset.arr) * w, behavior:'smooth'});
+    return;
+  }
   if (!(isAdmin && editMode)){
     const c = t2.closest('[data-id]'); if (c) openDetail(c.dataset.id); return;
   }
-  const addCls = t2.closest('[data-addclass]');
-  if (addCls){ S.classes.push({id:'cls'+Date.now(), bn:T.bn.new_class, en:T.en.new_class}); save(); renderCourses($('#q').value.trim().toLowerCase()); return; }
+  if (t2.closest('[data-addclass]')){ S.classes.push({id:'cls'+Date.now(), bn:T.bn.new_class, en:T.en.new_class}); save(); renderCourses($('#q').value.trim().toLowerCase()); return; }
   const del = t2.closest('[data-clsdel]');
   if (del){
     if (!confirm(L().confirm_del_class)) return;
@@ -1333,16 +1325,6 @@ grid.addEventListener('click', e => {
   const c = t2.closest('[data-id]');
   if (c) openCourseEditor(c.dataset.id, null);
 });
-// auto slide
-setInterval(() => {
-  if (!S.autoSlide || motionOff()) return;
-  $$('.row-scroll').forEach(r => {
-    if (r.matches(':hover') || r.dataset.paused) return;
-    if (r.scrollLeft + r.clientWidth >= r.scrollWidth - 4) r.scrollTo({left:0, behavior:'smooth'});
-    else r.scrollBy({left: 280, behavior:'smooth'});
-  });
-}, 5000);
-
 if (canHover){
   grid.addEventListener('mousemove', e => {
     if (!S.tilt) return;
@@ -1359,15 +1341,25 @@ if (canHover){
     if (el && !el.contains(e.relatedTarget)){ el.style.setProperty('--rx','0deg'); el.style.setProperty('--ry','0deg'); }
   });
 }
-$$('.row-scroll').forEach(() => {});
+setInterval(() => {
+  if (!S.autoSlide || motionOff()) return;
+  $$('.row-scroll').forEach(r => {
+    if (r.matches(':hover') || r.dataset.paused) return;
+    if (r.scrollLeft + r.clientWidth >= r.scrollWidth - 4) r.scrollTo({left:0, behavior:'smooth'});
+    else r.scrollBy({left: 280, behavior:'smooth'});
+  });
+}, 5000);
 grid.addEventListener('pointerdown', e => { const r = e.target.closest('.row-scroll'); if (r) r.dataset.paused = '1'; });
 grid.addEventListener('pointerup', () => $$('.row-scroll').forEach(r => delete r.dataset.paused));
 
-/* ===== Other buttons ===== */
+/* ===== Top bar & admin ===== */
 $('#q').addEventListener('input', e => renderCourses(e.target.value.trim().toLowerCase()));
 $('#langBtn').addEventListener('click', () => setLang(S.lang === 'bn' ? 'en' : 'bn'));
 $('#themeBtn').addEventListener('click', () => { S.theme = isDarkTheme() ? 'light' : 'dark'; save(); applyAll(); syncPanel(); });
 $('#addClassBtn').addEventListener('click', () => { S.classes.push({id:'cls'+Date.now(), bn:T.bn.new_class, en:T.en.new_class}); save(); renderCourses(); });
+$('#editToggle').addEventListener('click', () => { editMode = !editMode; applyAll(); });
+$('#adminLogout').addEventListener('click', () => signOut(auth));
+$('#svLogout').addEventListener('click', () => signOut(auth));
 $('#simBtn').addEventListener('click', () => { const p = $('#simPanel'); p.hidden = !p.hidden; });
 $$('[data-wx]').forEach(b => b.addEventListener('click', () => {
   const v = b.dataset.wx;
@@ -1380,23 +1372,175 @@ $('#gearBtn').addEventListener('click', () => togglePanel(true));
 $('#panelClose').addEventListener('click', () => togglePanel(false));
 function togglePanel(open){ $('#panel').classList.toggle('open', open); $('#gearBtn').setAttribute('aria-expanded', open); }
 
-$('#exportBtn').addEventListener('click', () => { if (isAdmin) $('#ioBox').value = JSON.stringify(sharedPart(), null, 2); });
-$('#importBtn').addEventListener('click', () => {
-  if (!isAdmin) return;
-  try {
-    const obj = JSON.parse($('#ioBox').value);
-    S = normalize(merge(structuredClone(DEFAULTS), {...obj, ...personalOnly()}));
-    save(); applyAll(); syncPanel(); toast(L().imported);
-  } catch(e){ toast(L().import_bad); }
+/* ===== Login button & views ===== */
+$('#loginBtn').addEventListener('click', () => {
+  const m = $('#loginBtn').dataset.mode;
+  if (m === 'in') playLoginFlash(() => openAuth('in'));
+  else if (m === 'edit'){ editMode = !editMode; applyAll(); }
+  else if (m === 'view') setView(viewMode === 'student' ? 'site' : 'student');
 });
-$('#resetBtn').addEventListener('click', () => {
-  if (!isAdmin || !confirm(L().reset_q)) return;
-  S = normalize(merge(structuredClone(DEFAULTS), personalOnly()));
-  save(); applyAll(); syncPanel(); toast(L().reset_ok);
+function updateAuthUI(){
+  const btn = $('#loginBtn'), l = S.lang;
+  if (!currentUser){ btn.textContent = T[l].login; btn.dataset.mode = 'in'; }
+  else if (isAdmin){ btn.textContent = editMode ? (l === 'bn' ? 'এডিট বন্ধ করো' : 'Stop editing') : (l === 'bn' ? 'এডিট মোড' : 'Edit mode'); btn.dataset.mode = 'edit'; }
+  else { btn.textContent = viewMode === 'student' ? T[l].view_site : T[l].view_me; btn.dataset.mode = 'view'; }
+  $('#adminBar').hidden = !isAdmin;
+  $('#editToggle').textContent = (l === 'bn' ? 'এডিট মোড: ' : 'Edit mode: ') + (editMode ? (l === 'bn' ? 'চালু' : 'On') : (l === 'bn' ? 'বন্ধ' : 'Off'));
+  $('#editToggle').classList.toggle('btn-primary', editMode);
+}
+function setView(v){
+  viewMode = v;
+  $('#main').hidden = v === 'student';
+  $('#studentView').hidden = v !== 'student';
+  window.scrollTo(0, 0);
+  updateAuthUI();
+}
+function renderStudentHead(u){
+  const name = (u && (u.displayName || (u.email || '').split('@')[0])) || '—';
+  $('#svName').textContent = name;
+  $('#svAv').innerHTML = u && u.photoURL ? `<img alt="" src="${esc(u.photoURL)}">` : esc(name.trim().charAt(0).toUpperCase() || 'S');
+}
+function watchEnrollments(u){
+  if (unsubEnroll){ unsubEnroll(); unsubEnroll = null; }
+  if (!u || isAdmin){ renderMy([]); return; }
+  unsubEnroll = onSnapshot(collection(db, 'users', u.uid, 'enrollments'),
+    snap => renderMy(snap.docs.map(d => d.data())),
+    err => { console.warn('enrollments:', err.message); renderMy([]); });
+}
+function renderMy(list){
+  const l = S.lang, tt2 = T[l];
+  $('#svCourses').textContent = list.length;
+  $('#myCourses').innerHTML = list.length
+    ? list.map(c => `<div class="card my-card" style="--c:${esc(c.color || '#2347E6')}"><span class="badge">${esc(c.code || '')}</span><h3>${esc(l === 'bn' ? (c.nameBn || c.name) : (c.name || c.nameBn))}</h3><p>${tt2.enrolled_on} ${esc((c.at || '').slice(0, 10))}</p></div>`).join('')
+    : `<div class="card empty-card"><p>${tt2.empty_courses}</p><button class="btn btn-primary btn-mini" type="button" data-go="courses">${tt2.browse}</button></div>`;
+}
+async function ensureUserDoc(u){
+  try{
+    const ref = doc(db, 'users', u.uid);
+    const s = await getDoc(ref);
+    if (!s.exists()) await setDoc(ref, {role:'student', name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', createdAt: new Date().toISOString()});
+  } catch(e){ console.warn('user doc:', e.message); }
+}
+$('#studentView').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go){
+    setView('site');
+    if (go.dataset.go === 'courses') setTimeout(() => $('#courses').scrollIntoView({behavior:'smooth'}), 80);
+    return;
+  }
+  if (e.target.closest('[data-soon]')) toast(T[S.lang].soon_msg);
 });
 
-/* ===== Visitor detail modal ===== */
-let cur = null;
+/* ===== Login sheet ===== */
+const authModal = $('#authModal');
+function authErr(code){
+  const t = T[S.lang];
+  if (code === 'auth/invalid-email') return t.err_invalid_email;
+  if (['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-login-credentials'].includes(code)) return t.err_cred;
+  if (code === 'auth/email-already-in-use') return t.err_exists;
+  if (code === 'auth/weak-password') return t.err_weak;
+  if (code === 'auth/too-many-requests') return t.err_rate;
+  if (code === 'auth/network-request-failed') return t.err_net;
+  return t.err_generic;
+}
+function showMsg(text, type){ const m = $('#authMsg'); m.textContent = text; m.className = 'auth-msg ' + (type || ''); }
+function setAuthTab(tab){
+  authTab = tab; const t = T[S.lang];
+  $$('#authModal [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#authName').hidden = tab !== 'up';
+  $('#fSubmit').textContent = tab === 'up' ? t.tab_up : t.tab_in;
+  $('#fForgot').hidden = tab === 'up';
+}
+function openAuth(tab){ setAuthTab(tab); showMsg('', ''); authModal.classList.add('open'); }
+$$('#authModal [data-tab]').forEach(b => b.addEventListener('click', () => { setAuthTab(b.dataset.tab); showMsg('', ''); }));
+$('#authClose').addEventListener('click', () => authModal.classList.remove('open'));
+authModal.addEventListener('click', e => { if (e.target.id === 'authModal') authModal.classList.remove('open'); });
+$('#gBtn').addEventListener('click', () => { authModal.classList.remove('open'); signIn(); });
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function btnAnim(cls, vars){
+  const b = $('#fSubmit');
+  b.classList.remove('is-nod','is-no','is-dodge');
+  if (vars) Object.entries(vars).forEach(([k, v]) => b.style.setProperty(k, v));
+  void b.offsetWidth;
+  b.classList.add(cls);
+  b.addEventListener('animationend', () => b.classList.remove(cls), {once:true});
+}
+function fieldsReady(){ return emailRe.test($('#fEmail').value.trim()) && $('#fPass').value.length >= 6; }
+function checkReady(){
+  const ready = fieldsReady();
+  $('#fSubmit').classList.toggle('is-ready', ready);
+  if (ready && !wasReady && !motionOff()) btnAnim('is-nod');
+  wasReady = ready;
+}
+$('#fEmail').addEventListener('input', checkReady);
+$('#fPass').addEventListener('input', checkReady);
+$('#fEye').addEventListener('click', () => {
+  const i = $('#fPass'), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  $('#fEye').classList.toggle('on', show);
+  $('#fEye').setAttribute('aria-label', show ? T[S.lang].hide_pass : T[S.lang].show_pass);
+});
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = T[S.lang];
+  const email = $('#fEmail').value.trim(), pass = $('#fPass').value;
+  if (!email || !pass){
+    emptyTries++;
+    if (emptyTries >= 2){
+      emptyTries = 0;
+      const d = Math.random() < .5 ? -1 : 1;
+      btnAnim('is-dodge', {'--dx': (d * (80 + Math.random() * 60)) + 'px', '--dy': (-18 - Math.random() * 16) + 'px'});
+    } else btnAnim('is-no');
+    return showMsg(t.err_empty, 'bad');
+  }
+  emptyTries = 0;
+  if (!emailRe.test(email)){ btnAnim('is-no'); return showMsg(t.err_invalid_email, 'bad'); }
+  if (pass.length < 6){ btnAnim('is-no'); return showMsg(t.err_input, 'bad'); }
+  btnAnim('is-nod');
+  $('#fSubmit').disabled = true;
+  try{
+    if (authTab === 'up'){
+      const name = $('#fName').value.trim();
+      if (!name){ btnAnim('is-no'); return showMsg(t.err_name, 'bad'); }
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, {displayName: name});
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      showMsg(t.verify_sent, 'ok');
+      setAuthTab('in');
+    } else {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      if (!cred.user.emailVerified){
+        await sendEmailVerification(cred.user);
+        await signOut(auth);
+        btnAnim('is-no');
+        return showMsg(t.verify_needed, 'bad');
+      }
+      authModal.classList.remove('open');
+    }
+  } catch(err){ btnAnim('is-no'); showMsg(authErr(err.code), 'bad'); }
+  finally { $('#fSubmit').disabled = false; }
+});
+$('#fForgot').addEventListener('click', async () => {
+  const t = T[S.lang], email = $('#fEmail').value.trim();
+  if (!email) return showMsg(t.err_email, 'bad');
+  try { await sendPasswordResetEmail(auth, email); showMsg(t.reset_sent, 'ok'); }
+  catch(err){ showMsg(authErr(err.code), 'bad'); }
+});
+
+/* ===== Enrolment ===== */
+async function enrollCurrent(){
+  if (!cur) return;
+  const t = T[S.lang];
+  if (!currentUser){ $('#modal').classList.remove('open'); openAuth('in'); return; }
+  try{
+    await setDoc(doc(db, 'users', currentUser.uid, 'enrollments', cur.id), {courseId: cur.id, code: cur.code, name: cur.en, nameBn: cur.bn, color: cur.c, at: new Date().toISOString(), status: 'active'});
+    $('#modal').classList.remove('open');
+    toast(t.enrolled);
+  } catch(err){ console.warn(err); toast(t.enroll_fail); }
+}
+
+/* ===== Course detail (visitors) & editor (admin) ===== */
 function openDetail(id){
   cur = S.courses.find(c => c.id === id); if (!cur) return;
   const l = S.lang;
@@ -1407,11 +1551,133 @@ function openDetail(id){
   $('#mNote').hidden = !!currentUser;
   $('#mEnroll').textContent = T[l].enroll; $('#mClose').textContent = T[l].close;
   $('#modal').classList.add('open');
-  $('#mClose').focus();
 }
 $('#mClose').addEventListener('click', () => $('#modal').classList.remove('open'));
 $('#mEnroll').addEventListener('click', enrollCurrent);
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('open'); });
 
-/* ===== Course editor (admin) ===== */
-let editing = null, e
+function openCourseEditor(id, clsId){
+  if (!isAdmin || !editMode) return;
+  editingIsNew = !id;
+  editing = id ? S.courses.find(c => c.id === id) : {id:'c'+Date.now(), cls: clsId, code:'NEW', c:'#2347E6', bn:'', en:'', dbn:'', den:'', subs:[], vis:true};
+  if (!editing) return;
+  $('#cTitle').textContent = editingIsNew ? T[S.lang].add_course : (S.lang === 'bn' ? 'কোর্স এডিট' : 'Edit course');
+  $('#cCls').innerHTML = S.classes.map(c => `<option value="${esc(c.id)}" ${c.id === editing.cls ? 'selected' : ''}>${esc(c[S.lang])}</option>`).join('');
+  $('#cCode').value = editing.code; $('#cColor').value = editing.c;
+  $('#cBn').value = editing.bn; $('#cEn').value = editing.en;
+  $('#cDbn').value = editing.dbn; $('#cDen').value = editing.den;
+  $('#cSubs').value = (editing.subs || []).join('\n');
+  $('#cVis').checked = editing.vis !== false;
+  $('#cDel').hidden = editingIsNew;
+  $('#cUp').hidden = editingIsNew; $('#cDown').hidden = editingIsNew;
+  $('#cmodal').classList.add('open');
+}
+function closeCourseEditor(){ $('#cmodal').classList.remove('open'); editing = null; }
+$('#cCancel').addEventListener('click', closeCourseEditor);
+$('#cmodal').addEventListener('click', e => { if (e.target.id === 'cmodal') closeCourseEditor(); });
+$('#cSave').addEventListener('click', () => {
+  const c = {
+    id: editing.id, cls: $('#cCls').value,
+    code: $('#cCode').value.trim() || 'NEW', c: $('#cColor').value,
+    bn: $('#cBn').value.trim(), en: $('#cEn').value.trim(),
+    dbn: $('#cDbn').value.trim(), den: $('#cDen').value.trim(),
+    subs: $('#cSubs').value.split('\n').map(s => s.trim()).filter(Boolean),
+    vis: $('#cVis').checked
+  };
+  if (editingIsNew) S.courses.push(c);
+  else { const i = S.courses.findIndex(x => x.id === c.id); if (i >= 0) S.courses[i] = c; }
+  save(); closeCourseEditor(); renderCourses($('#q').value.trim().toLowerCase());
+});
+$('#cDel').addEventListener('click', () => {
+  if (!confirm(L().confirm_del_course)) return;
+  S.courses = S.courses.filter(c => c.id !== editing.id);
+  save(); closeCourseEditor(); renderCourses($('#q').value.trim().toLowerCase());
+});
+function moveCourse(dir){
+  const i = S.courses.findIndex(c => c.id === editing.id);
+  let j = i + dir;
+  while (j >= 0 && j < S.courses.length && S.courses[j].cls !== S.courses[i].cls) j += dir;
+  if (j < 0 || j >= S.courses.length) return;
+  [S.courses[i], S.courses[j]] = [S.courses[j], S.courses[i]];
+  save(); renderCourses($('#q').value.trim().toLowerCase());
+}
+$('#cUp').addEventListener('click', () => moveCourse(-1));
+$('#cDown').addEventListener('click', () => moveCourse(1));
+
+/* ===== Intro (cycling scene or video), login flash, location consent ===== */
+let flashT = null;
+function playLoginFlash(done){
+  const el = $('#flash');
+  el.hidden = false;
+  clearTimeout(flashT);
+  flashT = setTimeout(() => { el.hidden = true; if (done) done(); }, motionOff() ? 150 : 1150);
+}
+function playIntro(force, done){
+  const el = $('#intro'), vid = $('#introVid');
+  if (!force && sessionStorage.getItem('sj-intro')){ el.hidden = true; if (done) done(); return; }
+  sessionStorage.setItem('sj-intro', '1');
+  introDone = done || null;
+  el.hidden = false; el.classList.remove('out');
+  const useVid = vid.dataset.ok === '1' && !motionOff();
+  el.classList.toggle('use-video', useVid);
+  if (useVid){ vid.currentTime = 0; vid.onended = endIntro; vid.play().catch(() => {}); }
+  clearTimeout(playIntro.t);
+  playIntro.t = setTimeout(endIntro, useVid ? 12000 : (motionOff() ? 400 : 5600));
+}
+function endIntro(){
+  const el = $('#intro');
+  if (el.hidden) return;
+  clearTimeout(playIntro.t);
+  const vid = $('#introVid'); if (!vid.paused) vid.pause();
+  el.classList.add('out');
+  setTimeout(() => { el.hidden = true; const d = introDone; introDone = null; if (d) d(); }, 500);
+}
+$('#introSkip').addEventListener('click', endIntro);
+$('#introVid').addEventListener('canplaythrough', e => { e.target.dataset.ok = '1'; });
+$('#introVid').addEventListener('error', e => { e.target.dataset.ok = '0'; });
+function handleStudentLogin(u){
+  if (sessionStorage.getItem('sj-intro-uid') !== u.uid){
+    sessionStorage.setItem('sj-intro-uid', u.uid);
+    playIntro(true, () => askLocation(u));
+  } else if (!$('#intro').hidden){
+    const prev = introDone;
+    introDone = () => { if (prev) prev(); askLocation(u); };
+  } else askLocation(u);
+}
+function askLocation(u){
+  const key = 'sj-loc:' + u.uid;
+  const v = localStorage.getItem(key);
+  if (v){ if (v === 'yes') loadLive(); return; }
+  const modal = $('#locModal');
+  modal.classList.add('open');
+  $('#locYes').onclick = () => { localStorage.setItem(key, 'yes'); modal.classList.remove('open'); loadLive(); };
+  $('#locNo').onclick = () => { localStorage.setItem(key, 'no'); modal.classList.remove('open'); loadLive(); };
+}
+
+/* ===== Toast & keys ===== */
+let tt;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 3800);
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    $('#modal').classList.remove('open'); closeCourseEditor(); togglePanel(false); authModal.classList.remove('open');
+  }
+});
+
+/* ===== Init ===== */
+(function init(){
+  state.mode = 'clear'; state.isDay = true;
+  syncPanel();
+  resize();
+  applyAll();
+  syncPanel();
+  playIntro(true);
+  if (S.liveWeather) loadLive();
+  else { state.source = 'demo'; state.lastDemo = 'clear-day'; updateWxText(); }
+  setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
+})();
+</script>
+</body>
+</html>
