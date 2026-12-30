@@ -33,7 +33,7 @@ html[data-density="compact"]{ --pad:14px; --gap:12px; }
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;background:var(--sky2);font-size:100%;transition:background .6s}
-body{font-family:var(--font-bn),var(--font-en);color:var(--body);min-height:100vh;overflow-x:hidden;background:transparent;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-bn),var(--font-en);color:var(--body);min-height:100vh;overflow-x:hidden;background:transparent;-webkit-font-smoothing:antialiased;padding-bottom:70px}
 body[data-lang="en"]{font-family:var(--font-en),var(--font-bn)}
 button,input,select,textarea{font-family:inherit}
 [hidden]{display:none!important}
@@ -77,7 +77,26 @@ h1{font-size:clamp(1.9rem,5vw,3.3rem);line-height:1.15;color:var(--heading);font
 .sec-h h2{font-size:1.6rem;color:var(--heading);font-weight:800}
 .sec-h p{font-size:.9rem;margin-top:4px}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--gap);padding-bottom:40px}
+/* ---- class rows & carousel ---- */
+.cls-block{margin-bottom:34px}
+.cls-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cls-h{font-size:1.2rem;font-weight:800;color:var(--heading);padding:4px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
+.rowwrap{position:relative}
+.row-scroll{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row-scroll::-webkit-scrollbar{display:none}
+.row-scroll .card{width:260px;flex:0 0 260px;scroll-snap-align:start}
+.arr{position:absolute;top:50%;transform:translateY(-60%);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--heading);cursor:pointer;font-size:1.3rem;line-height:1;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.arr-l{left:-10px}.arr-r{right:-10px}
+.arr:hover{background:var(--primary);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;transform:translateZ(8px)}
+.chips span{font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
+.edit-dot{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;z-index:2}
+.edit-dot svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hidden-tag{position:absolute;top:14px;left:14px;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--warning);color:#111;z-index:2}
+.add-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px;border-style:dashed;cursor:pointer}
+.add-card .plus{font-size:2.4rem;color:var(--primary);font-weight:800;line-height:1}
+.empty{color:var(--body);padding:20px 0}
+
 .card{position:relative;display:block;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,box-shadow .25s;overflow:hidden}
 html[data-card="flat"] .card{backdrop-filter:none}
 html[data-tilt="0"] .card{transform:none!important}
@@ -88,12 +107,17 @@ html[data-tilt="0"] .card{transform:none!important}
 .card h3{margin-top:16px;color:var(--heading);font-size:1.12rem;font-weight:700;transform:translateZ(20px)}
 .card p{margin-top:6px;font-size:.9rem;transform:translateZ(10px)}
 .meta{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--primary)}
-.empty{color:var(--body);padding:20px 0}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--gap);padding-bottom:40px}
 .feat .card{cursor:default}
 .feat .card:hover{box-shadow:var(--shadow)}
 
 footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter:blur(10px);padding:26px 0;text-align:center;font-size:.9rem;color:var(--body)}
+
+/* ---- admin edit mode ---- */
+body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
+body.admin-edit [data-edit]:focus,body.admin-edit [data-clsedit]:focus{outline:2px solid var(--secondary)}
+#adminBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;padding:8px;border-radius:999px;background:var(--sheet);border:1px solid var(--border);box-shadow:var(--shadow);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#saveStatus{font-size:.78rem;font-weight:600;color:var(--body);padding:0 8px}
 
 .sim{position:fixed;left:14px;bottom:14px;z-index:90}
 .sim-panel{position:absolute;left:0;bottom:50px;background:var(--sheet);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow);width:250px}
@@ -103,13 +127,15 @@ footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter
 .sim-grid .btn.active{outline:2px solid var(--secondary)}
 #gearBtn{position:fixed;right:14px;bottom:14px;z-index:90;box-shadow:var(--shadow);padding:12px 18px}
 
-/* ---- Settings panel v3 ---- */
+/* ---- settings panel ---- */
 .panel{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--sheet);color:var(--body);z-index:120;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto;box-shadow:-24px 0 60px -24px rgba(0,0,0,.5);display:flex;flex-direction:column}
 .panel.open{transform:none}
 .p-top{position:sticky;top:0;z-index:2;padding:18px 18px 14px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;display:flex;justify-content:space-between;align-items:center}
 .p-top h2{font-size:1.2rem;font-weight:800}
 .p-top .btn{background:rgba(255,255,255,.18);color:#fff;border-color:transparent;backdrop-filter:none}
 .p-body{padding:14px 14px 40px;display:grid;gap:10px}
+.lock-note{font-size:.82rem;font-weight:600;padding:10px 12px;border-radius:12px;background:var(--border);color:var(--heading)}
+.panel.locked .sharedsec{opacity:.5;pointer-events:none}
 .sec{border:1px solid var(--border);border-radius:18px;background:var(--field);overflow:hidden}
 .sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:700;color:var(--heading);font-size:.95rem}
 .sec>summary::-webkit-details-marker{display:none}
@@ -126,61 +152,51 @@ footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter
 .seg button{flex:1 1 auto;border:0;background:transparent;color:var(--body);padding:8px 10px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
 .seg button.on{background:var(--primary);color:#fff;box-shadow:0 6px 14px -8px var(--primary)}
 .seg button:hover:not(.on){background:var(--border);color:var(--heading)}
-
 .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sw-chip{position:relative;height:56px;border-radius:14px;border:2px solid transparent;cursor:pointer;color:#fff;font-weight:700;font-size:.8rem;text-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:6px 8px;box-shadow:0 6px 14px -10px rgba(0,0,0,.6);background:var(--c1)}
-.sw-chip span{background:linear-gradient(90deg,var(--c1),var(--c2))}
-.sw-chip{background:linear-gradient(135deg,var(--c1),var(--c2))}
+.sw-chip{position:relative;height:56px;border-radius:14px;border:2px solid transparent;cursor:pointer;color:#fff;font-weight:700;font-size:.8rem;text-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:6px 8px;box-shadow:0 6px 14px -10px rgba(0,0,0,.6);background:linear-gradient(135deg,var(--c1),var(--c2))}
 .sw-chip.on{border-color:var(--heading);box-shadow:0 0 0 3px var(--sheet),0 0 0 5px var(--primary)}
-
 .switch{position:relative;width:46px;height:26px;flex:0 0 auto}
 .switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
 .switch i{position:absolute;inset:0;border-radius:999px;background:var(--border);transition:background .25s}
 .switch i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .switch input:checked + i{background:var(--primary)}
 .switch input:checked + i::after{transform:translateX(20px)}
-
 .range{display:flex;align-items:center;gap:10px;width:58%}
 .range input{width:100%;accent-color:var(--primary);margin:0}
 .range output{min-width:52px;text-align:right;font-weight:700;color:var(--heading);font-size:.85rem}
-
 .sel{position:relative;width:58%;min-width:150px}
 .sel select{width:100%;appearance:none;-webkit-appearance:none;padding:9px 34px 9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-weight:600;font-size:.85rem;cursor:pointer}
 .sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid var(--body);border-bottom:2px solid var(--body);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-
-input[type=color]{-webkit-appearance:none;appearance:none;border:0;padding:0;width:44px;height:34px;border-radius:10px;cursor:pointer;background:none;overflow:hidden;border:2px solid var(--border)}
+input[type=color]{-webkit-appearance:none;appearance:none;border:2px solid var(--border);padding:0;width:44px;height:34px;border-radius:10px;cursor:pointer;background:none;overflow:hidden}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}
 input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
-input[type=text]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-size:.85rem}
+input[type=text],input[type=search],input[type=email]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-size:.9rem}
 textarea{width:100%;min-height:70px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-family:ui-monospace,Menlo,monospace;font-size:.8rem;resize:vertical}
-
 .lay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
 .lay .nm{font-weight:700;color:var(--heading);font-size:.9rem;display:flex;align-items:center;gap:10px}
 .lay .mv{display:flex;gap:6px}
 .lay .mv button{width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--field);color:var(--heading);cursor:pointer;display:grid;place-items:center}
 .lay .mv button:disabled{opacity:.3;cursor:default}
 .lay .mv svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-
-.ad-row{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--card);display:grid;gap:8px}
-.ad-row .top{display:flex;gap:8px;align-items:center}
-.ad-row .top input[type=text]{flex:1;min-width:0}
-.ad-row .code{width:90px;flex:0 0 90px}
-.ad-row .btns{display:flex;gap:6px;justify-content:flex-end}
-.ad-row textarea{min-height:44px}
-.add-row{display:flex;justify-content:center;margin-top:4px}
-
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .actions .btn{font-size:.82rem;padding:10px 8px}
+.f-row{display:grid;gap:10px}
 
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100;padding:16px}
+/* ---- modals ---- */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100;padding:16px;overflow-y:auto}
 .modal.open{display:flex;animation:fade .25s}
-.sheet{width:min(460px,100%);background:var(--sheet);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.sheet{width:min(480px,100%);background:var(--sheet);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);margin:auto}
 .sheet.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
-.sheet h3{font-size:1.4rem;color:var(--heading);margin-top:16px;font-weight:800}
+.sheet h3{font-size:1.3rem;color:var(--heading);margin-top:14px;font-weight:800}
 .sheet p{margin-top:8px}
 .note{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--border);font-size:.85rem;color:var(--heading)}
-.m-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.m-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ed-grid{display:grid;gap:10px;margin-top:12px}
+.ed-grid label{font-size:.82rem;font-weight:700;color:var(--heading);display:grid;gap:5px}
+.ed-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ed-two>label{min-width:0}
+select.ed{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-size:.9rem}
 
 .toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,160px);background:var(--heading);color:var(--sheet);padding:12px 18px;border-radius:14px;font-weight:600;font-size:.9rem;transition:transform .35s;z-index:200;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.show{transform:translate(-50%,0)}
@@ -191,7 +207,8 @@ textarea{width:100%;min-height:70px;padding:10px 12px;border-radius:12px;border:
   .links{display:none}
   .hero{padding:44px 0 24px}
   .brand small{display:none}
-  .swatches{grid-template-columns:repeat(3,1fr)}
+  .arr{display:none}
+  .ed-two{grid-template-columns:1fr}
 }
 html[data-motion="off"] *{transition:none!important;animation:none!important}
 </style>
@@ -206,7 +223,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   <div class="wrap nav-in">
     <a class="brand" href="#">
       <span class="logo">SJ</span>
-      <span><span data-k="brand">স্টাডি যাত্রা</span><small>Study Jatra</small></span>
+      <span><span>স্টাডি যাত্রা</span><small>Study Jatra</small></span>
     </a>
     <div class="links">
       <a href="#courses" data-navsec="courses" data-k="nav_courses">কোর্সসমূহ</a>
@@ -228,30 +245,30 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   <header class="hero" data-sec="hero">
     <div class="wrap">
       <span class="pill" id="pill"><span class="dot"></span><span id="wxText">…</span></span>
-      <h1 id="heroTitle">শেখো, অনুশীলন করো, উন্নতি করো</h1>
-      <p class="tagline" data-k="hero_sub">Learn • Practice • Improve • Succeed</p>
+      <h1 data-k="hero_title" data-edit="hero_title">শেখো, অনুশীলন করো, উন্নতি করো</h1>
+      <p class="tagline" data-k="hero_sub" data-edit="hero_sub">Learn • Practice • Improve • Succeed</p>
       <div class="search"><input id="q" type="search" data-ph="search_ph" placeholder="কোর্স খুঁজুন…" aria-label="Search courses" /></div>
     </div>
   </header>
 
   <section id="courses" class="wrap" data-sec="courses">
     <div class="sec-h">
-      <h2 data-k="courses_h">আমাদের কোর্স</h2>
-      <p data-k="courses_p">যে বিষয়ে এগোতে চাও, সেটি বেছে নাও</p>
+      <h2 data-k="courses_h" data-edit="courses_h">আমাদের কোর্স</h2>
+      <p data-k="courses_p" data-edit="courses_p">যে বিষয়ে এগোতে চাও, সেটি বেছে নাও</p>
     </div>
-    <div class="grid" id="grid"></div>
+    <div id="grid"></div>
   </section>
 
   <section id="features" class="wrap" data-sec="features">
-    <div class="sec-h"><h2 data-k="features_h">কেন Study Jatra?</h2></div>
+    <div class="sec-h"><h2 data-k="features_h" data-edit="features_h">কেন Study Jatra?</h2></div>
     <div class="feat">
-      <div class="card"><span class="badge" style="--c:#2347E6">01</span><h3 data-k="f1_h">সাজানো পাঠ</h3><p data-k="f1_p">বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।</p></div>
-      <div class="card"><span class="badge" style="--c:#0EA5A4">02</span><h3 data-k="f2_h">অনুশীলন</h3><p data-k="f2_p">প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।</p></div>
-      <div class="card"><span class="badge" style="--c:#FF7A59">03</span><h3 data-k="f3_h">অগ্রগতি</h3><p data-k="f3_p">কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।</p></div>
+      <div class="card"><span class="badge" style="--c:#2347E6">01</span><h3 data-k="f1_h" data-edit="f1_h">সাজানো পাঠ</h3><p data-k="f1_p" data-edit="f1_p">বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।</p></div>
+      <div class="card"><span class="badge" style="--c:#0EA5A4">02</span><h3 data-k="f2_h" data-edit="f2_h">অনুশীলন</h3><p data-k="f2_p" data-edit="f2_p">প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।</p></div>
+      <div class="card"><span class="badge" style="--c:#FF7A59">03</span><h3 data-k="f3_h" data-edit="f3_h">অগ্রগতি</h3><p data-k="f3_p" data-edit="f3_p">কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।</p></div>
     </div>
   </section>
 
-  <footer id="footer" data-sec="footer"><div class="wrap" data-k="footer">© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও</div></footer>
+  <footer id="footer" data-sec="footer"><div class="wrap" data-k="footer" data-edit="footer">© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও</div></footer>
 </main>
 
 <div class="sim" id="simWrap">
@@ -271,6 +288,12 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </div>
 
+<div id="adminBar" hidden>
+  <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
+  <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
+  <span id="saveStatus"></span>
+</div>
+
 <button class="btn btn-primary" id="gearBtn" type="button" aria-controls="panel" aria-expanded="false" data-k="settings">সেটিংস</button>
 
 <aside class="panel" id="panel" aria-label="Settings">
@@ -281,17 +304,18 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
     </button>
   </div>
   <div class="p-body">
+    <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে। ভাষা ও থিম আপনি নিজে বদলাতে পারবেন।</div>
 
     <details class="sec" open>
       <summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span data-k="g_lang">ভাষা ও থিম</span></summary>
       <div class="sec-b">
         <div><span class="lbl" data-k="set_lang">ভাষা</span>
-          <div class="seg" data-seg-group="lang">
+          <div class="seg">
             <button type="button" data-seg="lang" data-val="bn">বাংলা</button>
             <button type="button" data-seg="lang" data-val="en">English</button>
           </div></div>
         <div><span class="lbl" data-k="set_theme">থিম</span>
-          <div class="seg" data-seg-group="theme">
+          <div class="seg">
             <button type="button" data-seg="theme" data-val="auto" data-k="th_auto">স্বয়ংক্রিয়</button>
             <button type="button" data-seg="theme" data-val="light" data-k="th_light">Light</button>
             <button type="button" data-seg="theme" data-val="dark" data-k="th_dark">Dark</button>
@@ -299,27 +323,25 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
     </details>
 
-    <details class="sec" open>
+    <details class="sec sharedsec" open>
       <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg></span><span data-k="g_bg">ব্যাকগ্রাউন্ড</span></summary>
       <div class="sec-b">
         <div><span class="lbl" data-k="set_bgmode">ধরন</span>
-          <div class="seg" data-seg-group="bgMode">
+          <div class="seg">
             <button type="button" data-seg="bgMode" data-val="weather" data-k="bg_weather">আবহাওয়া</button>
             <button type="button" data-seg="bgMode" data-val="solid" data-k="bg_solid">রং</button>
             <button type="button" data-seg="bgMode" data-val="gradient" data-k="bg_grad">গ্রেডিয়েন্ট</button>
             <button type="button" data-seg="bgMode" data-val="image" data-k="bg_image">ছবি</button>
           </div></div>
         <div class="line"><span data-k="set_solid">রং</span><input type="color" data-set="solidColor" aria-label="solid colour"></div>
-        <div><span class="lbl" data-k="set_preset">প্রিসেট</span>
-          <div class="swatches" id="swatches"></div>
-        </div>
+        <div><span class="lbl" data-k="set_preset">প্রিসেট</span><div class="swatches" id="swatches"></div></div>
         <div class="line"><span data-k="set_g1">রং ১</span><input type="color" data-set="g1" aria-label="colour 1"></div>
         <div class="line"><span data-k="set_g2">রং ২</span><input type="color" data-set="g2" aria-label="colour 2"></div>
         <div><span class="lbl" data-k="set_img">ছবির লিংক (https)</span><input type="text" data-set="imageUrl" placeholder="https://..."></div>
       </div>
     </details>
 
-    <details class="sec">
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span><span data-k="g_fx">আবহাওয়ার প্রভাব</span></summary>
       <div class="sec-b">
         <div class="line"><span data-k="set_fx">প্রভাব দেখাও</span><label class="switch"><input type="checkbox" data-set="fxOn"><i></i></label></div>
@@ -328,7 +350,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
     </details>
 
-    <details class="sec">
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg></span><span data-k="g_colors">রং ও আকার</span></summary>
       <div class="sec-b">
         <div class="line"><span data-k="set_primary">প্রাথমিক রং</span><input type="color" data-set="primary"></div>
@@ -336,13 +358,13 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         <div class="line"><span data-k="set_accent">অ্যাকসেন্ট</span><input type="color" data-set="accent"></div>
         <div class="line"><span data-k="set_radius">কোণের গোলাকৃতি</span><div class="range"><input type="range" min="0" max="32" data-set="radius"><output data-for="radius"></output></div></div>
         <div><span class="lbl" data-k="set_card">কার্ডের ধরন</span>
-          <div class="seg" data-seg-group="cardStyle">
+          <div class="seg">
             <button type="button" data-seg="cardStyle" data-val="glass" data-k="cd_glass">কাচ</button>
             <button type="button" data-seg="cardStyle" data-val="solid" data-k="cd_solid">সলিড</button>
             <button type="button" data-seg="cardStyle" data-val="flat" data-k="cd_flat">ফ্ল্যাট</button>
           </div></div>
         <div><span class="lbl" data-k="set_density">ঘনত্ব</span>
-          <div class="seg" data-seg-group="density">
+          <div class="seg">
             <button type="button" data-seg="density" data-val="comfortable" data-k="dn_comfy">আরামদায়ক</button>
             <button type="button" data-seg="density" data-val="compact" data-k="dn_compact">ঘন</button>
           </div></div>
@@ -351,7 +373,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
     </details>
 
-    <details class="sec">
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span><span data-k="g_type">ফন্ট ও অ্যানিমেশন</span></summary>
       <div class="sec-b">
         <div class="line"><span data-k="set_bnfont">বাংলা ফন্ট</span><div class="sel"><select data-set="bnFont"><option>Hind Siliguri</option><option>Noto Sans Bengali</option><option>system-ui</option></select></div></div>
@@ -361,33 +383,23 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
     </details>
 
-    <details class="sec">
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></span><span data-k="g_layout">লেআউট</span></summary>
-      <div class="sec-b" id="layoutList"></div>
-    </details>
-
-    <details class="sec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><span data-k="g_hero">হিরো লেখা</span></summary>
       <div class="sec-b">
-        <div><span class="lbl" data-k="set_heroBn">শিরোনাম (বাংলা)</span><input type="text" data-set="heroBn"></div>
-        <div><span class="lbl" data-k="set_heroEn">Title (English)</span><input type="text" data-set="heroEn"></div>
+        <div class="line"><span data-k="set_auto">কোর্স নিজে থেকে সরবে</span><label class="switch"><input type="checkbox" data-set="autoSlide"><i></i></label></div>
+        <div id="layoutList"></div>
       </div>
     </details>
 
-    <details class="sec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16"/></svg></span><span data-k="g_courses">কোর্স ম্যানেজার</span></summary>
-      <div class="sec-b" id="courseAdmin"></div>
-    </details>
-
-    <details class="sec">
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></span><span data-k="g_css">কাস্টম CSS</span></summary>
       <div class="sec-b"><textarea data-set="customCss" placeholder=".card{border-width:2px}"></textarea></div>
     </details>
 
-    <details class="sec">
+    <details class="sec sharedsec">
       <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span data-k="g_data">ডেটা ও রিসেট</span></summary>
       <div class="sec-b">
-        <span class="hint" data-k="export_hint">এই JSON কপি করে রাখলে অন্য ডিভাইসে ইমপোর্ট করা যাবে।</span>
+        <span class="hint" data-k="export_hint">এই JSON কপি করে রাখলে ব্যাকআপ হবে।</span>
         <textarea id="ioBox" rows="5"></textarea>
         <div class="actions">
           <button class="btn" id="exportBtn" type="button" data-k="export">এক্সপোর্ট</button>
@@ -396,61 +408,94 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         </div>
       </div>
     </details>
-
   </div>
 </aside>
 
+<!-- Course detail (visitors) -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="sheet" id="sheet">
+  <div class="sheet pop" id="sheet">
     <span class="badge" id="mBadge"></span>
     <h3 id="mTitle"></h3>
     <p id="mDesc"></p>
+    <div class="chips" id="mChips"></div>
     <div class="note" id="mNote"></div>
     <div class="m-actions">
-      <button class="btn btn-primary" id="mEnroll" type="button"></button>
       <button class="btn" id="mClose" type="button"></button>
+      <button class="btn btn-primary" id="mEnroll" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Course editor (admin) -->
+<div class="modal" id="cmodal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="sheet pop">
+    <h3 id="cTitle">কোর্স এডিট</h3>
+    <div class="ed-grid">
+      <label><span>শ্রেণী</span><select class="ed" id="cCls"></select></label>
+      <div class="ed-two">
+        <label><span>কোড</span><input type="text" id="cCode" maxlength="8"></label>
+        <label><span>রং</span><input type="color" id="cColor"></label>
+      </div>
+      <div class="ed-two">
+        <label><span>নাম (বাংলা)</span><input type="text" id="cBn"></label>
+        <label><span>Name (English)</span><input type="text" id="cEn"></label>
+      </div>
+      <label><span>বর্ণনা (বাংলা)</span><textarea id="cDbn" rows="2"></textarea></label>
+      <label><span>Description (English)</span><textarea id="cDen" rows="2"></textarea></label>
+      <label><span>বিষয়সমূহ (প্রতি লাইনে একটি)</span><textarea id="cSubs" rows="5" placeholder="বাংলা&#10;ইংরেজি&#10;গণিত"></textarea></label>
+      <label class="line"><span>ওয়েবসাইটে দেখাও</span><span class="switch"><input type="checkbox" id="cVis"><i></i></span></label>
+    </div>
+    <div class="m-actions">
+      <button class="btn" id="cUp" type="button">↑</button>
+      <button class="btn" id="cDown" type="button">↓</button>
+      <button class="btn danger" id="cDel" type="button">মুছো</button>
+      <button class="btn" id="cCancel" type="button">বাতিল</button>
+      <button class="btn btn-primary" id="cSave" type="button">সেভ</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== Firebase ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAe0RFE40g6xSPF7XyYe9ZoZFjWz087Wec",
+  authDomain: "study-jatra.firebaseapp.com",
+  projectId: "study-jatra",
+  storageBucket: "study-jatra.firebasestorage.app",
+  messagingSenderId: "368980393415",
+  appId: "1:368980393415:web:13995aa6a13ed5c0b9ede2",
+  measurementId: "G-7TJG6NB3N8"
+};
+const ADMIN_EMAIL = "studyjatraofficial@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const HOME_REF = doc(db, "sj", "homepage");
+
+/* ===== Helpers ===== */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-const sky = $('#sky'), cv = $('#wx'), ctx = cv.getContext('2d'), grid = $('#grid'), main = $('#main');
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const canHover = matchMedia('(hover: hover)').matches;
 const reduceSys = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motionOff = () => reduceSys || S.reduceMotion;
-const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const ICO_UP = '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
 const ICO_DN = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-
-const DEFAULT_COURSES = [
-  {id:'ssc',  code:'SSC',  c:'#2347E6', bn:'এসএসসি প্রস্তুতি', en:'SSC Preparation', dbn:'বোর্ড পরীক্ষার জন্য বিষয়ভিত্তিক পাঠ ও অনুশীলন।', den:'Subject-wise lessons and practice for board exams.', vis:true},
-  {id:'hsc',  code:'HSC',  c:'#0EA5A4', bn:'এইচএসসি প্রস্তুতি', en:'HSC Preparation', dbn:'উচ্চ মাধ্যমিক পর্যায়ের বিষয়ভিত্তিক গাইড ও প্রশ্নচর্চা।', den:'Higher secondary subject guides and question practice.', vis:true},
-  {id:'adm',  code:'ADM',  c:'#FF7A59', bn:'ভর্তি পরীক্ষা', en:'Admission Test', dbn:'বিশ্ববিদ্যালয় ও কলেজ ভর্তি পরীক্ষার প্রস্তুতি।', den:'Preparation for university and college admission tests.', vis:true},
-  {id:'ielts',code:'IELTS',c:'#7C3AED', bn:'আইইএলটিএস', en:'IELTS', dbn:'Listening, Reading, Writing ও Speaking অনুশীলন।', den:'Listening, Reading, Writing and Speaking practice.', vis:true},
-  {id:'eng',  code:'ENG',  c:'#0284C7', bn:'ইংরেজি ভাষা', en:'English Language', dbn:'গ্রামার, শব্দভান্ডার ও কথোপকথনের দক্ষতা।', den:'Grammar, vocabulary and conversation skills.', vis:true},
-  {id:'ict',  code:'ICT',  c:'#16A34A', bn:'আইসিটি', en:'ICT', dbn:'কম্পিউটার ও তথ্যপ্রযুক্তির মৌলিক ধারণা।', den:'Core concepts of computers and information technology.', vis:true},
-  {id:'code', code:'CODE', c:'#4F46E5', bn:'প্রোগ্রামিং', en:'Programming', dbn:'শূন্য থেকে কোডিং শেখার ধাপে ধাপে পথ।', den:'A step-by-step path to learn coding from scratch.', vis:true},
-  {id:'skill',code:'SKILL',c:'#EA580C', bn:'দক্ষতা উন্নয়ন', en:'Skill Development', dbn:'ক্যারিয়ারের জন্য প্রয়োজনীয় হাতে-কলমে দক্ষতা।', den:'Practical skills needed for your career.', vis:true}
-];
-
-const DEFAULTS = {
-  lang:'bn', theme:'auto',
-  bgMode:'weather', solidColor:'#1E3A8A', gradient:'aurora', g1:'#4338CA', g2:'#0EA5A4', imageUrl:'',
-  fxOn:true, fxIntensity:100, liveWeather:true,
-  primary:'#2347E6', secondary:'#0EA5A4', accent:'#FF7A59', radius:20,
-  cardStyle:'glass', density:'comfortable', tilt:true, showPill:true,
-  bnFont:'Hind Siliguri', enFont:'Inter', fontScale:100, reduceMotion:false,
-  sec:{hero:true, courses:true, features:true, footer:true},
-  order:['hero','courses','features','footer'],
-  heroBn:'শেখো, অনুশীলন করো, উন্নতি করো', heroEn:'Study with clarity, grow with every step',
-  customCss:'',
-  courses: DEFAULT_COURSES
-};
-
+const ICO_PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+function stable(o){
+  if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + stable(o[k])).join(',') + '}';
+  return JSON.stringify(o);
+}
 function merge(d, s){
   for (const k in s){
     if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) && d[k] && typeof d[k] === 'object') merge(d[k], s[k]);
@@ -458,108 +503,214 @@ function merge(d, s){
   }
   return d;
 }
-function loadSettings(){
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem('sj-settings') || '{}'); } catch(e){ saved = {}; }
-  return merge(structuredClone(DEFAULTS), saved);
-}
-let S = loadSettings();
-function save(){ try { localStorage.setItem('sj-settings', JSON.stringify(S)); } catch(e){} }
-function getPath(o, p){ return p.split('.').reduce((a,k) => a[k], o); }
-function setPath(o, p, v){ const ks = p.split('.'); let x = o; for (let i = 0; i < ks.length-1; i++) x = x[ks[i]]; x[ks[ks.length-1]] = v; }
 
+/* ===== Defaults ===== */
+const DEFAULT_CLASSES = [
+  {id:'c5',   bn:'ক্লাস ৫',          en:'Class 5'},
+  {id:'ssc',  bn:'এসএসসি',           en:'SSC'},
+  {id:'hsc',  bn:'এইচএসসি',          en:'HSC'},
+  {id:'adm',  bn:'ভর্তি পরীক্ষা',     en:'Admission'},
+  {id:'lang', bn:'ভাষা ও IELTS',     en:'Languages & IELTS'},
+  {id:'tech', bn:'ICT ও দক্ষতা',     en:'ICT & Skills'}
+];
+const DEFAULT_COURSES = [
+  {id:'c5all', cls:'c5',   code:'CLASS 5', c:'#2347E6', bn:'ক্লাস ৫ — সব বিষয়', en:'Class 5 — All subjects', dbn:'ক্লাস ৫-এর সব বিষয়ের পাঠ ও অনুশীলন।', den:'Lessons and practice for all Class 5 subjects.', subs:['বাংলা','ইংরেজি','গণিত','বিজ্ঞান','বাংলাদেশ ও বিশ্বপরিচয়'], vis:true},
+  {id:'ssc',   cls:'ssc',  code:'SSC',   c:'#2347E6', bn:'এসএসসি প্রস্তুতি', en:'SSC Preparation', dbn:'বোর্ড পরীক্ষার জন্য বিষয়ভিত্তিক পাঠ ও অনুশীলন।', den:'Subject-wise lessons and practice for board exams.', subs:['বাংলা','ইংরেজি','গণিত','বিজ্ঞান','ধর্ম'], vis:true},
+  {id:'hsc',   cls:'hsc',  code:'HSC',   c:'#0EA5A4', bn:'এইচএসসি প্রস্তুতি', en:'HSC Preparation', dbn:'উচ্চ মাধ্যমিক পর্যায়ের বিষয়ভিত্তিক গাইড।', den:'Higher secondary subject guides.', subs:['পদার্থ','রসায়ন','জীববিজ্ঞান','গণিত'], vis:true},
+  {id:'adm',   cls:'adm',  code:'ADM',   c:'#FF7A59', bn:'ভর্তি পরীক্ষা', en:'Admission Test', dbn:'বিশ্ববিদ্যালয় ও কলেজ ভর্তি প্রস্তুতি।', den:'University and college admission preparation.', subs:['গণিত','ইংরেজি','সাধারণ জ্ঞান','বুদ্ধিমত্তা'], vis:true},
+  {id:'ielts', cls:'lang', code:'IELTS', c:'#7C3AED', bn:'আইইএলটিএস', en:'IELTS', dbn:'Listening, Reading, Writing ও Speaking অনুশীলন।', den:'Listening, Reading, Writing and Speaking practice.', subs:['Listening','Reading','Writing','Speaking'], vis:true},
+  {id:'eng',   cls:'lang', code:'ENG',   c:'#0284C7', bn:'ইংরেজি ভাষা', en:'English Language', dbn:'গ্রামার, শব্দভান্ডার ও কথোপকথন।', den:'Grammar, vocabulary and conversation.', subs:['Grammar','Vocabulary','Speaking'], vis:true},
+  {id:'ict',   cls:'tech', code:'ICT',   c:'#16A34A', bn:'আইসিটি', en:'ICT', dbn:'কম্পিউটার ও তথ্যপ্রযুক্তির মৌলিক ধারণা।', den:'Core concepts of computers and IT.', subs:['কম্পিউটার বেসিক','ইন্টারনেট','অফিস'], vis:true},
+  {id:'code',  cls:'tech', code:'CODE',  c:'#4F46E5', bn:'প্রোগ্রামিং', en:'Programming', dbn:'শূন্য থেকে কোডিং শেখার ধাপে ধাপে পথ।', den:'A step-by-step path to learn coding.', subs:['HTML','JavaScript','Python'], vis:true},
+  {id:'skill', cls:'tech', code:'SKILL', c:'#EA580C', bn:'দক্ষতা উন্নয়ন', en:'Skill Development', dbn:'ক্যারিয়ারের জন্য হাতে-কলমে দক্ষতা।', den:'Practical skills for your career.', subs:['Communication','Presentation'], vis:true}
+];
+const DEFAULTS = {
+  bgMode:'weather', solidColor:'#1E3A8A', gradient:'aurora', g1:'#4338CA', g2:'#0EA5A4', imageUrl:'',
+  fxOn:true, fxIntensity:100, liveWeather:true,
+  primary:'#2347E6', secondary:'#0EA5A4', accent:'#FF7A59', radius:20,
+  cardStyle:'glass', density:'comfortable', tilt:true, showPill:true,
+  bnFont:'Hind Siliguri', enFont:'Inter', fontScale:100,
+  sec:{hero:true, courses:true, features:true, footer:true},
+  order:['hero','courses','features','footer'],
+  autoSlide:false,
+  texts:{bn:{}, en:{}},
+  customCss:'',
+  classes: DEFAULT_CLASSES,
+  courses: DEFAULT_COURSES,
+  // personal (kept per device, never written to shared doc)
+  lang:'bn', theme:'auto', reduceMotion:false
+};
+const PERSONAL = ['lang','theme','reduceMotion'];
+
+/* ===== State ===== */
+let S = loadLocal();
+let isAdmin = false, editMode = false, currentUser = null;
+let lastRemote = null, saveTimer = null;
+
+function normalize(o){
+  o.texts = o.texts || {}; o.texts.bn = o.texts.bn || {}; o.texts.en = o.texts.en || {};
+  o.classes = Array.isArray(o.classes) && o.classes.length ? o.classes : structuredClone(DEFAULT_CLASSES);
+  o.courses = Array.isArray(o.courses) ? o.courses : [];
+  return o;
+}
+function loadLocal(){
+  let shared = {}, personal = {};
+  try { shared = JSON.parse(localStorage.getItem('sj-shared') || '{}'); } catch(e){}
+  try { personal = JSON.parse(localStorage.getItem('sj-personal') || '{}'); } catch(e){}
+  return normalize(merge(structuredClone(DEFAULTS), {...shared, ...personal}));
+}
+function savePersonal(){
+  const p = {}; PERSONAL.forEach(k => p[k] = S[k]);
+  try { localStorage.setItem('sj-personal', JSON.stringify(p)); } catch(e){}
+}
+function sharedPart(){
+  const p = structuredClone(S); PERSONAL.forEach(k => delete p[k]); return p;
+}
+function cacheShared(){
+  try { localStorage.setItem('sj-shared', JSON.stringify(sharedPart())); } catch(e){}
+}
+function save(){
+  savePersonal(); cacheShared(); saveShared();
+}
+function setStatus(msg){ const el = $('#saveStatus'); if (el) el.textContent = msg; }
+function saveShared(){
+  if (!isAdmin) return;
+  clearTimeout(saveTimer);
+  setStatus('সেভ হচ্ছে…');
+  saveTimer = setTimeout(async () => {
+    const part = sharedPart();
+    const str = stable(part);
+    if (str === lastRemote){ setStatus('সেভ আছে ✓'); return; }
+    lastRemote = str;
+    try {
+      await setDoc(HOME_REF, part);
+      setStatus('সেভ হয়েছে ✓');
+    } catch(e){
+      lastRemote = null;
+      setStatus('সেভ ব্যর্থ — লগইন বা রুলস চেক করো');
+      console.warn(e);
+    }
+  }, 500);
+}
+
+/* ===== Realtime sync ===== */
+onSnapshot(HOME_REF, snap => {
+  if (snap.metadata.hasPendingWrites || !snap.exists()) return;
+  const data = snap.data();
+  const str = stable(data);
+  if (str === lastRemote) return;
+  lastRemote = str;
+  S = normalize(merge(structuredClone(DEFAULTS), {...data, ...personalOnly()}));
+  cacheShared();
+  applyAll(); syncPanel();
+}, err => console.warn('Firestore:', err.message));
+function personalOnly(){ const p = {}; PERSONAL.forEach(k => p[k] = S[k]); return p; }
+
+/* ===== Auth ===== */
+getRedirectResult(auth).catch(() => {});
+onAuthStateChanged(auth, u => {
+  currentUser = u;
+  isAdmin = !!u && (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  if (!isAdmin) editMode = false;
+  applyAll(); syncPanel();
+  if (isAdmin) setStatus('অ্যাডমিন হিসেবে লগইন আছো');
+});
+async function signIn(){
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({prompt:'select_account'});
+  try { await signInWithPopup(auth, p); }
+  catch(e){
+    if (e.code === 'auth/popup-blocked') { await signInWithRedirect(auth, p); }
+    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') toast(e.message);
+  }
+}
+function updateAuthUI(){
+  const btn = $('#loginBtn');
+  if (!currentUser){ btn.textContent = T[S.lang].login; btn.dataset.mode = 'in'; }
+  else if (isAdmin){ btn.textContent = editMode ? 'এডিট বন্ধ করো' : 'এডিট মোড'; btn.dataset.mode = 'edit'; }
+  else { btn.textContent = 'লগআউট'; btn.dataset.mode = 'out'; }
+  $('#adminBar').hidden = !isAdmin;
+  $('#editToggle').textContent = 'এডিট মোড: ' + (editMode ? 'চালু' : 'বন্ধ');
+  $('#editToggle').classList.toggle('btn-primary', editMode);
+  $('#lockNote').hidden = isAdmin;
+  $('#panel').classList.toggle('locked', !isAdmin);
+}
+$('#loginBtn').addEventListener('click', () => {
+  const m = $('#loginBtn').dataset.mode;
+  if (m === 'in') signIn();
+  else if (m === 'edit'){ editMode = !editMode; applyAll(); }
+  else if (m === 'out') signOut(auth);
+});
+$('#editToggle').addEventListener('click', () => { editMode = !editMode; applyAll(); });
+
+/* ===== Translations ===== */
 const T = {
-  bn:{ brand:'স্টাডি যাত্রা', nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন',
-       login_note:'লগইন সিস্টেম এখনো যুক্ত হয়নি (ডেমো)', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
+  bn:{ nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন', hero_title:'শেখো, অনুশীলন করো, উন্নতি করো', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
        courses_h:'আমাদের কোর্স', courses_p:'যে বিষয়ে এগোতে চাও, সেটি বেছে নাও', features_h:'কেন Study Jatra?',
-       f1_h:'সাজানো পাঠ', f1_p:'বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।', f2_h:'অনুশীলন', f2_p:'প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।',
-       f3_h:'অগ্রগতি', f3_p:'কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।',
+       f1_h:'সাজানো পাঠ', f1_p:'বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।', f2_h:'অনুশীলন', f2_p:'প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।', f3_h:'অগ্রগতি', f3_p:'কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।',
        enroll:'ভর্তি হও (ডেমো)', close:'বন্ধ করো', demo_note:'এটি ডেমো। Backend ও পেমেন্ট এখনো যুক্ত হয়নি, তাই এখন কোনো ভর্তি সম্পন্ন হবে না।',
        no_result:'এই নামে কোনো কোর্স পাওয়া যায়নি', loading:'আবহাওয়া লোড হচ্ছে…', offline:'অফলাইন — ডেমো আবহাওয়া', demo:'ডেমো',
-       sim_btn:'আবহাওয়া', sim_h:'আবহাওয়া বদলে দেখো', sim_live:'লাইভ',
-       w_clear_day:'রোদ', w_clear_night:'রাত', w_cloudy:'মেঘ', w_rain:'বৃষ্টি', w_storm:'ঝড়', w_snow:'তুষার', w_fog:'কুয়াশা',
-       footer:'© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও', details:'বিস্তারিত দেখো', dhaka:'ঢাকা', you:'আপনার অবস্থান',
-       settings:'সেটিংস', g_lang:'ভাষা ও থিম', set_lang:'ভাষা', set_theme:'থিম', th_auto:'স্বয়ংক্রিয়', th_light:'Light', th_dark:'Dark',
-       g_bg:'ব্যাকগ্রাউন্ড', set_bgmode:'ধরন', bg_weather:'আবহাওয়া', bg_solid:'রং', bg_grad:'গ্রেডিয়েন্ট', bg_image:'ছবি',
-       set_solid:'রং', set_preset:'প্রিসেট', set_g1:'রং ১', set_g2:'রং ২', set_img:'ছবির লিংক (https)',
+       sim_btn:'আবহাওয়া', sim_h:'আবহাওয়া বদলে দেখো', sim_live:'লাইভ', w_clear_day:'রোদ', w_clear_night:'রাত', w_cloudy:'মেঘ', w_rain:'বৃষ্টি', w_storm:'ঝড়', w_snow:'তুষার', w_fog:'কুয়াশা',
+       footer:'© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও', details:'বিস্তারিত দেখো', dhaka:'ঢাকা', you:'আপনার অবস্থান', settings:'সেটিংস',
+       g_lang:'ভাষা ও থিম', set_lang:'ভাষা', set_theme:'থিম', th_auto:'স্বয়ংক্রিয়', th_light:'Light', th_dark:'Dark',
+       g_bg:'ব্যাকগ্রাউন্ড', set_bgmode:'ধরন', bg_weather:'আবহাওয়া', bg_solid:'রং', bg_grad:'গ্রেডিয়েন্ট', bg_image:'ছবি', set_solid:'রং', set_preset:'প্রিসেট', set_g1:'রং ১', set_g2:'রং ২', set_img:'ছবির লিংক (https)',
        g_fx:'আবহাওয়ার প্রভাব', set_fx:'প্রভাব দেখাও', set_fxint:'তীব্রতা', set_live:'লাইভ আবহাওয়া ব্যবহার',
-       g_colors:'রং ও আকার', set_primary:'প্রাথমিক রং', set_secondary:'দ্বিতীয় রং', set_accent:'অ্যাকসেন্ট', set_radius:'কোণের গোলাকৃতি',
-       set_card:'কার্ডের ধরন', cd_glass:'কাচ', cd_solid:'সলিড', cd_flat:'ফ্ল্যাট', set_density:'ঘনত্ব', dn_comfy:'আরামদায়ক', dn_compact:'ঘন',
-       set_tilt:'3D টিল্ট', set_pill:'আবহাওয়ার ব্যাজ দেখাও',
+       g_colors:'রং ও আকার', set_primary:'প্রাথমিক রং', set_secondary:'দ্বিতীয় রং', set_accent:'অ্যাকসেন্ট', set_radius:'কোণের গোলাকৃতি', set_card:'কার্ডের ধরন', cd_glass:'কাচ', cd_solid:'সলিড', cd_flat:'ফ্ল্যাট', set_density:'ঘনত্ব', dn_comfy:'আরামদায়ক', dn_compact:'ঘন', set_tilt:'3D টিল্ট', set_pill:'আবহাওয়ার ব্যাজ দেখাও',
        g_type:'ফন্ট ও অ্যানিমেশন', set_bnfont:'বাংলা ফন্ট', set_enfont:'English ফন্ট', set_fscale:'লেখার আকার', set_motion:'কম অ্যানিমেশন',
-       g_layout:'লেআউট', g_hero:'হিরো লেখা', set_heroBn:'শিরোনাম (বাংলা)', set_heroEn:'Title (English)',
-       g_courses:'কোর্স ম্যানেজার', add_course:'+ নতুন কোর্স', vis:'দেখাও', del:'মুছো',
-       g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে অন্য ডিভাইসে ইমপোর্ট করা যাবে।',
-       export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
-       reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে',
-       sec_hero:'হিরো', sec_courses:'কোর্স', sec_features:'সুবিধা', sec_footer:'ফুটার' },
-  en:{ brand:'Study Jatra', nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in',
-       login_note:'Login is not connected yet (demo)', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
+       g_layout:'লেআউট', set_auto:'কোর্স নিজে থেকে সরবে', sec_hero:'হিরো', sec_courses:'কোর্স', sec_features:'সুবিধা', sec_footer:'ফুটার',
+       g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে ব্যাকআপ হবে।', export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
+       reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে', add_course:'+ নতুন কোর্স', del:'মুছো', vis:'দেখাও', hidden:'লুকানো', new_class:'নতুন শ্রেণী', confirm_del_class:'এই শ্রেণী ও এর সব কোর্স মুছবে। নিশ্চিত?', confirm_del_course:'এই কোর্স মুছবে। নিশ্চিত?' },
+  en:{ nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
        courses_h:'Our Courses', courses_p:'Pick the subject you want to move forward in', features_h:'Why Study Jatra?',
-       f1_h:'Structured lessons', f1_p:'A clear learning path, organised by subject and chapter.', f2_h:'Practice', f2_p:'Test yourself with questions and build confidence.',
-       f3_h:'Progress', f3_p:'See where you are weak and plan the next step.',
+       f1_h:'Structured lessons', f1_p:'A clear learning path, organised by subject and chapter.', f2_h:'Practice', f2_p:'Test yourself with questions and build confidence.', f3_h:'Progress', f3_p:'See where you are weak and plan the next step.',
        enroll:'Enroll (demo)', close:'Close', demo_note:'This is a demo. Backend and payment are not connected yet, so no enrolment is completed.',
        no_result:'No course found for this name', loading:'Loading weather…', offline:'Offline — demo weather', demo:'Demo',
-       sim_btn:'Weather', sim_h:'Switch weather and see', sim_live:'Live',
-       w_clear_day:'Sunny', w_clear_night:'Night', w_cloudy:'Cloudy', w_rain:'Rain', w_storm:'Storm', w_snow:'Snow', w_fog:'Fog',
-       footer:'© Study Jatra — Learn • Practice • Improve • Succeed', details:'View details', dhaka:'Dhaka', you:'Your location',
-       settings:'Settings', g_lang:'Language & theme', set_lang:'Language', set_theme:'Theme', th_auto:'Auto', th_light:'Light', th_dark:'Dark',
-       g_bg:'Background', set_bgmode:'Type', bg_weather:'Weather', bg_solid:'Colour', bg_grad:'Gradient', bg_image:'Image',
-       set_solid:'Colour', set_preset:'Preset', set_g1:'Colour 1', set_g2:'Colour 2', set_img:'Image link (https)',
+       sim_btn:'Weather', sim_h:'Switch weather and see', sim_live:'Live', w_clear_day:'Sunny', w_clear_night:'Night', w_cloudy:'Cloudy', w_rain:'Rain', w_storm:'Storm', w_snow:'Snow', w_fog:'Fog',
+       footer:'© Study Jatra — Learn • Practice • Improve • Succeed', details:'View details', dhaka:'Dhaka', you:'Your location', settings:'Settings',
+       g_lang:'Language & theme', set_lang:'Language', set_theme:'Theme', th_auto:'Auto', th_light:'Light', th_dark:'Dark',
+       g_bg:'Background', set_bgmode:'Type', bg_weather:'Weather', bg_solid:'Colour', bg_grad:'Gradient', bg_image:'Image', set_solid:'Colour', set_preset:'Preset', set_g1:'Colour 1', set_g2:'Colour 2', set_img:'Image link (https)',
        g_fx:'Weather effects', set_fx:'Show effects', set_fxint:'Intensity', set_live:'Use live weather',
-       g_colors:'Colours & shape', set_primary:'Primary colour', set_secondary:'Secondary colour', set_accent:'Accent', set_radius:'Corner radius',
-       set_card:'Card style', cd_glass:'Glass', cd_solid:'Solid', cd_flat:'Flat', set_density:'Density', dn_comfy:'Comfortable', dn_compact:'Compact',
-       set_tilt:'3D tilt', set_pill:'Show weather badge',
+       g_colors:'Colours & shape', set_primary:'Primary colour', set_secondary:'Secondary colour', set_accent:'Accent', set_radius:'Corner radius', set_card:'Card style', cd_glass:'Glass', cd_solid:'Solid', cd_flat:'Flat', set_density:'Density', dn_comfy:'Comfortable', dn_compact:'Compact', set_tilt:'3D tilt', set_pill:'Show weather badge',
        g_type:'Fonts & motion', set_bnfont:'Bangla font', set_enfont:'English font', set_fscale:'Text size', set_motion:'Reduce motion',
-       g_layout:'Layout', g_hero:'Hero text', set_heroBn:'Title (Bangla)', set_heroEn:'Title (English)',
-       g_courses:'Course manager', add_course:'+ New course', vis:'Show', del:'Delete',
-       g_css:'Custom CSS', g_data:'Data & reset', export_hint:'Copy this JSON to keep a backup or move it to another device.',
-       export:'Export', import:'Import', reset:'Reset', import_bad:'Invalid JSON', imported:'Settings imported',
-       reset_q:'All settings and courses will return to default. Continue?', reset_ok:'Everything has been reset',
-       sec_hero:'Hero', sec_courses:'Courses', sec_features:'Features', sec_footer:'Footer' }
+       g_layout:'Layout', set_auto:'Auto-slide courses', sec_hero:'Hero', sec_courses:'Courses', sec_features:'Features', sec_footer:'Footer',
+       g_css:'Custom CSS', g_data:'Data & reset', export_hint:'Copy this JSON to keep a backup.', export:'Export', import:'Import', reset:'Reset', import_bad:'Invalid JSON', imported:'Settings imported',
+       reset_q:'All settings and courses will return to default. Continue?', reset_ok:'Everything has been reset', add_course:'+ New course', del:'Delete', vis:'Show', hidden:'Hidden', new_class:'New class', confirm_del_class:'This class and all its courses will be deleted. Continue?', confirm_del_course:'This course will be deleted. Continue?' }
 };
 const L = () => T[S.lang];
+const TX = (k) => (S.texts[S.lang] && S.texts[S.lang][k] != null) ? S.texts[S.lang][k] : (T[S.lang][k] ?? '');
 
-/* ---------- Background & tone ---------- */
+/* ===== Background & weather ===== */
 const DARK_KEYS = ['night','rain','storm'];
 const SKY = {
-  light:{ clear:['#8EC5FF','#EAF6FF'], night:['#3B4F8A','#6B7FB8'], cloudy:['#B8C4D6','#EEF2F7'],
-          rain:['#7A8BA6','#C5D0E0'], storm:['#4B5670','#8A96AE'], snow:['#DDEBFA','#FFFFFF'], fog:['#D5D9DE','#F2F4F6'] },
-  dark:{  clear:['#1E3A8A','#312E81'], night:['#1E1B4B','#0F172A'], cloudy:['#334155','#1E293B'],
-          rain:['#1E3A5F','#0F2740'], storm:['#312E81','#1E1B4B'], snow:['#2C4A6E','#1E3A5F'], fog:['#475569','#334155'] }
+  light:{ clear:['#8EC5FF','#EAF6FF'], night:['#3B4F8A','#6B7FB8'], cloudy:['#B8C4D6','#EEF2F7'], rain:['#7A8BA6','#C5D0E0'], storm:['#4B5670','#8A96AE'], snow:['#DDEBFA','#FFFFFF'], fog:['#D5D9DE','#F2F4F6'] },
+  dark:{  clear:['#1E3A8A','#312E81'], night:['#1E1B4B','#0F172A'], cloudy:['#334155','#1E293B'], rain:['#1E3A5F','#0F2740'], storm:['#312E81','#1E1B4B'], snow:['#2C4A6E','#1E3A5F'], fog:['#475569','#334155'] }
 };
-const PRESETS = { aurora:['#4338CA','#0EA5A4'], sunset:['#F97316','#EC4899'], ocean:['#0369A1','#0EA5E9'], forest:['#065F46','#84CC16'], lavender:['#7C3AED','#F0ABFC'], custom:null };
+const PRESETS = { aurora:['#4338CA','#0EA5A4'], sunset:['#F97316','#EC4899'], ocean:['#0369A1','#0EA5E9'], forest:['#065F46','#84CC16'], lavender:['#7C3AED','#F0ABFC'] };
 const PRESET_LABEL = { aurora:'Aurora', sunset:'Sunset', ocean:'Ocean', forest:'Forest', lavender:'Lavender', custom:null };
 
 const state = { mode:'clear', isDay:true, temp:null, city:null, source:'demo', loading:false, offline:false, lastDemo:'clear-day' };
-
 function wxKey(){ return (state.mode === 'clear' && !state.isDay) ? 'night' : state.mode; }
 function lum(hex){ const n = parseInt(hex.slice(1), 16); return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255; }
-
 function resolveBg(){
   const k = wxKey(); let c1, c2, img = '', tone;
   if (S.bgMode === 'weather'){
     tone = S.theme !== 'auto' ? S.theme : (DARK_KEYS.includes(k) ? 'dark' : 'light');
     [c1, c2] = SKY[tone][k];
   } else if (S.bgMode === 'solid'){
-    c1 = c2 = S.solidColor;
-    tone = S.theme !== 'auto' ? S.theme : (lum(c1) < 0.5 ? 'dark' : 'light');
+    c1 = c2 = S.solidColor; tone = S.theme !== 'auto' ? S.theme : (lum(c1) < 0.5 ? 'dark' : 'light');
   } else if (S.bgMode === 'gradient'){
     [c1, c2] = S.gradient === 'custom' ? [S.g1, S.g2] : (PRESETS[S.gradient] || PRESETS.aurora);
     tone = S.theme !== 'auto' ? S.theme : ((lum(c1) + lum(c2)) / 2 < 0.5 ? 'dark' : 'light');
   } else {
     c1 = c2 = '#0B1020';
-    if (S.imageUrl && /^https?:\/\//i.test(S.imageUrl)){
-      img = `linear-gradient(rgba(5,8,20,.45),rgba(5,8,20,.45)),url("${S.imageUrl.replace(/"/g,'%22')}")`;
-    }
+    if (S.imageUrl && /^https?:\/\//i.test(S.imageUrl)) img = `linear-gradient(rgba(5,8,20,.45),rgba(5,8,20,.45)),url("${S.imageUrl.replace(/"/g,'%22')}")`;
     tone = S.theme !== 'auto' ? S.theme : 'dark';
   }
   return {c1, c2, img, tone};
 }
 
-/* ---------- Canvas weather effects ---------- */
+const cv = $('#wx'), ctx = cv.getContext('2d');
 let DPR = 1, parts = [], t = 0, flash = 0, running = false;
-
 function seed(){
   parts = [];
   const W = innerWidth, H = innerHeight, r = Math.random, m = S.fxIntensity / 100;
@@ -573,6 +724,7 @@ function seed(){
   else if (mo === 'snow') make(N(140), () => ({x:r()*W, y:r()*H, s:r(), v:r(), tw:r()*6.28}));
   else if (mo === 'fog') make(Math.max(2, N(6)), () => { const y = r()*H; return {x:0, y, base:y, v:0.2+r()*0.4, tw:r()*6.28}; });
 }
+function isDarkTheme(){ return document.documentElement.dataset.theme === 'dark'; }
 function drawSun(){
   const W = innerWidth, H = innerHeight, x = W*0.8, y = H*0.16, rad = 38 + Math.sin(t*1.4)*2;
   const g = ctx.createRadialGradient(x, y, rad*0.6, x, y, rad*7);
@@ -593,8 +745,8 @@ function drawMoonStars(){
   ctx.fillStyle = '#F3F6FF'; ctx.beginPath(); ctx.arc(x, y, 34, 0, Math.PI*2); ctx.fill();
 }
 function drawClouds(){
-  const W = innerWidth, dark = document.documentElement.dataset.theme === 'dark';
-  ctx.fillStyle = dark ? 'rgba(170,185,220,0.16)' : 'rgba(255,255,255,0.8)';
+  const W = innerWidth;
+  ctx.fillStyle = isDarkTheme() ? 'rgba(170,185,220,0.16)' : 'rgba(255,255,255,0.8)';
   for (const p of parts){
     p.x += p.v; if (p.x > W + 160) p.x = -160;
     const s = p.s*1.2;
@@ -604,8 +756,8 @@ function drawClouds(){
   }
 }
 function drawRain(sp){
-  const W = innerWidth, H = innerHeight, dark = document.documentElement.dataset.theme === 'dark';
-  ctx.strokeStyle = dark ? 'rgba(170,195,255,0.35)' : 'rgba(235,243,255,0.7)';
+  const W = innerWidth, H = innerHeight;
+  ctx.strokeStyle = isDarkTheme() ? 'rgba(170,195,255,0.35)' : 'rgba(235,243,255,0.7)';
   ctx.lineWidth = 1.3; ctx.beginPath();
   for (const p of parts){
     p.y += sp*(0.6 + p.v); p.x += sp*0.18;
@@ -617,8 +769,8 @@ function drawRain(sp){
   ctx.stroke();
 }
 function drawSnow(){
-  const W = innerWidth, H = innerHeight, dark = document.documentElement.dataset.theme === 'dark';
-  const rgb = dark ? '255,255,255' : '110,130,165';
+  const W = innerWidth, H = innerHeight;
+  const rgb = isDarkTheme() ? '255,255,255' : '110,130,165';
   for (const p of parts){
     p.y += 0.5 + p.v*1.1; p.x += Math.sin(t + p.tw)*0.6;
     if (p.y > H + 5){ p.y = -5; p.x = Math.random()*W; }
@@ -627,7 +779,7 @@ function drawSnow(){
   }
 }
 function drawFog(){
-  const W = innerWidth, dark = document.documentElement.dataset.theme === 'dark';
+  const W = innerWidth, dark = isDarkTheme();
   const rgb = dark ? '200,210,230' : '255,255,255', a = dark ? 0.12 : 0.5;
   for (const p of parts){
     p.x += 0.25 + p.v*0.3; if (p.x > W + 300) p.x = -300;
@@ -655,8 +807,7 @@ function render(){
   else flash = 0;
 }
 function startLoop(){
-  if (running) return;
-  running = true;
+  if (running) return; running = true;
   const f = () => { if (motionOff()){ running = false; render(); return; } render(); requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
@@ -668,15 +819,12 @@ function resize(){
 }
 addEventListener('resize', resize);
 
-/* ---------- Weather ---------- */
 const WX = {
   clear:{bn:'পরিষ্কার আকাশ',en:'Clear sky'}, night:{bn:'পরিষ্কার রাত',en:'Clear night'},
   cloudy:{bn:'মেঘলা',en:'Cloudy'}, rain:{bn:'বৃষ্টি',en:'Rain'}, storm:{bn:'ঝড়-বৃষ্টি',en:'Thunderstorm'},
   snow:{bn:'তুষারপাত',en:'Snow'}, fog:{bn:'কুয়াশা',en:'Fog'}
 };
-const DEMO = {'clear-day':['clear',true], 'clear-night':['clear',false], cloudy:['cloudy',true],
-              rain:['rain',true], storm:['storm',true], snow:['snow',true], fog:['fog',true]};
-
+const DEMO = {'clear-day':['clear',true], 'clear-night':['clear',false], cloudy:['cloudy',true], rain:['rain',true], storm:['storm',true], snow:['snow',true], fog:['fog',true]};
 function codeToMode(c){
   if (c <= 1) return 'clear';
   if (c <= 3) return 'cloudy';
@@ -712,10 +860,7 @@ async function loadLive(){
     applyWeather('clear', true, null);
   }
 }
-function applyWeather(mode, isDay, temp){
-  state.mode = mode; state.isDay = isDay; state.temp = temp;
-  applyAll();
-}
+function applyWeather(mode, isDay, temp){ state.mode = mode; state.isDay = isDay; state.temp = temp; applyAll(); }
 function updateWxText(){
   const l = S.lang, el = $('#wxText');
   if (state.loading){ el.textContent = L().loading; return; }
@@ -728,7 +873,7 @@ function updateWxText(){
 }
 function setActiveSim(id){ $$('[data-wx]').forEach(b => b.classList.toggle('active', b.dataset.wx === id)); }
 
-/* ---------- Rendering ---------- */
+/* ===== Rendering ===== */
 function applyAll(){
   const b = resolveBg(), root = document.documentElement;
   root.dataset.theme = b.tone;
@@ -745,6 +890,7 @@ function applyAll(){
   root.style.setProperty('--font-en', `'${S.enFont}', system-ui, sans-serif`);
   root.lang = S.lang === 'bn' ? 'bn' : 'en';
   document.body.dataset.lang = S.lang;
+  document.body.classList.toggle('admin-edit', isAdmin && editMode);
   sky.style.setProperty('--sky1', b.c1);
   sky.style.setProperty('--sky2', b.c2);
   sky.style.setProperty('--img', b.img || 'none');
@@ -753,35 +899,37 @@ function applyAll(){
   $('#userCss').textContent = S.customCss || '';
   applyLayout();
   applyText();
+  updateAuthUI();
   updateWxText();
   setActiveSim(state.source === 'live' ? 'live' : state.lastDemo);
   seed();
   if (!motionOff()) startLoop(); else render();
+  $$('[data-edit]').forEach(e => e.contentEditable = (isAdmin && editMode) ? 'true' : 'false');
 }
+const sky = $('#sky');
+const sharedSec = () => {};
 function applyText(){
   const l = S.lang;
-  $$('[data-k]').forEach(e => { const k = e.dataset.k; if (T[l][k] !== undefined) e.textContent = T[l][k]; });
-  $('#heroTitle').textContent = l === 'bn' ? S.heroBn : S.heroEn;
+  $$('[data-k]').forEach(e => { const k = e.dataset.k; const v = TX(k); if (T[l][k] !== undefined) e.textContent = (e.dataset.edit !== undefined) ? v : T[l][k]; });
+  $('#loginBtn').textContent = currentUser ? $('#loginBtn').textContent : T[l].login;
   $$('[data-ph]').forEach(e => e.placeholder = T[l][e.dataset.ph] || e.placeholder);
   $('#langBtn').textContent = l === 'bn' ? 'EN' : 'বাং';
   renderSwatches();
   renderLayout();
-  renderAdmin();
   renderCourses($('#q').value.trim().toLowerCase());
 }
 function applyLayout(){
+  const main = $('#main');
   S.order.forEach(k => { const el = document.querySelector(`[data-sec="${k}"]`); if (el) main.appendChild(el); });
   $$('[data-sec]').forEach(el => el.hidden = !S.sec[el.dataset.sec]);
   $$('[data-navsec]').forEach(a => a.hidden = !S.sec[a.dataset.navsec]);
 }
 function renderSwatches(){
-  const l = S.lang;
   $('#swatches').innerHTML = Object.keys(PRESETS).map(key => {
-    const pair = key === 'custom' ? [S.g1, S.g2] : PRESETS[key];
-    const name = key === 'custom' ? T[l].set_g1.replace(' ১','') : PRESET_LABEL[key];
+    const pair = PRESETS[key];
     const on = S.gradient === key && S.bgMode === 'gradient' ? ' on' : '';
-    return `<button type="button" class="sw-chip${on}" data-seg="gradient" data-val="${key}" data-bgset="1" style="--c1:${pair[0]};--c2:${pair[1]}" aria-label="${esc(name)}"><span>${esc(name)}</span></button>`;
-  }).join('');
+    return `<button type="button" class="sw-chip${on}" data-seg="gradient" data-val="${key}" style="--c1:${pair[0]};--c2:${pair[1]}"><span>${esc(PRESET_LABEL[key])}</span></button>`;
+  }).join('') + `<button type="button" class="sw-chip${S.gradient === 'custom' && S.bgMode === 'gradient' ? ' on' : ''}" data-seg="gradient" data-val="custom" style="--c1:${S.g1};--c2:${S.g2}"><span>${S.lang==='bn'?'নিজের':'Custom'}</span></button>`;
 }
 function renderLayout(){
   const l = S.lang;
@@ -794,53 +942,60 @@ function renderLayout(){
       </span>
     </div>`).join('');
 }
+function matchQ(c, q){ return !q || (c.bn + ' ' + c.en + ' ' + c.code + ' ' + (c.subs||[]).join(' ')).toLowerCase().includes(q); }
+function cardHTML(c, E){
+  const l = S.lang, subs = c.subs || [];
+  return `<button class="card tilt" data-id="${esc(c.id)}" style="--c:${esc(c.c)}" type="button">
+    <span class="badge">${esc(c.code)}</span>
+    ${E ? `<span class="edit-dot">${ICO_PEN}</span>` : ''}
+    ${E && c.vis === false ? `<span class="hidden-tag">${T[l].hidden}</span>` : ''}
+    <h3>${esc(c[l])}</h3>
+    <p>${esc(c['d'+l])}</p>
+    <div class="chips">${subs.slice(0,5).map(s => `<span>${esc(s)}</span>`).join('')}${subs.length > 5 ? `<span>+${subs.length-5}</span>` : ''}</div>
+    <div class="meta"><span>${T[l].details}</span><span aria-hidden="true">→</span></div>
+  </button>`;
+}
 function renderCourses(q = ''){
-  const l = S.lang;
-  const list = S.courses.filter(c => c.vis !== false && (c.bn + ' ' + c.en + ' ' + c.code).toLowerCase().includes(q));
-  grid.innerHTML = list.length
-    ? list.map(c => `<button class="card tilt" data-id="${esc(c.id)}" style="--c:${esc(c.c)}" type="button">
-         <span class="badge">${esc(c.code)}</span>
-         <h3>${esc(c[l])}</h3>
-         <p>${esc(c['d'+l])}</p>
-         <div class="meta"><span>${T[l].details}</span><span aria-hidden="true">→</span></div>
-       </button>`).join('')
-    : `<p class="empty">${T[l].no_result}</p>`;
-}
-function renderAdmin(){
-  const l = S.lang;
-  $('#courseAdmin').innerHTML = S.courses.map((c, i) => `
-    <div class="ad-row" data-i="${i}">
-      <div class="top">
-        <input type="text" class="code" data-f="code" value="${esc(c.code)}" maxlength="8" aria-label="code">
-        <input type="color" data-f="c" value="${esc(c.c)}" aria-label="colour">
-        <label class="line" style="margin-left:auto"><span class="hint">${T[l].vis}</span><label class="switch"><input type="checkbox" data-f="vis" ${c.vis !== false ? 'checked' : ''}><i></i></label></label>
+  const l = S.lang, E = isAdmin && editMode;
+  const ql = q.toLowerCase();
+  const html = S.classes.map((cl, ci) => {
+    const items = S.courses.filter(c => c.cls === cl.id && (E || c.vis !== false) && matchQ(c, ql));
+    if (!items.length && !E) return '';
+    return `<div class="cls-block">
+      <div class="cls-head">
+        <h3 class="cls-h" data-clsedit="${ci}" ${E ? 'contenteditable="true"' : ''}>${esc(cl[l])}</h3>
+        <span class="hint">${items.length}</span>
+        ${E ? `<button class="btn btn-mini danger" type="button" data-clsdel="${ci}">${T[l].del}</button>` : ''}
       </div>
-      <input type="text" data-f="bn" value="${esc(c.bn)}" placeholder="নাম (বাংলা)">
-      <input type="text" data-f="en" value="${esc(c.en)}" placeholder="Name (English)">
-      <textarea data-f="dbn" placeholder="বর্ণনা (বাংলা)">${esc(c.dbn)}</textarea>
-      <textarea data-f="den" placeholder="Description (English)">${esc(c.den)}</textarea>
-      <div class="btns">
-        <button class="btn btn-mini btn-icon" type="button" data-act="up" aria-label="up">${ICO_UP}</button>
-        <button class="btn btn-mini btn-icon" type="button" data-act="down" aria-label="down">${ICO_DN}</button>
-        <button class="btn btn-mini danger" type="button" data-act="del">${T[l].del}</button>
+      <div class="rowwrap">
+        <button class="arr arr-l" type="button" data-arr="-1" data-ri="${ci}" aria-label="back">‹</button>
+        <div class="row-scroll" data-ri="${ci}">
+          ${items.map(c => cardHTML(c, E)).join('')}
+          ${E ? `<button class="card add-card" type="button" data-addin="${esc(cl.id)}"><span class="plus">+</span><h3>${T[l].add_course}</h3></button>` : ''}
+        </div>
+        <button class="arr arr-r" type="button" data-arr="1" data-ri="${ci}" aria-label="next">›</button>
       </div>
-    </div>`).join('') + `<div class="add-row"><button class="btn btn-primary btn-mini" type="button" data-act="add">${T[l].add_course}</button></div>`;
+    </div>`;
+  }).join('');
+  grid.innerHTML = html || `<p class="empty">${T[l].no_result}</p>`;
+  if (E) grid.insertAdjacentHTML('beforeend', `<div class="m-actions" style="justify-content:flex-start"><button class="btn btn-primary btn-mini" type="button" data-addclass="1">${T[l].new_class} +</button></div>`);
 }
+const grid = $('#grid');
 function syncPanel(){
   $$('[data-set]').forEach(el => {
-    const v = getPath(S, el.dataset.set);
-    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    const v = S[el.dataset.set];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
   });
   $$('[data-seg]').forEach(b => {
-    const cur = b.dataset.seg === 'gradient' ? (S.bgMode === 'gradient' ? S.gradient : null) : getPath(S, b.dataset.seg);
+    const cur = b.dataset.seg === 'gradient' ? (S.bgMode === 'gradient' ? S.gradient : null) : S[b.dataset.seg];
     b.classList.toggle('on', cur === b.dataset.val);
   });
-  $$('output[data-for]').forEach(o => o.textContent = getPath(S, o.dataset.for));
+  $$('output[data-for]').forEach(o => o.textContent = S[o.dataset.for]);
+  $$('[data-set]').forEach(el => el.disabled = !isAdmin && !['lang','theme'].includes(el.dataset.set));
 }
 
-/* ---------- Events ---------- */
+/* ===== Panel events ===== */
 function setLang(l){ S.lang = l; save(); applyAll(); syncPanel(); }
-
 $('#panel').addEventListener('input', e => {
   const el = e.target;
   if (!el.dataset.set) return;
@@ -848,27 +1003,30 @@ $('#panel').addEventListener('input', e => {
   if (el.type === 'checkbox') v = el.checked;
   else if (el.type === 'range') v = Number(el.value);
   else v = el.value;
-  setPath(S, el.dataset.set, v);
+  if (!isAdmin && !['lang','theme'].includes(el.dataset.set)) return;
+  S[el.dataset.set] = v;
   if (el.dataset.set === 'g1' || el.dataset.set === 'g2') S.gradient = 'custom';
   save(); applyAll(); syncPanel();
   if (el.dataset.set === 'liveWeather' && v) loadLive();
 });
 $('#panel').addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.secToggle){ S.sec[el.dataset.secToggle] = el.checked; save(); applyAll(); }
+  if (el.dataset.secToggle && isAdmin){ S.sec[el.dataset.secToggle] = el.checked; save(); applyAll(); }
 });
 $('#panel').addEventListener('click', e => {
   const seg = e.target.closest('[data-seg]');
   if (seg){
     const key = seg.dataset.seg, val = seg.dataset.val;
+    if (key === 'lang'){ setLang(val); return; }
+    if (key === 'theme'){ S.theme = val; save(); applyAll(); syncPanel(); return; }
+    if (!isAdmin) return;
     if (key === 'gradient'){ S.bgMode = 'gradient'; S.gradient = val; }
-    else if (key === 'lang'){ setLang(val); return; }
     else S[key] = val;
     save(); applyAll(); syncPanel();
     return;
   }
   const mv = e.target.closest('[data-move]');
-  if (mv){
+  if (mv && isAdmin){
     const [i, d] = mv.dataset.move.split(':').map(Number);
     const j = i + d;
     if (j < 0 || j >= S.order.length) return;
@@ -877,46 +1035,44 @@ $('#panel').addEventListener('click', e => {
   }
 });
 
-$('#courseAdmin').addEventListener('input', e => {
-  const el = e.target, row = el.closest('[data-i]'); if (!row || !el.dataset.f) return;
-  const c = S.courses[+row.dataset.i];
-  c[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value;
-  save(); renderCourses($('#q').value.trim().toLowerCase());
+/* ===== Course grid events ===== */
+document.addEventListener('input', e => {
+  const el = e.target.closest?.('[data-edit]');
+  if (el && isAdmin && editMode){ S.texts[S.lang][el.dataset.edit] = el.textContent.trim(); save(); return; }
+  const ch = e.target.closest?.('[data-clsedit]');
+  if (ch && isAdmin && editMode){ S.classes[+ch.dataset.clsedit][S.lang] = ch.textContent.trim(); save(); }
 });
-$('#courseAdmin').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const act = b.dataset.act;
-  if (act === 'add'){
-    S.courses.push({id:'c'+Date.now(), code:'NEW', c:'#2347E6', bn:'নতুন কোর্স', en:'New course', dbn:'', den:'', vis:true});
-  } else {
-    const i = +b.closest('[data-i]').dataset.i;
-    if (act === 'del') S.courses.splice(i, 1);
-    if (act === 'up' && i > 0) [S.courses[i-1], S.courses[i]] = [S.courses[i], S.courses[i-1]];
-    if (act === 'down' && i < S.courses.length-1) [S.courses[i+1], S.courses[i]] = [S.courses[i], S.courses[i+1]];
+grid.addEventListener('click', e => {
+  const t2 = e.target;
+  const arr = t2.closest('[data-arr]');
+  if (arr){ const row = grid.querySelector(`.row-scroll[data-ri="${arr.dataset.ri}"]`); const w = row ? (row.querySelector('.card')?.offsetWidth || 260) + S.radius/1 : 260; row?.scrollBy({left: Number(arr.dataset.arr) * (w + 20), behavior:'smooth'}); return; }
+  if (!(isAdmin && editMode)){
+    const c = t2.closest('[data-id]'); if (c) openDetail(c.dataset.id); return;
   }
-  save(); renderAdmin(); renderCourses($('#q').value.trim().toLowerCase());
+  const addCls = t2.closest('[data-addclass]');
+  if (addCls){ S.classes.push({id:'cls'+Date.now(), bn:T.bn.new_class, en:T.en.new_class}); save(); renderCourses($('#q').value.trim().toLowerCase()); return; }
+  const del = t2.closest('[data-clsdel]');
+  if (del){
+    if (!confirm(L().confirm_del_class)) return;
+    const ci = +del.dataset.clsdel, id = S.classes[ci].id;
+    S.courses = S.courses.filter(c => c.cls !== id);
+    S.classes.splice(ci, 1);
+    save(); renderCourses($('#q').value.trim().toLowerCase()); return;
+  }
+  const add = t2.closest('[data-addin]');
+  if (add){ openCourseEditor(null, add.dataset.addin); return; }
+  const c = t2.closest('[data-id]');
+  if (c) openCourseEditor(c.dataset.id, null);
 });
-
-$('#exportBtn').addEventListener('click', () => { $('#ioBox').value = JSON.stringify(S, null, 2); });
-$('#importBtn').addEventListener('click', () => {
-  try {
-    S = merge(structuredClone(DEFAULTS), JSON.parse($('#ioBox').value));
-    save(); applyAll(); syncPanel(); toast(L().imported);
-  } catch(e){ toast(L().import_bad); }
-});
-$('#resetBtn').addEventListener('click', () => {
-  if (!confirm(L().reset_q)) return;
-  S = structuredClone(DEFAULTS);
-  save(); applyAll(); syncPanel(); toast(L().reset_ok);
-});
-
-$$('[data-wx]').forEach(b => b.addEventListener('click', () => {
-  const v = b.dataset.wx;
-  if (v === 'live'){ loadLive(); return; }
-  state.source = 'demo'; state.offline = false; state.loading = false; state.city = null; state.lastDemo = v;
-  const [m, d] = DEMO[v];
-  applyWeather(m, d, null);
-}));
+// auto slide
+setInterval(() => {
+  if (!S.autoSlide || motionOff()) return;
+  $$('.row-scroll').forEach(r => {
+    if (r.matches(':hover') || r.dataset.paused) return;
+    if (r.scrollLeft + r.clientWidth >= r.scrollWidth - 4) r.scrollTo({left:0, behavior:'smooth'});
+    else r.scrollBy({left: 280, behavior:'smooth'});
+  });
+}, 5000);
 
 if (canHover){
   grid.addEventListener('mousemove', e => {
@@ -934,50 +1090,122 @@ if (canHover){
     if (el && !el.contains(e.relatedTarget)){ el.style.setProperty('--rx','0deg'); el.style.setProperty('--ry','0deg'); }
   });
 }
-grid.addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) openModal(el.dataset.id); });
+$$('.row-scroll').forEach(() => {});
+grid.addEventListener('pointerdown', e => { const r = e.target.closest('.row-scroll'); if (r) r.dataset.paused = '1'; });
+grid.addEventListener('pointerup', () => $$('.row-scroll').forEach(r => delete r.dataset.paused));
 
+/* ===== Other buttons ===== */
 $('#q').addEventListener('input', e => renderCourses(e.target.value.trim().toLowerCase()));
 $('#langBtn').addEventListener('click', () => setLang(S.lang === 'bn' ? 'en' : 'bn'));
-$('#themeBtn').addEventListener('click', () => {
-  S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  save(); applyAll(); syncPanel();
-});
-$('#loginBtn').addEventListener('click', () => toast(L().login_note));
+$('#themeBtn').addEventListener('click', () => { S.theme = isDarkTheme() ? 'light' : 'dark'; save(); applyAll(); syncPanel(); });
+$('#addClassBtn').addEventListener('click', () => { S.classes.push({id:'cls'+Date.now(), bn:T.bn.new_class, en:T.en.new_class}); save(); renderCourses(); });
 $('#simBtn').addEventListener('click', () => { const p = $('#simPanel'); p.hidden = !p.hidden; });
+$$('[data-wx]').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.wx;
+  if (v === 'live'){ loadLive(); return; }
+  state.source = 'demo'; state.offline = false; state.loading = false; state.city = null; state.lastDemo = v;
+  const [m, d] = DEMO[v];
+  applyWeather(m, d, null);
+}));
 $('#gearBtn').addEventListener('click', () => togglePanel(true));
 $('#panelClose').addEventListener('click', () => togglePanel(false));
-function togglePanel(open){
-  $('#panel').classList.toggle('open', open);
-  $('#gearBtn').setAttribute('aria-expanded', open);
-}
+function togglePanel(open){ $('#panel').classList.toggle('open', open); $('#gearBtn').setAttribute('aria-expanded', open); }
 
+$('#exportBtn').addEventListener('click', () => { if (isAdmin) $('#ioBox').value = JSON.stringify(sharedPart(), null, 2); });
+$('#importBtn').addEventListener('click', () => {
+  if (!isAdmin) return;
+  try {
+    const obj = JSON.parse($('#ioBox').value);
+    S = normalize(merge(structuredClone(DEFAULTS), {...obj, ...personalOnly()}));
+    save(); applyAll(); syncPanel(); toast(L().imported);
+  } catch(e){ toast(L().import_bad); }
+});
+$('#resetBtn').addEventListener('click', () => {
+  if (!isAdmin || !confirm(L().reset_q)) return;
+  S = normalize(merge(structuredClone(DEFAULTS), personalOnly()));
+  save(); applyAll(); syncPanel(); toast(L().reset_ok);
+});
+
+/* ===== Visitor detail modal ===== */
+let cur = null;
+function openDetail(id){
+  cur = S.courses.find(c => c.id === id); if (!cur) return;
+  const l = S.lang;
+  $('#mBadge').textContent = cur.code; $('#mBadge').style.setProperty('--c', cur.c);
+  $('#mTitle').textContent = cur[l]; $('#mDesc').textContent = cur['d'+l];
+  $('#mChips').innerHTML = (cur.subs || []).map(s => `<span>${esc(s)}</span>`).join('');
+  $('#mNote').textContent = T[l].demo_note;
+  $('#mEnroll').textContent = T[l].enroll; $('#mClose').textContent = T[l].close;
+  $('#modal').classList.add('open');
+  $('#mClose').focus();
+}
+$('#mClose').addEventListener('click', () => $('#modal').classList.remove('open'));
+$('#mEnroll').addEventListener('click', () => toast(L().demo_note));
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('open'); });
+
+/* ===== Course editor (admin) ===== */
+let editing = null, editingIsNew = false;
+function openCourseEditor(id, clsId){
+  if (!isAdmin || !editMode) return;
+  editingIsNew = !id;
+  editing = id ? S.courses.find(c => c.id === id) : {id:'c'+Date.now(), cls: clsId, code:'NEW', c:'#2347E6', bn:'', en:'', dbn:'', den:'', subs:[], vis:true};
+  if (!editing) return;
+  $('#cTitle').textContent = editingIsNew ? T[S.lang].add_course : (S.lang==='bn' ? 'কোর্স এডিট' : 'Edit course');
+  $('#cCls').innerHTML = S.classes.map(c => `<option value="${esc(c.id)}" ${c.id === editing.cls ? 'selected' : ''}>${esc(c[S.lang])}</option>`).join('');
+  $('#cCode').value = editing.code; $('#cColor').value = editing.c;
+  $('#cBn').value = editing.bn; $('#cEn').value = editing.en;
+  $('#cDbn').value = editing.dbn; $('#cDen').value = editing.den;
+  $('#cSubs').value = (editing.subs || []).join('\n');
+  $('#cVis').checked = editing.vis !== false;
+  $('#cDel').hidden = editingIsNew;
+  $('#cUp').hidden = editingIsNew; $('#cDown').hidden = editingIsNew;
+  $('#cmodal').classList.add('open');
+}
+function closeCourseEditor(){ $('#cmodal').classList.remove('open'); editing = null; }
+$('#cCancel').addEventListener('click', closeCourseEditor);
+$('#cmodal').addEventListener('click', e => { if (e.target.id === 'cmodal') closeCourseEditor(); });
+$('#cSave').addEventListener('click', () => {
+  const c = {
+    id: editing.id, cls: $('#cCls').value,
+    code: $('#cCode').value.trim() || 'NEW', c: $('#cColor').value,
+    bn: $('#cBn').value.trim(), en: $('#cEn').value.trim(),
+    dbn: $('#cDbn').value.trim(), den: $('#cDen').value.trim(),
+    subs: $('#cSubs').value.split('\n').map(s => s.trim()).filter(Boolean),
+    vis: $('#cVis').checked
+  };
+  if (editingIsNew) S.courses.push(c);
+  else { const i = S.courses.findIndex(x => x.id === c.id); if (i >= 0) S.courses[i] = c; }
+  save(); closeCourseEditor(); renderCourses($('#q').value.trim().toLowerCase());
+});
+$('#cDel').addEventListener('click', () => {
+  if (!confirm(L().confirm_del_course)) return;
+  S.courses = S.courses.filter(c => c.id !== editing.id);
+  save(); closeCourseEditor(); renderCourses($('#q').value.trim().toLowerCase());
+});
+function moveCourse(dir){
+  const i = S.courses.findIndex(c => c.id === editing.id);
+  let j = i + dir;
+  while (j >= 0 && j < S.courses.length && S.courses[j].cls !== S.courses[i].cls) j += dir;
+  if (j < 0 || j >= S.courses.length) return;
+  [S.courses[i], S.courses[j]] = [S.courses[j], S.courses[i]];
+  save(); renderCourses($('#q').value.trim().toLowerCase());
+}
+$('#cUp').addEventListener('click', () => moveCourse(-1));
+$('#cDown').addEventListener('click', () => moveCourse(1));
+
+/* ===== Toast & keys ===== */
 let tt;
 function toast(msg){
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 3800);
 }
+addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    $('#modal').classList.remove('open'); closeCourseEditor(); togglePanel(false);
+  }
+});
 
-let cur = null;
-function openModal(id){
-  cur = S.courses.find(c => c.id === id); if (!cur) return;
-  const l = S.lang;
-  $('#mBadge').textContent = cur.code; $('#mBadge').style.setProperty('--c', cur.c);
-  $('#mTitle').textContent = cur[l]; $('#mDesc').textContent = cur['d'+l];
-  $('#mNote').textContent = T[l].demo_note;
-  $('#mEnroll').textContent = T[l].enroll; $('#mClose').textContent = T[l].close;
-  $('#modal').classList.add('open');
-  const s = $('#sheet'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
-  $('#mClose').focus();
-}
-function closeModal(){ $('#modal').classList.remove('open'); }
-$('#mClose').addEventListener('click', closeModal);
-$('#mEnroll').addEventListener('click', () => toast(L().demo_note));
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
-addEventListener('keydown', e => { if (e.key === 'Escape'){ closeModal(); togglePanel(false); } });
-
-setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
-
-/* ---------- Init ---------- */
+/* ===== Init ===== */
 (function init(){
   state.mode = 'clear'; state.isDay = true;
   syncPanel();
@@ -986,6 +1214,7 @@ setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
   syncPanel();
   if (S.liveWeather) loadLive();
   else { state.source = 'demo'; state.lastDemo = 'clear-day'; updateWxText(); }
+  setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
 })();
 </script>
 </body>
