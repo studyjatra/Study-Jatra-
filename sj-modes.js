@@ -35,14 +35,14 @@
 
   // 3) নিচের বার খুঁজে চিহ্নিত করা, এবং ডেস্কটপের জন্য বাঁ দিকের মেনু বানানো
   function markBottomBar() {
-    var links = document.querySelectorAll('a[href="#/learn"]');
-    for (var i = 0; i < links.length; i++) {
-      var bar = links[i].closest('nav, div, footer');
-      while (bar && bar !== document.body) {
-        var cs = getComputedStyle(bar);
-        if (cs.position === 'fixed' && cs.bottom === '0px') { bar.classList.add('sj-bottom'); return bar; }
-        bar = bar.parentElement;
-      }
+    // নিচে স্থির (fixed, bottom:0) এবং ভেতরে একাধিক পাতার লিংক থাকলে সেটিই নিচের বার
+    var cands = document.querySelectorAll('body div, body nav, body footer');
+    for (var i = 0; i < cands.length; i++) {
+      var el = cands[i];
+      var cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' || cs.bottom !== '0px') continue;
+      var n = el.querySelectorAll('a[href^="#/"]').length;
+      if (n >= 3) { el.classList.add('sj-bottom'); return el; }
     }
     return null;
   }
