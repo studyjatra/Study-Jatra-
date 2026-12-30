@@ -135,6 +135,17 @@ footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter
 .arr:active{transform:translateY(-56%)}
 .seg button.on,.auth-tabs button.on{color:var(--on-primary,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 55%,#fff),var(--primary) 48%,color-mix(in srgb,var(--primary) 72%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 0 color-mix(in srgb,var(--primary) 55%,#000),0 8px 16px -8px var(--primary)}
 
+/* text stays readable on any sky */
+html[data-sky="light"] h1,html[data-sky="light"] .sec-h h2{color:#0F172A}
+html[data-sky="light"] .tagline,html[data-sky="light"] .sec-h p{color:#334155}
+html[data-sky="dark"] h1,html[data-sky="dark"] .sec-h h2{color:#F8FAFC;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+html[data-sky="dark"] .tagline{color:#E2E8F0;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+html[data-sky="dark"] .sec-h p{color:#CBD5E1;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+/* admin bar sits under the top bar so it never overlaps bottom controls */
+#adminBar{top:74px;bottom:auto}
+/* intro shows only when the real video file is available */
+#intro:not(.use-video) .scene{display:none}
+#intro:not(.use-video) .intro-logo{display:none}
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
 #adminBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;padding:8px;border-radius:999px;background:var(--sheet);border:1px solid var(--border);box-shadow:var(--shadow);max-width:96vw;flex-wrap:wrap;justify-content:center}
 #saveStatus{font-size:.78rem;font-weight:600;color:var(--body);padding:0 8px}
@@ -962,21 +973,24 @@ const sky = $('#sky'), cv = $('#wx'), ctx = cv.getContext('2d'), grid = $('#grid
 function wxKey(){ return (state.mode === 'clear' && !state.isDay) ? 'night' : state.mode; }
 function lum(hex){ const n = parseInt(hex.slice(1), 16); return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255; }
 function resolveBg(){
-  const k = wxKey(); let c1, c2, img = '', tone;
+  const k = wxKey(); let c1, c2, img = '', tone, skyDark;
   if (S.bgMode === 'weather'){
-    tone = S.theme !== 'auto' ? S.theme : (DARK_KEYS.includes(k) ? 'dark' : 'light');
-    [c1, c2] = SKY[tone][k];
+    skyDark = DARK_KEYS.includes(k);
+    [c1, c2] = SKY[skyDark ? 'dark' : 'light'][k];
+    tone = S.theme !== 'auto' ? S.theme : (skyDark ? 'dark' : 'light');
   } else if (S.bgMode === 'solid'){
-    c1 = c2 = S.solidColor; tone = S.theme !== 'auto' ? S.theme : (lum(c1) < 0.5 ? 'dark' : 'light');
+    c1 = c2 = S.solidColor; skyDark = lum(c1) < 0.5;
+    tone = S.theme !== 'auto' ? S.theme : (skyDark ? 'dark' : 'light');
   } else if (S.bgMode === 'gradient'){
     [c1, c2] = S.gradient === 'custom' ? [S.g1, S.g2] : (PRESETS[S.gradient] || PRESETS.aurora);
-    tone = S.theme !== 'auto' ? S.theme : ((lum(c1) + lum(c2)) / 2 < 0.5 ? 'dark' : 'light');
+    skyDark = (lum(c1) + lum(c2)) / 2 < 0.5;
+    tone = S.theme !== 'auto' ? S.theme : (skyDark ? 'dark' : 'light');
   } else {
-    c1 = c2 = '#0B1020';
+    c1 = c2 = '#0B1020'; skyDark = true;
     if (S.imageUrl && /^https?:\/\//i.test(S.imageUrl)) img = `linear-gradient(rgba(5,8,20,.45),rgba(5,8,20,.45)),url("${S.imageUrl.replace(/"/g,'%22')}")`;
     tone = S.theme !== 'auto' ? S.theme : 'dark';
   }
-  return {c1, c2, img, tone};
+  return {c1, c2, img, tone, skyDark};
 }
 let DPR = 1, parts = [], t = 0, flash = 0, running = false;
 function seed(){
@@ -1151,6 +1165,7 @@ function applyAll(){
   root.dataset.card = S.cardStyle;
   root.dataset.density = S.density;
   root.dataset.tilt = S.tilt ? '1' : '0';
+  root.dataset.sky = b.skyDark ? 'dark' : 'light';
   root.dataset.motion = motionOff() ? 'off' : 'on';
   root.style.setProperty('--primary', S.primary);
   root.style.setProperty('--on-primary', lum(S.primary) > 0.6 ? '#0F172A' : '#FFFFFF');
@@ -1641,17 +1656,18 @@ function playLoginFlash(done){
   clearTimeout(flashT);
   flashT = setTimeout(() => { el.hidden = true; if (done) done(); }, motionOff() ? 150 : 1150);
 }
+let introPending = false;
 function playIntro(force, done){
   const el = $('#intro'), vid = $('#introVid');
+  introPending = false;
+  if (vid.dataset.ok !== '1' || motionOff()){ el.hidden = true; if (done) done(); return; }
   if (!force && sessionStorage.getItem('sj-intro')){ el.hidden = true; if (done) done(); return; }
   sessionStorage.setItem('sj-intro', '1');
   introDone = done || null;
-  el.hidden = false; el.classList.remove('out');
-  const useVid = vid.dataset.ok === '1' && !motionOff();
-  el.classList.toggle('use-video', useVid);
-  if (useVid){ vid.currentTime = 0; vid.onended = endIntro; vid.play().catch(() => {}); }
+  el.hidden = false; el.classList.add('use-video'); el.classList.remove('out');
+  vid.currentTime = 0; vid.onended = endIntro; vid.play().catch(() => {});
   clearTimeout(playIntro.t);
-  playIntro.t = setTimeout(endIntro, useVid ? 12000 : (motionOff() ? 400 : 5600));
+  playIntro.t = setTimeout(endIntro, 12000);
 }
 function endIntro(){
   const el = $('#intro');
@@ -1662,7 +1678,7 @@ function endIntro(){
   setTimeout(() => { el.hidden = true; const d = introDone; introDone = null; if (d) d(); }, 500);
 }
 $('#introSkip').addEventListener('click', endIntro);
-$('#introVid').addEventListener('canplaythrough', e => { e.target.dataset.ok = '1'; });
+$('#introVid').addEventListener('canplaythrough', e => { e.target.dataset.ok = '1'; if (introPending) playIntro(true, null); });
 $('#introVid').addEventListener('error', e => { e.target.dataset.ok = '0'; });
 function handleStudentLogin(u){
   if (sessionStorage.getItem('sj-intro-uid') !== u.uid){
@@ -1702,7 +1718,7 @@ addEventListener('keydown', e => {
   resize();
   applyAll();
   syncPanel();
-  playIntro(true);
+  introPending = true;
   if (S.liveWeather) loadLive();
   else { state.source = 'demo'; state.lastDemo = 'clear-day'; updateWxText(); }
   setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
