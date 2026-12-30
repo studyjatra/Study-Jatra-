@@ -113,6 +113,70 @@ html[data-tilt="0"] .card{transform:none!important}
 
 footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter:blur(10px);padding:26px 0;text-align:center;font-size:.9rem;color:var(--body)}
 
+/* ---- admin only & intro ---- */
+body:not(.is-admin) .admin-only{display:none!important}
+#intro{position:fixed;inset:0;z-index:300;overflow:hidden;background:linear-gradient(180deg,#0B1B4B 0%,#1E3A8A 55%,#0EA5A4 100%);display:grid;place-items:center;transition:opacity .5s}
+#intro.out{opacity:0;pointer-events:none}
+#intro[hidden]{display:none}
+.intro-rider{position:absolute;left:-240px;top:40%;animation:ride 2.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes ride{0%{transform:translateX(0)}100%{transform:translateX(calc(100vw + 480px))}}
+.intro-road{position:absolute;left:0;right:0;top:calc(40% + 142px);height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 30px,transparent 30px 60px);animation:road .4s linear infinite}
+@keyframes road{to{background-position:60px 0}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .45s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.intro-logo{position:absolute;bottom:20%;text-align:center;color:#fff;opacity:0;animation:fadeUp .7s 2.2s forwards;padding:0 20px}
+.intro-logo .logo{width:72px;height:72px;font-size:1.6rem;margin:0 auto 10px}
+.intro-logo h2{font-size:1.8rem;font-weight:800}
+.intro-logo p{opacity:.9;margin-top:6px;font-weight:600}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.intro-skip{position:absolute;top:18px;right:18px;z-index:2;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer}
+
+/* ---- intro motion, auth, student area ---- */
+body:not(.is-admin) .admin-only{display:none!important}
+.intro-rider .bob{animation:bob .34s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.crank{transform-box:fill-box;transform-origin:center;animation:spin .9s linear infinite}
+.hills{position:absolute;left:0;top:30%;width:200%;height:30%;pointer-events:none;animation:hills 10s linear infinite}
+@keyframes hills{to{transform:translateX(-50%)}}
+#studentView{padding:40px 0 120px}
+.sv-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.sv-hi{font-size:.9rem;color:var(--body);font-weight:600}
+.sv-top h2{font-size:1.9rem;font-weight:800;color:var(--heading)}
+.sv-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.2rem;overflow:hidden;box-shadow:var(--shadow);flex:0 0 auto}
+.sv-av img{width:100%;height:100%;object-fit:cover}
+.sv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--gap);margin-bottom:10px}
+.sv-stat{display:flex;flex-direction:column;gap:4px;padding:18px;cursor:default}
+.sv-stat:hover{box-shadow:var(--shadow)}
+.sv-n{font-size:1.8rem;font-weight:800;color:var(--heading)}
+.sv-stat>span:last-child{font-size:.85rem;font-weight:600}
+.my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--gap)}
+.my-card{cursor:default}
+.empty-card{cursor:default;display:grid;gap:12px;justify-items:start}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--gap)}
+.qk{display:flex;flex-direction:column;gap:8px;padding:20px;min-height:120px;justify-content:center}
+.qk strong{color:var(--heading);font-size:1rem}
+.qk small{color:var(--body)}
+.soon-tag{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--border);color:var(--heading)}
+.sv-foot{margin-top:30px;display:flex;justify-content:center}
+#authModal .sheet{width:min(420px,100%)}
+.auth-logo{display:flex;justify-content:center}
+.auth-logo .logo{width:56px;height:56px;font-size:1.2rem}
+#authModal h3,#authModal .auth-sub{text-align:center}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--border);margin:16px 0}
+.auth-tabs button{border:0;background:transparent;padding:9px;border-radius:10px;font-weight:700;color:var(--body);cursor:pointer}
+.auth-tabs button.on{background:var(--primary);color:#fff}
+.g-btn{width:100%;justify-content:center;gap:10px;padding:12px;font-size:.95rem}
+.gdot{width:24px;height:24px;border-radius:50%;background:#fff;color:#4285F4;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1px solid var(--border)}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--body);font-size:.8rem}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+.fld{display:grid;gap:6px;margin-bottom:12px;font-size:.85rem;font-weight:700;color:var(--heading)}
+.wide{width:100%}
+.linkbtn{border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;margin:10px auto 0;display:block}
+.auth-msg{font-size:.85rem;font-weight:600;margin-top:10px;min-height:1.2em;text-align:center}
+.auth-msg.bad{color:var(--error)}
+.auth-msg.ok{color:var(--success)}
+.legal{font-size:.75rem;text-align:center;margin-top:12px;opacity:.8}
+
 /* ---- admin edit mode ---- */
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
 body.admin-edit [data-edit]:focus,body.admin-edit [data-clsedit]:focus{outline:2px solid var(--secondary)}
@@ -208,6 +272,7 @@ select.ed{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(-
   .hero{padding:44px 0 24px}
   .brand small{display:none}
   .arr{display:none}
+  .sv-top h2{font-size:1.5rem}
   .ed-two{grid-template-columns:1fr}
 }
 html[data-motion="off"] *{transition:none!important;animation:none!important}
@@ -271,7 +336,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   <footer id="footer" data-sec="footer"><div class="wrap" data-k="footer" data-edit="footer">© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও</div></footer>
 </main>
 
-<div class="sim" id="simWrap">
+<div class="sim admin-only" id="simWrap">
   <button class="btn" id="simBtn" type="button" data-k="sim_btn">আবহাওয়া</button>
   <div class="sim-panel" id="simPanel" hidden>
     <p data-k="sim_h">আবহাওয়া বদলে দেখো</p>
@@ -291,10 +356,11 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 <div id="adminBar" hidden>
   <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
   <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
+  <button class="btn btn-mini" id="adminLogout" type="button" data-k="logout">লগআউট</button>
   <span id="saveStatus"></span>
 </div>
 
-<button class="btn btn-primary" id="gearBtn" type="button" aria-controls="panel" aria-expanded="false" data-k="settings">সেটিংস</button>
+<button class="btn btn-primary admin-only" id="gearBtn" type="button" aria-controls="panel" aria-expanded="false" data-k="settings">সেটিংস</button>
 
 <aside class="panel" id="panel" aria-label="Settings">
   <div class="p-top">
@@ -346,6 +412,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       <div class="sec-b">
         <div class="line"><span data-k="set_fx">প্রভাব দেখাও</span><label class="switch"><input type="checkbox" data-set="fxOn"><i></i></label></div>
         <div class="line"><span data-k="set_fxint">তীব্রতা</span><div class="range"><input type="range" min="0" max="200" data-set="fxIntensity"><output data-for="fxIntensity"></output></div></div>
+        <div class="line"><span data-k="set_wxpublic">আবহাওয়ার ব্যাজ সবাইকে দেখাও</span><label class="switch"><input type="checkbox" data-set="wxPublic"><i></i></label></div>
         <div class="line"><span data-k="set_live">লাইভ আবহাওয়া ব্যবহার</span><label class="switch"><input type="checkbox" data-set="liveWeather"><i></i></label></div>
       </div>
     </details>
@@ -455,13 +522,103 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </div>
 
+<div id="intro" hidden>
+  <button class="intro-skip" id="introSkip" type="button" data-k="skip">বাদ দাও</button>
+  <svg class="hills" viewBox="0 0 2000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="rgba(255,255,255,.14)" d="M0 200Q250 110 500 190T1000 200T1500 190T2000 200V300H0Z"/><path fill="rgba(255,255,255,.08)" d="M0 240Q300 160 600 230T1200 235T1800 230T2400 240V300H0Z"/></svg>
+  <div class="intro-road"></div>
+  <div class="intro-rider">
+    <svg class="bob" viewBox="0 0 240 150" width="240" height="150" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <ellipse cx="120" cy="144" rx="80" ry="5" fill="rgba(0,0,0,.28)" stroke="none"/>
+      <g class="wheel"><circle cx="60" cy="112" r="30"/><path d="M60 82v60M30 112h60M40 92l40 40M80 92L40 132" stroke-width="2.4" opacity=".75"/></g>
+      <g class="wheel"><circle cx="180" cy="112" r="30"/><path d="M180 82v60M150 112h60M160 92l40 40M200 92l-40 40" stroke-width="2.4" opacity=".75"/></g>
+      <path d="M60 112L92 64L150 64L180 112M92 64L120 112L60 112M120 112L150 64M150 64L158 46"/>
+      <path d="M150 46h14" stroke-width="5"/>
+      <g class="crank"><path d="M120 112L134 126M120 112L106 98" stroke-width="3.5"/></g>
+      <path d="M92 64L100 30" stroke-width="5"/>
+      <path d="M100 36L150 46" stroke-width="4.5"/>
+      <path d="M96 62L124 84L118 112" stroke-width="4.5"/>
+      <circle cx="104" cy="22" r="11" fill="#fff" stroke="none"/>
+      <rect x="74" y="26" width="24" height="30" rx="7" fill="#F59E0B" stroke="none"/>
+      <rect x="28" y="60" width="34" height="9" rx="2" fill="#F43F5E" stroke="none"/>
+      <rect x="31" y="70" width="30" height="9" rx="2" fill="#FACC15" stroke="none"/>
+      <rect x="26" y="80" width="36" height="9" rx="2" fill="#22C55E" stroke="none"/>
+      <path d="M166 58h24l-4 22h-16z" stroke-width="3" fill="rgba(255,255,255,.22)"/>
+    </svg>
+  </div>
+  <div class="intro-logo">
+    <span class="logo">SJ</span>
+    <h2>স্টাডি যাত্রা</h2>
+    <p data-k="intro_tag">আজ থেকে শেখার যাত্রা শুরু</p>
+  </div>
+</div>
+
+<div class="modal" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locTitle">
+  <div class="sheet pop">
+    <h3 id="locTitle" data-k="loc_title">আপনার এলাকার আবহাওয়া দেখুন</h3>
+    <p data-k="loc_body" style="font-size:.92rem;line-height:1.6"></p>
+    <div class="m-actions">
+      <button class="btn" id="locNo" type="button" data-k="loc_no">ঢাকার আবহাওয়া দেখি</button>
+      <button class="btn btn-primary" id="locYes" type="button" data-k="loc_yes">অনুমতি দিন</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="sheet pop">
+    <div class="auth-logo"><span class="logo">SJ</span></div>
+    <h3 id="authTitle" data-k="auth_title">স্টুডেন্ট লগইন</h3>
+    <p class="hint auth-sub" data-k="auth_sub">Study Jatra-তে স্বাগতম।</p>
+    <div class="auth-tabs">
+      <button type="button" data-tab="in" class="on" data-k="tab_in">লগইন</button>
+      <button type="button" data-tab="up" data-k="tab_up">নতুন অ্যাকাউন্ট</button>
+    </div>
+    <button class="btn g-btn" id="gBtn" type="button"><span class="gdot">G</span><span data-k="g_signin">Google দিয়ে চালিয়ে যাও</span></button>
+    <div class="or" data-k="or">অথবা</div>
+    <form id="authForm" novalidate>
+      <label class="fld" id="authName" hidden><span data-k="f_name">তোমার নাম</span><input type="text" id="fName" autocomplete="name"></label>
+      <label class="fld"><span data-k="f_email">ইমেইল</span><input type="email" id="fEmail" autocomplete="email"></label>
+      <label class="fld"><span data-k="f_pass">পাসওয়ার্ড</span><input type="password" id="fPass" autocomplete="current-password"></label>
+      <button class="btn btn-primary wide" id="fSubmit" type="submit">লগইন</button>
+      <button class="linkbtn" id="fForgot" type="button" data-k="forgot">পাসওয়ার্ড ভুলে গেছো?</button>
+    </form>
+    <p class="auth-msg" id="authMsg" role="status"></p>
+    <p class="legal" data-k="auth_legal">চালিয়ে গেলে তুমি আমাদের ব্যবহারের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছো।</p>
+    <div class="m-actions"><button class="btn" id="authClose" type="button" data-k="close">বন্ধ করো</button></div>
+  </div>
+</div>
+
+<section id="studentView" hidden>
+  <div class="wrap">
+    <div class="sv-top">
+      <div><span class="sv-hi" data-k="sv_hi">স্বাগতম</span><h2 id="svName">—</h2></div>
+      <div class="sv-av" id="svAv">S</div>
+    </div>
+    <div class="sv-stats">
+      <div class="card sv-stat"><span class="sv-n" id="svCourses">0</span><span data-k="sv_courses">আমার কোর্স</span></div>
+      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_lessons">সম্পন্ন পাঠ</span></div>
+      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_streak">দিনের ধারা</span></div>
+      <div class="card sv-stat"><span class="sv-n">0</span><span data-k="sv_exam">পরীক্ষা</span></div>
+    </div>
+    <div class="sec-h"><h2 data-k="sv_mycourses">আমার কোর্স</h2></div>
+    <div class="my-grid" id="myCourses"></div>
+    <div class="sec-h"><h2 data-k="sv_quick">দ্রুত প্রবেশ</h2></div>
+    <div class="quick">
+      <button class="card qk" type="button" data-go="courses"><strong data-k="qk_courses">কোর্স ব্রাউজ করো</strong><small data-k="qk_courses_s">সব কোর্স দেখো ও ভর্তি হও</small></button>
+      <button class="card qk" type="button" data-soon="exam"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_exam">পরীক্ষা</strong><small data-k="qk_exam_s">MCQ ও CQ পরীক্ষা</small></button>
+      <button class="card qk" type="button" data-soon="assign"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_assign">অ্যাসাইনমেন্ট</strong><small data-k="qk_assign_s">বাড়ির কাজ জমা দাও</small></button>
+      <button class="card qk" type="button" data-go="site"><strong data-k="qk_site">ওয়েবসাইট দেখো</strong><small data-k="qk_site_s">হোম পেজে ফিরে যাও</small></button>
+    </div>
+    <div class="sv-foot"><button class="btn" id="svLogout" type="button" data-k="logout">লগআউট</button></div>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== Firebase ===== */
 const firebaseConfig = {
@@ -533,6 +690,7 @@ const DEFAULTS = {
   sec:{hero:true, courses:true, features:true, footer:true},
   order:['hero','courses','features','footer'],
   autoSlide:false,
+  wxPublic:false,
   texts:{bn:{}, en:{}},
   customCss:'',
   classes: DEFAULT_CLASSES,
@@ -609,11 +767,19 @@ function personalOnly(){ const p = {}; PERSONAL.forEach(k => p[k] = S[k]); retur
 /* ===== Auth ===== */
 getRedirectResult(auth).catch(() => {});
 onAuthStateChanged(auth, u => {
-  currentUser = u;
-  isAdmin = !!u && (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const verified = !!u && (u.emailVerified || u.providerData.some(p => p.providerId === 'google.com'));
+  currentUser = verified ? u : null;
+  isAdmin = !!currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
   if (!isAdmin) editMode = false;
+  setView(currentUser && !isAdmin ? 'student' : 'site');
+  renderStudentHead(currentUser);
   applyAll(); syncPanel();
   if (isAdmin) setStatus('অ্যাডমিন হিসেবে লগইন আছো');
+  watchEnrollments(currentUser);
+  if (currentUser){
+    if (!isAdmin) ensureUserDoc(currentUser);
+    handleStudentLogin(currentUser);
+  }
 });
 async function signIn(){
   const p = new GoogleAuthProvider();
@@ -625,30 +791,31 @@ async function signIn(){
   }
 }
 function updateAuthUI(){
-  const btn = $('#loginBtn');
-  if (!currentUser){ btn.textContent = T[S.lang].login; btn.dataset.mode = 'in'; }
-  else if (isAdmin){ btn.textContent = editMode ? 'এডিট বন্ধ করো' : 'এডিট মোড'; btn.dataset.mode = 'edit'; }
-  else { btn.textContent = 'লগআউট'; btn.dataset.mode = 'out'; }
+  const btn = $('#loginBtn'), l = S.lang;
+  if (!currentUser){ btn.textContent = T[l].login; btn.dataset.mode = 'in'; }
+  else if (isAdmin){ btn.textContent = editMode ? (l === 'bn' ? 'এডিট বন্ধ করো' : 'Stop editing') : (l === 'bn' ? 'এডিট মোড' : 'Edit mode'); btn.dataset.mode = 'edit'; }
+  else { btn.textContent = viewMode === 'student' ? T[l].view_site : T[l].view_me; btn.dataset.mode = 'view'; }
   $('#adminBar').hidden = !isAdmin;
-  $('#editToggle').textContent = 'এডিট মোড: ' + (editMode ? 'চালু' : 'বন্ধ');
+  $('#editToggle').textContent = (l === 'bn' ? 'এডিট মোড: ' : 'Edit mode: ') + (editMode ? (l === 'bn' ? 'চালু' : 'On') : (l === 'bn' ? 'বন্ধ' : 'Off'));
   $('#editToggle').classList.toggle('btn-primary', editMode);
   $('#lockNote').hidden = isAdmin;
   $('#panel').classList.toggle('locked', !isAdmin);
 }
 $('#loginBtn').addEventListener('click', () => {
   const m = $('#loginBtn').dataset.mode;
-  if (m === 'in') signIn();
+  if (m === 'in') openAuth('in');
   else if (m === 'edit'){ editMode = !editMode; applyAll(); }
-  else if (m === 'out') signOut(auth);
+  else if (m === 'view') setView(viewMode === 'student' ? 'site' : 'student');
 });
 $('#editToggle').addEventListener('click', () => { editMode = !editMode; applyAll(); });
 
 /* ===== Translations ===== */
 const T = {
-  bn:{ nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন', hero_title:'শেখো, অনুশীলন করো, উন্নতি করো', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
+  bn:{ set_wxpublic:'আবহাওয়ার ব্যাজ সবাইকে দেখাও', auth_title:'স্টুডেন্ট লগইন', auth_sub:'Study Jatra-তে স্বাগতম। লগইন করো অথবা নতুন অ্যাকাউন্ট খোলো।', tab_in:'লগইন', tab_up:'নতুন অ্যাকাউন্ট', g_signin:'Google দিয়ে চালিয়ে যাও', or:'অথবা', f_name:'তোমার নাম', f_email:'ইমেইল', f_pass:'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', forgot:'পাসওয়ার্ড ভুলে গেছো?', auth_legal:'চালিয়ে গেলে তুমি আমাদের ব্যবহারের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছো।', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ', sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ', qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও', empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', need_login:'ভর্তি হতে লগইন করো।', verify_first:'আগে ইমেইল যাচাই করো (ইনবক্সের লিংকে ক্লিক করো)।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', verify_sent:'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে লগইন করো।', verify_needed:'ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সের লিংকে ক্লিক করো। নতুন লিংক পাঠানো হয়েছে।', reset_sent:'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।', err_input:'ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।', err_name:'তোমার নাম লেখো।', err_email:'আগে ইমেইল লেখো।', err_invalid_email:'ইমেইলটি ঠিক নেই।', err_cred:'ইমেইল বা পাসওয়ার্ড ভুল।', err_exists:'এই ইমেইলে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করো।', err_weak:'পাসওয়ার্ড দুর্বল, কমপক্ষে ৬ অক্ষর দাও।', err_rate:'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করো।', err_net:'ইন্টারনেট সংযোগ দেখো।', err_generic:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।',
+  skip:'বাদ দাও', intro_tag:'আজ থেকে শেখার যাত্রা শুরু', loc_title:'আপনার এলাকার আবহাওয়া দেখুন', loc_yes:'অনুমতি দিন', loc_no:'ঢাকার আবহাওয়া দেখি', loc_body:'Study Jatra-র ব্যাকগ্রাউন্ড আপনার এলাকার আবহাওয়ার সাথে মিলে সাজে। এলাকায় বৃষ্টি হলে বৃষ্টির দৃশ্য, রোদ থাকলে রোদের দৃশ্য দেখা যাবে। এটি শুধু ওয়েবসাইটের সৌন্দর্যের জন্য ব্যবহৃত হবে। আপনার লোকেশন আমরা কোথাও সংরক্ষণ করি না। অনুমতি না দিলে ঢাকার আবহাওয়া দেখানো হবে।', nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন', hero_title:'শেখো, অনুশীলন করো, উন্নতি করো', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
        courses_h:'আমাদের কোর্স', courses_p:'যে বিষয়ে এগোতে চাও, সেটি বেছে নাও', features_h:'কেন Study Jatra?',
        f1_h:'সাজানো পাঠ', f1_p:'বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।', f2_h:'অনুশীলন', f2_p:'প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।', f3_h:'অগ্রগতি', f3_p:'কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।',
-       enroll:'ভর্তি হও (ডেমো)', close:'বন্ধ করো', demo_note:'এটি ডেমো। Backend ও পেমেন্ট এখনো যুক্ত হয়নি, তাই এখন কোনো ভর্তি সম্পন্ন হবে না।',
+       enroll:'ভর্তি হও', close:'বন্ধ করো', demo_note:'এটি ডেমো। Backend ও পেমেন্ট এখনো যুক্ত হয়নি, তাই এখন কোনো ভর্তি সম্পন্ন হবে না।',
        no_result:'এই নামে কোনো কোর্স পাওয়া যায়নি', loading:'আবহাওয়া লোড হচ্ছে…', offline:'অফলাইন — ডেমো আবহাওয়া', demo:'ডেমো',
        sim_btn:'আবহাওয়া', sim_h:'আবহাওয়া বদলে দেখো', sim_live:'লাইভ', w_clear_day:'রোদ', w_clear_night:'রাত', w_cloudy:'মেঘ', w_rain:'বৃষ্টি', w_storm:'ঝড়', w_snow:'তুষার', w_fog:'কুয়াশা',
        footer:'© Study Jatra — শেখো • অনুশীলন • উন্নতি • সফল হও', details:'বিস্তারিত দেখো', dhaka:'ঢাকা', you:'আপনার অবস্থান', settings:'সেটিংস',
@@ -660,10 +827,11 @@ const T = {
        g_layout:'লেআউট', set_auto:'কোর্স নিজে থেকে সরবে', sec_hero:'হিরো', sec_courses:'কোর্স', sec_features:'সুবিধা', sec_footer:'ফুটার',
        g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে ব্যাকআপ হবে।', export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
        reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে', add_course:'+ নতুন কোর্স', del:'মুছো', vis:'দেখাও', hidden:'লুকানো', new_class:'নতুন শ্রেণী', confirm_del_class:'এই শ্রেণী ও এর সব কোর্স মুছবে। নিশ্চিত?', confirm_del_course:'এই কোর্স মুছবে। নিশ্চিত?' },
-  en:{ nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
+  en:{ set_wxpublic:'Show weather badge to everyone', auth_title:'Student login', auth_sub:'Welcome to Study Jatra. Log in or create a new account.', tab_in:'Log in', tab_up:'New account', g_signin:'Continue with Google', or:'or', f_name:'Your name', f_email:'Email', f_pass:'Password (min 6 characters)', forgot:'Forgot password?', auth_legal:'By continuing you agree to our terms of use and privacy policy.', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page', sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access', qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page', empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', need_login:'Log in to enrol.', verify_first:'Verify your email first (click the link in your inbox).', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', verify_sent:'Account created. A verification link has been emailed. Click it, then log in.', verify_needed:'Your email is not verified yet. Click the link in your inbox. A new link has been sent.', reset_sent:'A password reset link has been sent to your email.', err_input:'Enter an email and a password of at least 6 characters.', err_name:'Please enter your name.', err_email:'Enter your email first.', err_invalid_email:'The email is not valid.', err_cred:'Email or password is incorrect.', err_exists:'An account with this email already exists. Please log in.', err_weak:'Password is too weak. Use at least 6 characters.', err_rate:'Too many attempts. Please try again later.', err_net:'Check your internet connection.', err_generic:'Something went wrong. Please try again.',
+  skip:'Skip', intro_tag:'Your learning journey starts today', loc_title:'See your local weather', loc_yes:'Allow', loc_no:'Show Dhaka', loc_body:'Study Jatra’s background matches the weather where you are: rain shows rain, sunshine shows sunshine. Your location is used only for this view and is never stored by us. If you say no, Dhaka’s weather is shown.', nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
        courses_h:'Our Courses', courses_p:'Pick the subject you want to move forward in', features_h:'Why Study Jatra?',
        f1_h:'Structured lessons', f1_p:'A clear learning path, organised by subject and chapter.', f2_h:'Practice', f2_p:'Test yourself with questions and build confidence.', f3_h:'Progress', f3_p:'See where you are weak and plan the next step.',
-       enroll:'Enroll (demo)', close:'Close', demo_note:'This is a demo. Backend and payment are not connected yet, so no enrolment is completed.',
+       enroll:'Enroll', close:'Close', demo_note:'This is a demo. Backend and payment are not connected yet, so no enrolment is completed.',
        no_result:'No course found for this name', loading:'Loading weather…', offline:'Offline — demo weather', demo:'Demo',
        sim_btn:'Weather', sim_h:'Switch weather and see', sim_live:'Live', w_clear_day:'Sunny', w_clear_night:'Night', w_cloudy:'Cloudy', w_rain:'Rain', w_storm:'Storm', w_snow:'Snow', w_fog:'Fog',
        footer:'© Study Jatra — Learn • Practice • Improve • Succeed', details:'View details', dhaka:'Dhaka', you:'Your location', settings:'Settings',
@@ -845,7 +1013,8 @@ function geo(){
 async function loadLive(){
   state.source = 'live'; state.offline = false; state.loading = true;
   updateWxText(); setActiveSim('live');
-  const loc = (await geo()) || {lat:23.8103, lon:90.4125, you:false};
+  const consented = !!currentUser && localStorage.getItem('sj-loc:' + currentUser.uid) === 'yes';
+  const loc = (consented ? await geo() : null) || {lat:23.8103, lon:90.4125, you:false};
   state.city = loc.you ? {bn:T.bn.you, en:T.en.you} : {bn:T.bn.dhaka, en:T.en.dhaka};
   try{
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`;
@@ -890,11 +1059,12 @@ function applyAll(){
   root.style.setProperty('--font-en', `'${S.enFont}', system-ui, sans-serif`);
   root.lang = S.lang === 'bn' ? 'bn' : 'en';
   document.body.dataset.lang = S.lang;
+  document.body.classList.toggle('is-admin', isAdmin);
   document.body.classList.toggle('admin-edit', isAdmin && editMode);
   sky.style.setProperty('--sky1', b.c1);
   sky.style.setProperty('--sky2', b.c2);
   sky.style.setProperty('--img', b.img || 'none');
-  $('#pill').hidden = !S.showPill;
+  $('#pill').hidden = !S.showPill || (!isAdmin && !S.wxPublic);
   cv.style.display = S.fxOn ? 'block' : 'none';
   $('#userCss').textContent = S.customCss || '';
   applyLayout();
@@ -1134,13 +1304,14 @@ function openDetail(id){
   $('#mBadge').textContent = cur.code; $('#mBadge').style.setProperty('--c', cur.c);
   $('#mTitle').textContent = cur[l]; $('#mDesc').textContent = cur['d'+l];
   $('#mChips').innerHTML = (cur.subs || []).map(s => `<span>${esc(s)}</span>`).join('');
-  $('#mNote').textContent = T[l].demo_note;
+  $('#mNote').textContent = currentUser ? '' : T[l].need_login;
+  $('#mNote').hidden = !!currentUser;
   $('#mEnroll').textContent = T[l].enroll; $('#mClose').textContent = T[l].close;
   $('#modal').classList.add('open');
   $('#mClose').focus();
 }
 $('#mClose').addEventListener('click', () => $('#modal').classList.remove('open'));
-$('#mEnroll').addEventListener('click', () => toast(L().demo_note));
+$('#mEnroll').addEventListener('click', enrollCurrent);
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('open'); });
 
 /* ===== Course editor (admin) ===== */
@@ -1205,6 +1376,160 @@ addEventListener('keydown', e => {
   }
 });
 
+/* ===== Student area, auth & enrolment ===== */
+let viewMode = 'site';
+const studentView = $('#studentView');
+const authModal = $('#authModal');
+let authTab = 'in';
+let unsubEnroll = null;
+
+function setView(v){
+  viewMode = v;
+  $('#main').hidden = v === 'student';
+  studentView.hidden = v !== 'student';
+  window.scrollTo(0, 0);
+  updateAuthUI();
+}
+function authErr(code){
+  const t = T[S.lang];
+  if (code === 'auth/invalid-email') return t.err_invalid_email;
+  if (['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-login-credentials'].includes(code)) return t.err_cred;
+  if (code === 'auth/email-already-in-use') return t.err_exists;
+  if (code === 'auth/weak-password') return t.err_weak;
+  if (code === 'auth/too-many-requests') return t.err_rate;
+  if (code === 'auth/network-request-failed') return t.err_net;
+  return t.err_generic;
+}
+function showMsg(text, type){ const m = $('#authMsg'); m.textContent = text; m.className = 'auth-msg ' + (type || ''); }
+function setAuthTab(tab){
+  authTab = tab; const t = T[S.lang];
+  $$('#authModal [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#authName').hidden = tab !== 'up';
+  $('#fSubmit').textContent = tab === 'up' ? t.tab_up : t.tab_in;
+  $('#fForgot').hidden = tab === 'up';
+}
+function openAuth(tab){ setAuthTab(tab); showMsg('', ''); authModal.classList.add('open'); }
+$$('#authModal [data-tab]').forEach(b => b.addEventListener('click', () => { setAuthTab(b.dataset.tab); showMsg('', ''); }));
+$('#authClose').addEventListener('click', () => authModal.classList.remove('open'));
+authModal.addEventListener('click', e => { if (e.target.id === 'authModal') authModal.classList.remove('open'); });
+$('#gBtn').addEventListener('click', () => { authModal.classList.remove('open'); signIn(); });
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = T[S.lang];
+  const email = $('#fEmail').value.trim(), pass = $('#fPass').value;
+  if (!email || pass.length < 6) return showMsg(t.err_input, 'bad');
+  $('#fSubmit').disabled = true;
+  try{
+    if (authTab === 'up'){
+      const name = $('#fName').value.trim();
+      if (!name) return showMsg(t.err_name, 'bad');
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, {displayName: name});
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      showMsg(t.verify_sent, 'ok');
+      setAuthTab('in');
+    } else {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      if (!cred.user.emailVerified){
+        await sendEmailVerification(cred.user);
+        await signOut(auth);
+        return showMsg(t.verify_needed, 'bad');
+      }
+      authModal.classList.remove('open');
+    }
+  } catch(err){ showMsg(authErr(err.code), 'bad'); }
+  finally { $('#fSubmit').disabled = false; }
+});
+$('#fForgot').addEventListener('click', async () => {
+  const t = T[S.lang], email = $('#fEmail').value.trim();
+  if (!email) return showMsg(t.err_email, 'bad');
+  try { await sendPasswordResetEmail(auth, email); showMsg(t.reset_sent, 'ok'); }
+  catch(err){ showMsg(authErr(err.code), 'bad'); }
+});
+
+async function ensureUserDoc(u){
+  try{
+    const ref = doc(db, 'users', u.uid);
+    const s = await getDoc(ref);
+    if (!s.exists()) await setDoc(ref, {role:'student', name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', createdAt: new Date().toISOString()});
+  } catch(e){ console.warn('user doc:', e.message); }
+}
+function renderStudentHead(u){
+  const name = (u && (u.displayName || (u.email || '').split('@')[0])) || '—';
+  $('#svName').textContent = name;
+  $('#svAv').innerHTML = u && u.photoURL ? `<img alt="" src="${esc(u.photoURL)}">` : esc(name.trim().charAt(0).toUpperCase() || 'S');
+}
+function watchEnrollments(u){
+  if (unsubEnroll){ unsubEnroll(); unsubEnroll = null; }
+  if (!u || isAdmin){ renderMy([]); return; }
+  unsubEnroll = onSnapshot(collection(db, 'users', u.uid, 'enrollments'),
+    snap => renderMy(snap.docs.map(d => d.data())),
+    err => { console.warn('enrollments:', err.message); renderMy([]); });
+}
+function renderMy(list){
+  const l = S.lang, t = T[l];
+  $('#svCourses').textContent = list.length;
+  $('#myCourses').innerHTML = list.length
+    ? list.map(c => `<div class="card my-card" style="--c:${esc(c.color || '#2347E6')}"><span class="badge">${esc(c.code || '')}</span><h3>${esc(l === 'bn' ? (c.nameBn || c.name) : (c.name || c.nameBn))}</h3><p>${t.enrolled_on} ${esc((c.at || '').slice(0, 10))}</p></div>`).join('')
+    : `<div class="card empty-card"><p>${t.empty_courses}</p><button class="btn btn-primary btn-mini" type="button" data-go="courses">${t.browse}</button></div>`;
+}
+async function enrollCurrent(){
+  if (!cur) return;
+  const t = T[S.lang];
+  if (!currentUser){ $('#modal').classList.remove('open'); openAuth('in'); return; }
+  try{
+    await setDoc(doc(db, 'users', currentUser.uid, 'enrollments', cur.id), {courseId: cur.id, code: cur.code, name: cur.en, nameBn: cur.bn, color: cur.c, at: new Date().toISOString(), status: 'active'});
+    $('#modal').classList.remove('open');
+    toast(t.enrolled);
+  } catch(err){ console.warn(err); toast(t.enroll_fail); }
+}
+$('#svLogout').addEventListener('click', () => signOut(auth));
+$('#adminLogout').addEventListener('click', () => signOut(auth));
+studentView.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go){
+    setView('site');
+    if (go.dataset.go === 'courses') setTimeout(() => $('#courses').scrollIntoView({behavior:'smooth'}), 80);
+    return;
+  }
+  if (e.target.closest('[data-soon]')) toast(T[S.lang].soon_msg);
+});
+
+/* ===== Intro & location consent ===== */
+let introDone = null;
+function playIntro(force, done){
+  const el = $('#intro');
+  if (!force && sessionStorage.getItem('sj-intro')){ el.hidden = true; if (done) done(); return; }
+  sessionStorage.setItem('sj-intro', '1');
+  introDone = done || null;
+  el.hidden = false; el.classList.remove('out');
+  clearTimeout(playIntro.t);
+  playIntro.t = setTimeout(endIntro, motionOff() ? 400 : 3800);
+}
+function endIntro(){
+  const el = $('#intro');
+  if (el.hidden) return;
+  el.classList.add('out');
+  setTimeout(() => { el.hidden = true; const d = introDone; introDone = null; if (d) d(); }, 500);
+}
+$('#introSkip').addEventListener('click', endIntro);
+function handleStudentLogin(u){
+  if (sessionStorage.getItem('sj-intro-uid') !== u.uid){
+    sessionStorage.setItem('sj-intro-uid', u.uid);
+    playIntro(true, () => askLocation(u));
+  } else askLocation(u);
+}
+function askLocation(u){
+  const key = 'sj-loc:' + u.uid;
+  const v = localStorage.getItem(key);
+  if (v){ if (v === 'yes') loadLive(); return; }
+  const modal = $('#locModal');
+  modal.classList.add('open');
+  $('#locYes').onclick = () => { localStorage.setItem(key, 'yes'); modal.classList.remove('open'); loadLive(); };
+  $('#locNo').onclick = () => { localStorage.setItem(key, 'no'); modal.classList.remove('open'); loadLive(); };
+}
+
 /* ===== Init ===== */
 (function init(){
   state.mode = 'clear'; state.isDay = true;
@@ -1212,6 +1537,7 @@ addEventListener('keydown', e => {
   resize();
   applyAll();
   syncPanel();
+  playIntro(false);
   if (S.liveWeather) loadLive();
   else { state.source = 'demo'; state.lastDemo = 'clear-day'; updateWxText(); }
   setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
