@@ -177,6 +177,24 @@ body:not(.is-admin) .admin-only{display:none!important}
 .auth-msg.ok{color:var(--success)}
 .legal{font-size:.75rem;text-align:center;margin-top:12px;opacity:.8}
 
+/* ---- login flash (1s) ---- */
+#flash{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:rgba(8,14,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
+#flash[hidden]{display:none!important}
+.fl-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.fl-book{position:relative;width:220px;height:140px;perspective:800px;animation:lift .5s ease-out both}
+@keyframes lift{from{transform:translateY(18px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.fl-l,.fl-r,.fl-turn{position:absolute;top:0;width:50%;height:100%;background:#FBFCFF;border:1px solid rgba(35,71,230,.18);background-image:repeating-linear-gradient(transparent 0 15px,rgba(35,71,230,.16) 15px 16px);background-position:0 18px;background-repeat:repeat-y;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+.fl-l{left:0;border-radius:10px 0 0 10px;transform-origin:right center}
+.fl-r{right:0;border-radius:0 10px 10px 0;transform-origin:left center}
+.fl-turn{right:0;border-radius:0 10px 10px 0;transform-origin:left center;transform:rotateY(0deg);animation:turn .6s .25s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes turn{to{transform:rotateY(-160deg)}}
+.fl-logo{margin-top:26px;text-align:center;color:#fff;opacity:0;animation:fadeUp .4s .72s forwards}
+.fl-logo .logo{width:56px;height:56px;font-size:1.2rem;margin:0 auto 8px}
+.fl-logo p{font-weight:700;font-size:1.05rem}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FACC15;box-shadow:0 0 12px #FACC15;opacity:0;animation:burst .75s .35s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+html[data-motion="off"] #flash *{animation:none!important;opacity:1}
+
 /* ---- admin edit mode ---- */
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
 body.admin-edit [data-edit]:focus,body.admin-edit [data-clsedit]:focus{outline:2px solid var(--secondary)}
@@ -612,6 +630,19 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </section>
 
+<div id="flash" hidden aria-hidden="true">
+  <div class="fl-wrap">
+    <div class="fl-book"><div class="fl-l"></div><div class="fl-r"></div><div class="fl-turn"></div></div>
+    <div class="fl-logo"><span class="logo">SJ</span><p data-k="flash_msg">স্বাগতম</p></div>
+  </div>
+  <i class="spark" style="--dx:-120px;--dy:-70px"></i>
+  <i class="spark" style="--dx:120px;--dy:-70px"></i>
+  <i class="spark" style="--dx:-150px;--dy:10px"></i>
+  <i class="spark" style="--dx:150px;--dy:10px"></i>
+  <i class="spark" style="--dx:-80px;--dy:90px"></i>
+  <i class="spark" style="--dx:80px;--dy:90px"></i>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -803,7 +834,7 @@ function updateAuthUI(){
 }
 $('#loginBtn').addEventListener('click', () => {
   const m = $('#loginBtn').dataset.mode;
-  if (m === 'in') openAuth('in');
+  if (m === 'in') playLoginFlash(() => openAuth('in'));
   else if (m === 'edit'){ editMode = !editMode; applyAll(); }
   else if (m === 'view') setView(viewMode === 'student' ? 'site' : 'student');
 });
@@ -811,7 +842,7 @@ $('#editToggle').addEventListener('click', () => { editMode = !editMode; applyAl
 
 /* ===== Translations ===== */
 const T = {
-  bn:{ set_wxpublic:'আবহাওয়ার ব্যাজ সবাইকে দেখাও', auth_title:'স্টুডেন্ট লগইন', auth_sub:'Study Jatra-তে স্বাগতম। লগইন করো অথবা নতুন অ্যাকাউন্ট খোলো।', tab_in:'লগইন', tab_up:'নতুন অ্যাকাউন্ট', g_signin:'Google দিয়ে চালিয়ে যাও', or:'অথবা', f_name:'তোমার নাম', f_email:'ইমেইল', f_pass:'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', forgot:'পাসওয়ার্ড ভুলে গেছো?', auth_legal:'চালিয়ে গেলে তুমি আমাদের ব্যবহারের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছো।', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ', sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ', qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও', empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', need_login:'ভর্তি হতে লগইন করো।', verify_first:'আগে ইমেইল যাচাই করো (ইনবক্সের লিংকে ক্লিক করো)।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', verify_sent:'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে লগইন করো।', verify_needed:'ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সের লিংকে ক্লিক করো। নতুন লিংক পাঠানো হয়েছে।', reset_sent:'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।', err_input:'ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।', err_name:'তোমার নাম লেখো।', err_email:'আগে ইমেইল লেখো।', err_invalid_email:'ইমেইলটি ঠিক নেই।', err_cred:'ইমেইল বা পাসওয়ার্ড ভুল।', err_exists:'এই ইমেইলে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করো।', err_weak:'পাসওয়ার্ড দুর্বল, কমপক্ষে ৬ অক্ষর দাও।', err_rate:'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করো।', err_net:'ইন্টারনেট সংযোগ দেখো।', err_generic:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।',
+  bn:{ flash_msg:'স্বাগতম', set_wxpublic:'আবহাওয়ার ব্যাজ সবাইকে দেখাও', auth_title:'স্টুডেন্ট লগইন', auth_sub:'Study Jatra-তে স্বাগতম। লগইন করো অথবা নতুন অ্যাকাউন্ট খোলো।', tab_in:'লগইন', tab_up:'নতুন অ্যাকাউন্ট', g_signin:'Google দিয়ে চালিয়ে যাও', or:'অথবা', f_name:'তোমার নাম', f_email:'ইমেইল', f_pass:'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', forgot:'পাসওয়ার্ড ভুলে গেছো?', auth_legal:'চালিয়ে গেলে তুমি আমাদের ব্যবহারের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছো।', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ', sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ', qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও', empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', need_login:'ভর্তি হতে লগইন করো।', verify_first:'আগে ইমেইল যাচাই করো (ইনবক্সের লিংকে ক্লিক করো)।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', verify_sent:'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে লগইন করো।', verify_needed:'ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সের লিংকে ক্লিক করো। নতুন লিংক পাঠানো হয়েছে।', reset_sent:'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।', err_input:'ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।', err_name:'তোমার নাম লেখো।', err_email:'আগে ইমেইল লেখো।', err_invalid_email:'ইমেইলটি ঠিক নেই।', err_cred:'ইমেইল বা পাসওয়ার্ড ভুল।', err_exists:'এই ইমেইলে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করো।', err_weak:'পাসওয়ার্ড দুর্বল, কমপক্ষে ৬ অক্ষর দাও।', err_rate:'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করো।', err_net:'ইন্টারনেট সংযোগ দেখো।', err_generic:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।',
   skip:'বাদ দাও', intro_tag:'আজ থেকে শেখার যাত্রা শুরু', loc_title:'আপনার এলাকার আবহাওয়া দেখুন', loc_yes:'অনুমতি দিন', loc_no:'ঢাকার আবহাওয়া দেখি', loc_body:'Study Jatra-র ব্যাকগ্রাউন্ড আপনার এলাকার আবহাওয়ার সাথে মিলে সাজে। এলাকায় বৃষ্টি হলে বৃষ্টির দৃশ্য, রোদ থাকলে রোদের দৃশ্য দেখা যাবে। এটি শুধু ওয়েবসাইটের সৌন্দর্যের জন্য ব্যবহৃত হবে। আপনার লোকেশন আমরা কোথাও সংরক্ষণ করি না। অনুমতি না দিলে ঢাকার আবহাওয়া দেখানো হবে।', nav_courses:'কোর্সসমূহ', nav_features:'সুবিধা', nav_about:'আমাদের কথা', login:'লগইন', hero_title:'শেখো, অনুশীলন করো, উন্নতি করো', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'কোর্স খুঁজুন…',
        courses_h:'আমাদের কোর্স', courses_p:'যে বিষয়ে এগোতে চাও, সেটি বেছে নাও', features_h:'কেন Study Jatra?',
        f1_h:'সাজানো পাঠ', f1_p:'বিষয় ও অধ্যায় ধরে গোছানো শেখার পথ।', f2_h:'অনুশীলন', f2_p:'প্রশ্ন দিয়ে নিজেকে যাচাই করার সুযোগ।', f3_h:'অগ্রগতি', f3_p:'কোথায় দুর্বল, সেটা বুঝে এগোনোর ব্যবস্থা।',
@@ -827,7 +858,7 @@ const T = {
        g_layout:'লেআউট', set_auto:'কোর্স নিজে থেকে সরবে', sec_hero:'হিরো', sec_courses:'কোর্স', sec_features:'সুবিধা', sec_footer:'ফুটার',
        g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে ব্যাকআপ হবে।', export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
        reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে', add_course:'+ নতুন কোর্স', del:'মুছো', vis:'দেখাও', hidden:'লুকানো', new_class:'নতুন শ্রেণী', confirm_del_class:'এই শ্রেণী ও এর সব কোর্স মুছবে। নিশ্চিত?', confirm_del_course:'এই কোর্স মুছবে। নিশ্চিত?' },
-  en:{ set_wxpublic:'Show weather badge to everyone', auth_title:'Student login', auth_sub:'Welcome to Study Jatra. Log in or create a new account.', tab_in:'Log in', tab_up:'New account', g_signin:'Continue with Google', or:'or', f_name:'Your name', f_email:'Email', f_pass:'Password (min 6 characters)', forgot:'Forgot password?', auth_legal:'By continuing you agree to our terms of use and privacy policy.', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page', sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access', qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page', empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', need_login:'Log in to enrol.', verify_first:'Verify your email first (click the link in your inbox).', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', verify_sent:'Account created. A verification link has been emailed. Click it, then log in.', verify_needed:'Your email is not verified yet. Click the link in your inbox. A new link has been sent.', reset_sent:'A password reset link has been sent to your email.', err_input:'Enter an email and a password of at least 6 characters.', err_name:'Please enter your name.', err_email:'Enter your email first.', err_invalid_email:'The email is not valid.', err_cred:'Email or password is incorrect.', err_exists:'An account with this email already exists. Please log in.', err_weak:'Password is too weak. Use at least 6 characters.', err_rate:'Too many attempts. Please try again later.', err_net:'Check your internet connection.', err_generic:'Something went wrong. Please try again.',
+  en:{ flash_msg:'Welcome', set_wxpublic:'Show weather badge to everyone', auth_title:'Student login', auth_sub:'Welcome to Study Jatra. Log in or create a new account.', tab_in:'Log in', tab_up:'New account', g_signin:'Continue with Google', or:'or', f_name:'Your name', f_email:'Email', f_pass:'Password (min 6 characters)', forgot:'Forgot password?', auth_legal:'By continuing you agree to our terms of use and privacy policy.', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page', sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access', qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page', empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', need_login:'Log in to enrol.', verify_first:'Verify your email first (click the link in your inbox).', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', verify_sent:'Account created. A verification link has been emailed. Click it, then log in.', verify_needed:'Your email is not verified yet. Click the link in your inbox. A new link has been sent.', reset_sent:'A password reset link has been sent to your email.', err_input:'Enter an email and a password of at least 6 characters.', err_name:'Please enter your name.', err_email:'Enter your email first.', err_invalid_email:'The email is not valid.', err_cred:'Email or password is incorrect.', err_exists:'An account with this email already exists. Please log in.', err_weak:'Password is too weak. Use at least 6 characters.', err_rate:'Too many attempts. Please try again later.', err_net:'Check your internet connection.', err_generic:'Something went wrong. Please try again.',
   skip:'Skip', intro_tag:'Your learning journey starts today', loc_title:'See your local weather', loc_yes:'Allow', loc_no:'Show Dhaka', loc_body:'Study Jatra’s background matches the weather where you are: rain shows rain, sunshine shows sunshine. Your location is used only for this view and is never stored by us. If you say no, Dhaka’s weather is shown.', nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
        courses_h:'Our Courses', courses_p:'Pick the subject you want to move forward in', features_h:'Why Study Jatra?',
        f1_h:'Structured lessons', f1_p:'A clear learning path, organised by subject and chapter.', f2_h:'Practice', f2_p:'Test yourself with questions and build confidence.', f3_h:'Progress', f3_p:'See where you are weak and plan the next step.',
@@ -1496,6 +1527,15 @@ studentView.addEventListener('click', e => {
   if (e.target.closest('[data-soon]')) toast(T[S.lang].soon_msg);
 });
 
+/* ===== Login flash (about 1 second) ===== */
+let flashT = null;
+function playLoginFlash(done){
+  const el = $('#flash');
+  el.hidden = false;
+  clearTimeout(flashT);
+  flashT = setTimeout(() => { el.hidden = true; if (done) done(); }, motionOff() ? 150 : 1150);
+}
+
 /* ===== Intro & location consent ===== */
 let introDone = null;
 function playIntro(force, done){
@@ -1518,6 +1558,9 @@ function handleStudentLogin(u){
   if (sessionStorage.getItem('sj-intro-uid') !== u.uid){
     sessionStorage.setItem('sj-intro-uid', u.uid);
     playIntro(true, () => askLocation(u));
+  } else if (!$('#intro').hidden){
+    const prev = introDone;
+    introDone = () => { if (prev) prev(); askLocation(u); };
   } else askLocation(u);
 }
 function askLocation(u){
@@ -1537,7 +1580,7 @@ function askLocation(u){
   resize();
   applyAll();
   syncPanel();
-  playIntro(false);
+  playIntro(true);
   if (S.liveWeather) loadLive();
   else { state.source = 'demo'; state.lastDemo = 'clear-day'; updateWxText(); }
   setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
