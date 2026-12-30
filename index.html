@@ -54,7 +54,7 @@ nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-back
 .btn{border:0;cursor:pointer;padding:10px 16px;border-radius:999px;font-weight:700;font-size:.9rem;transition:transform .2s,background .2s,box-shadow .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--heading);background:var(--card);border:1px solid var(--border);backdrop-filter:blur(8px)}
 .btn:hover{transform:translateY(-1px)}
 .btn-primary{background:var(--primary);color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px var(--primary)}
-.btn-primary:hover{background:color-mix(in srgb,var(--primary) 85%,#000)}
+
 .btn-mini{padding:6px 12px;font-size:.8rem}
 .btn-icon{padding:8px;width:36px;height:36px}
 .danger{background:var(--error);color:#fff;border-color:transparent}
@@ -106,6 +106,34 @@ html[data-tilt="0"] .card{transform:none!important}
 .feat .card{cursor:default}
 .feat .card:hover{box-shadow:var(--shadow)}
 footer{border-top:1px solid var(--border);background:var(--card);backdrop-filter:blur(10px);padding:26px 0;text-align:center;font-size:.9rem;color:var(--body)}
+
+/* ---- Glass button standard: style only, sizes unchanged, follows chosen colour ---- */
+.btn,.arr{
+  --bc:var(--primary);
+  position:relative;isolation:isolate;overflow:hidden;
+  color:var(--on-primary,#fff);
+  border:1px solid color-mix(in srgb,var(--bc) 45%,#fff);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 55%,#fff) 0%,var(--bc) 48%,color-mix(in srgb,var(--bc) 72%,#000) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,0,0,.22),0 2px 0 color-mix(in srgb,var(--bc) 55%,#000),0 8px 18px -6px color-mix(in srgb,var(--bc) 75%,transparent);
+  text-shadow:0 1px 2px color-mix(in srgb,var(--bc) 40%,transparent);
+  backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);
+  transition:transform .18s ease,box-shadow .18s ease,filter .2s ease;
+}
+.btn::before,.arr::before{content:"";position:absolute;left:6%;right:6%;top:2px;height:42%;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none;z-index:-1}
+/* neutral buttons: see-through glass tinted with the chosen colour */
+.btn:not(.btn-primary):not(.danger):not(.cta):not(.g-btn),.arr{
+  color:var(--heading);text-shadow:none;
+  border-color:color-mix(in srgb,var(--primary) 45%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 8%,var(--sheet)) 0%,color-mix(in srgb,var(--primary) 24%,var(--sheet)) 100%);
+}
+.btn.danger{--bc:var(--error);color:#fff}
+.g-btn{--bc:#E8EDF7;color:#0F172A;text-shadow:none;background:linear-gradient(180deg,#fff,#EEF2F9)}
+.btn:hover,.arr:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn:active,.arr:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.28),0 3px 8px -5px color-mix(in srgb,var(--bc) 70%,transparent)}
+.arr{position:absolute;transform:translateY(-60%)}
+.arr:hover{transform:translateY(-62%)}
+.arr:active{transform:translateY(-56%)}
+.seg button.on,.auth-tabs button.on{color:var(--on-primary,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 55%,#fff),var(--primary) 48%,color-mix(in srgb,var(--primary) 72%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 0 color-mix(in srgb,var(--primary) 55%,#000),0 8px 16px -8px var(--primary)}
 
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
 #adminBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;padding:8px;border-radius:999px;background:var(--sheet);border:1px solid var(--border);box-shadow:var(--shadow);max-width:96vw;flex-wrap:wrap;justify-content:center}
@@ -1125,6 +1153,7 @@ function applyAll(){
   root.dataset.tilt = S.tilt ? '1' : '0';
   root.dataset.motion = motionOff() ? 'off' : 'on';
   root.style.setProperty('--primary', S.primary);
+  root.style.setProperty('--on-primary', lum(S.primary) > 0.6 ? '#0F172A' : '#FFFFFF');
   root.style.setProperty('--secondary', S.secondary);
   root.style.setProperty('--accent', S.accent);
   root.style.setProperty('--radius', S.radius + 'px');
