@@ -483,7 +483,10 @@ body.is-admin .hero{padding-top:104px}
 </div>
 
 <div id="adminBar" hidden>
-  <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
+  <button class="btn btn-mini" id="amEdit" data-m="edit" type="button">এডিট মোড</button>
+  <button class="btn btn-mini" id="amPublic" data-m="public" type="button">পাবলিক পেজ</button>
+  <button class="btn btn-mini" id="amStudent" data-m="student" type="button">স্টুডেন্ট ভিউ</button>
+  <button class="btn btn-primary btn-mini" id="editToggle" type="button" hidden>এডিট মোড: বন্ধ</button>
   <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
   <button class="btn btn-mini" id="addQBtn" type="button">+ প্রশ্ন</button>
   <button class="btn btn-mini" id="adminLogout" type="button" data-k="logout">লগআউট</button>
@@ -1442,6 +1445,27 @@ $('#gearBtn').addEventListener('click', () => togglePanel(true));
 $('#panelClose').addEventListener('click', () => togglePanel(false));
 function togglePanel(open){ $('#panel').classList.toggle('open', open); $('#gearBtn').setAttribute('aria-expanded', open); }
 
+/* ===== Admin modes: এডিট | পাবলিক পেজ | স্টুডেন্ট ভিউ ===== */
+function adminMode(){ return viewMode === 'student' ? 'student' : (editMode ? 'edit' : 'public'); }
+function markAdminMode(){
+  const m = isAdmin ? adminMode() : '';
+  ['amEdit','amPublic','amStudent'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.toggle('btn-primary', b.dataset.m === m);
+  });
+}
+function setAdminMode(m){
+  if (!isAdmin) return;
+  editMode = (m === 'edit');
+  setView(m === 'student' ? 'student' : 'site');
+  applyAll();
+  markAdminMode();
+}
+['amEdit','amPublic','amStudent'].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener('click', () => setAdminMode(b.dataset.m));
+});
+
 /* ===== Login button & views ===== */
 $('#loginBtn').addEventListener('click', () => {
   const m = $('#loginBtn').dataset.mode;
@@ -1457,6 +1481,7 @@ function updateAuthUI(){
   $('#adminBar').hidden = !isAdmin;
   $('#editToggle').textContent = (l === 'bn' ? 'এডিট মোড: ' : 'Edit mode: ') + (editMode ? (l === 'bn' ? 'চালু' : 'On') : (l === 'bn' ? 'বন্ধ' : 'Off'));
   $('#editToggle').classList.toggle('btn-primary', editMode);
+  markAdminMode();
 }
 function setView(v){
   viewMode = v;
