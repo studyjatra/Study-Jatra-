@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "features": {
+    "courses": true
+  },
+  "streams": [
+    { "id": "science", "bn": "বিজ্ঞান", "en": "Science" },
+    { "id": "humanities", "bn": "মানবিক", "en": "Humanities" },
+    { "id": "business", "bn": "ব্যবসায় শিক্ষা", "en": "Business Studies" }
+  ],
+  "classes": [
+    { "id": "c5", "bn": "পঞ্চম শ্রেণি", "en": "Class 5", "streams": [] },
+    { "id": "c6", "bn": "ষষ্ঠ শ্রেণি", "en": "Class 6", "streams": [] },
+    { "id": "c7", "bn": "সপ্তম শ্রেণি", "en": "Class 7", "streams": [] },
+    { "id": "c8", "bn": "অষ্টম শ্রেণি", "en": "Class 8", "streams": [] },
+    { "id": "c9", "bn": "নবম শ্রেণি", "en": "Class 9", "streams": ["science", "humanities", "business"] },
+    { "id": "c10", "bn": "দশম শ্রেণি", "en": "Class 10", "streams": ["science", "humanities", "business"] },
+    { "id": "hsc", "bn": "HSC", "en": "HSC", "streams": ["science", "humanities", "business"] },
+    { "id": "int1", "bn": "ইন্টার ১ম বর্ষ", "en": "Intermediate 1st Year", "streams": ["science", "humanities", "business"] },
+    { "id": "int2", "bn": "ইন্টার ২য় বর্ষ", "en": "Intermediate 2nd Year", "streams": ["science", "humanities", "business"] }
+  ],
+  "subjects": [
+    { "id": "bangla", "bn": "বাংলা", "en": "Bangla", "color": "#B91C1C", "papers": ["১ম পত্র", "২য় পত্র"] },
+    { "id": "english", "bn": "ইংরেজি", "en": "English", "color": "#1D4ED8", "papers": ["১ম পত্র", "২য় পত্র"] },
+    { "id": "math", "bn": "গণিত", "en": "Mathematics", "color": "#0F766E", "papers": [] },
+    { "id": "science-general", "bn": "সাধারণ বিজ্ঞান", "en": "General Science", "color": "#7C3AED", "papers": [] },
+    { "id": "physics", "bn": "পদার্থবিজ্ঞান", "en": "Physics", "color": "#4338CA", "papers": [] },
+    { "id": "chemistry", "bn": "রসায়ন", "en": "Chemistry", "color": "#B45309", "papers": [] },
+    { "id": "biology", "bn": "জীববিজ্ঞান", "en": "Biology", "color": "#15803D", "papers": [] },
+    { "id": "accounting", "bn": "হিসাববিজ্ঞান", "en": "Accounting", "color": "#0E7490", "papers": [] },
+    { "id": "ict", "bn": "তথ্য ও যোগাযোগ প্রযুক্তি", "en": "ICT", "color": "#C2410C", "papers": [] }
+  ],
+  "chapters": [],
+  "courses": [
+    {
+      "id": "ielts-basics",
+      "bn": "IELTS বেসিক",
+      "en": "IELTS Basics",
+      "price": 0,
+      "status": "coming_soon",
+      "desc_bn": "এই কোর্সটি শীঘ্রই আসছে।",
+      "desc_en": "This course is coming soon."
+    }
+  ]
+}

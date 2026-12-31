@@ -1,37 +1,40 @@
-/* sw.js — Study Jatra offline shell.
-   Network-first for same-origin files: always fresh when online, cached copy when offline.
-   Firebase, Google and CDN requests are never cached (they are cross-origin). */
-var CACHE = 'sj-shell-v1';
-var SHELL = ['./', './index.html', './manifest.json', './icon-512.png'];
+/* Study Jatra v2 — Service Worker
+   Network-first; শেষ সফল উত্তর cache-এ রাখে, অফলাইনে সেখান থেকে দেখায়।
+   পরিবর্তন: নিচের CACHE_NAME বদলালে পুরোনো cache মুছে যাবে। */
+const CACHE_NAME = 'sj-v2-cache-1';
+const SHELL = ['./', './index.html', './assets/css/style.css', './assets/js/app.js', './data/content.json', './icon.svg'];
 
-self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((c) => c.addAll(SHELL)).catch(() => {})
+  );
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    caches.keys()
-      .then(function (keys) { return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })
-      .then(function () { return self.clients.claim(); })
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', function (e) {
-  var req = e.request;
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
   if (req.method !== 'GET') return;
-  var url = new URL(req.url);
+  const url = new URL(req.url);
+  // অন্য Domain (Font, CDN) এ হস্তক্ষেপ করব না
   if (url.origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req).then(function (res) {
-      if (res.ok) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(req).then(function (hit) {
-        return hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error());
-      });
-    })
+
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
   );
 });

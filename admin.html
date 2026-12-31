@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Study Jatra — Admin</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="admin-page">
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">
+        <img class="logo" src="icon.svg" alt="" width="40" height="40">
+        <span class="brand-text"><b>Admin</b><small>Study Jatra</small></span>
+      </a>
+      <div class="actions">
+        <button class="btn sm" id="dl" type="button">content.json ডাউনলোড</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap admin">
+    <div class="notice" role="alert">
+      <b>সতর্কতা:</b> এই পাতায় এখনো নিরাপদ লগইন নেই। শুধু নিজের কম্পিউটারে ব্যবহার করুন এবং এই লিংক কোথাও শেয়ার করবেন না।
+    </div>
+
+    <section class="card">
+      <h2>১. Feature Control</h2>
+      <label class="check"><input type="checkbox" id="feat-courses"> কোর্স বিভাগ চালু থাকবে</label>
+    </section>
+
+    <section class="card">
+      <h2>২. বিষয় যোগ (একটি)</h2>
+      <form id="f-subject" class="form">
+        <label>বাংলা নাম <input name="bn" required></label>
+        <label>English name <input name="en"></label>
+        <label>রং <input name="color" type="color" value="#1D4ED8"></label>
+        <label>পত্র (কমা দিয়ে, ঐচ্ছিক) <input name="papers" placeholder="১ম পত্র, ২য় পত্র"></label>
+        <button class="btn" type="submit">বিষয় যোগ করো</button>
+      </form>
+      <ul id="l-subjects" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>৩. বিভাগ যোগ (একটি)</h2>
+      <p class="muted">যেমন: বিজ্ঞান, মানবিক, ব্যবসায় শিক্ষা। এরপর নিচে শ্রেণিভিত্তিক বিভাগ ঠিক করুন।</p>
+      <form id="f-stream" class="form">
+        <label>বাংলা নাম <input name="bn" required></label>
+        <label>English name <input name="en"></label>
+        <button class="btn" type="submit">বিভাগ যোগ করো</button>
+      </form>
+      <ul id="l-streams" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>৪. কোন শ্রেণিতে কোন বিভাগ</h2>
+      <p class="muted">যে শ্রেণিতে বিভাগ নেই (যেমন পঞ্চম–অষ্টম), সেখানে কিছু টিক দেবেন না।</p>
+      <div id="matrix" class="matrix"></div>
+    </section>
+
+    <section class="card">
+      <h2>৫. অধ্যায় / PDF যোগ (একটি)</h2>
+      <form id="f-chapter" class="form">
+        <label>বিষয <select name="subject" id="chap-subject"></select></label>
+        <label>পত্র <select name="paper" id="chap-paper"></select></label>
+        <label>শ্রেণি <select name="class" id="chap-class"></select></label>
+        <label>বিভাগ <select name="stream" id="chap-stream"></select></label>
+        <label>অধ্যায়ের নাম (বাংলা) <input name="bn" required></label>
+        <label>Chapter name (English) <input name="en"></label>
+        <label>PDF লিংক <input name="pdf" type="url" placeholder="https://..."></label>
+        <label>ক্রম নম্বর <input name="order" type="number" min="0" value="0"></label>
+        <button class="btn" type="submit">অধ্যায় যোগ করো</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>৬. অনেক অধ্যায় একসাথে (CSV)</h2>
+      <p class="muted">
+        প্রথমে নমুনা ফাইল নামিয়ে নিন, তাতে তথ্য লিখুন, তারপর ফাইলটি বেছে নিন অথবা নিচের বক্সে পেস্ট করুন।
+        কোনো সারি ভুল হলে কোনোটিই যোগ হবে না। প্রথমে ভুলগুলো ঠিক করুন।
+      </p>
+      <div class="form">
+        <label>CSV ফাইল বাছাই <input type="file" id="csv-file" accept=".csv,text/csv"></label>
+        <button class="btn ghost sm" type="button" id="csv-template">নমুনা CSV ডাউনলোড</button>
+      </div>
+      <label class="stack">CSV লেখা
+        <textarea id="csv-text" rows="7" placeholder="subject,paper,class,stream,bn,en,pdf,order"></textarea>
+      </label>
+      <div class="actions-row">
+        <button class="btn" type="button" id="csv-run">যাচাই করে যোগ করো</button>
+        <button class="btn ghost" type="button" id="csv-clear">খালি করো</button>
+      </div>
+      <div id="csv-report" class="report" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>৭. কোর্স যোগ (একটি)</h2>
+      <form id="f-course" class="form">
+        <label>কোর্সের নাম (বাংলা) <input name="bn" required></label>
+        <label>Course name (English) <input name="en"></label>
+        <label>দাম (০ = বিনামূল্যে) <input name="price" type="number" min="0" value="0"></label>
+        <label>অবস্থা
+          <select name="status">
+            <option value="coming_soon">শীঘ্রই আসছে</option>
+            <option value="open">খোলা</option>
+            <option value="closed">বন্ধ</option>
+          </select>
+        </label>
+        <label>বিবরণ (বাংলা) <textarea name="desc_bn"></textarea></label>
+        <label>Description (English) <textarea name="desc_en"></textarea></label>
+        <button class="btn" type="submit">কোর্স যোগ করো</button>
+      </form>
+      <ul id="l-courses" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>৮. অধ্যায়ের তালিকা</h2>
+      <ul id="l-chapters" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>৯. সব তথ্য একসাথে (JSON)</h2>
+      <p class="muted">
+        <b>content.json ডাউনলোড</b> চাপলে পুরো তথ্য একটি ফাইলে পাবেন। GitHub-এ <b>v2/data/content.json</b> হিসেবে Replace করে Commit করুন।
+        আগের ফাইল আবার যোগ করতে <b>Import</b> ব্যবহার করুন।
+      </p>
+      <label class="btn ghost">
+        content.json Import
+        <input type="file" id="imp" accept=".json,application/json" hidden>
+      </label>
+    </section>
+  </main>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
