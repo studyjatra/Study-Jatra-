@@ -377,6 +377,10 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 body.is-admin .hero{padding-top:104px}
 </style>
 <style id="userCss"></style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1E3A8A">
 </head>
 <body data-lang="bn">
 
@@ -1861,5 +1865,6 @@ addEventListener('keydown', e => {
   setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
 })();
 </script>
+<script defer src="sj-pwa.js"></script>
 </body>
 </html>
