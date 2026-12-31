@@ -142,10 +142,16 @@ html[data-sky="dark"] h1,html[data-sky="dark"] .sec-h h2{color:#F8FAFC;text-shad
 html[data-sky="dark"] .tagline{color:#E2E8F0;text-shadow:0 2px 12px rgba(0,0,0,.4)}
 html[data-sky="dark"] .sec-h p{color:#CBD5E1;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 /* admin bar sits under the top bar so it never overlaps bottom controls */
-#adminBar{top:74px;bottom:auto}
 /* intro shows only when the real video file is available */
 #intro:not(.use-video) .scene{display:none}
 #intro:not(.use-video) .intro-logo{display:none}
+.pf{display:grid;gap:10px;margin-top:14px}
+.pf label{display:grid;gap:4px;font-size:.82rem;font-weight:700;color:var(--heading)}
+.pf select,.pf input,.pf textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--sheet);color:var(--heading);font:inherit;min-height:0}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--field);color:var(--heading);font:inherit;font-weight:600;cursor:pointer}
+.opt.ok{background:#DCFCE7;border-color:#16A34A;color:#14532D}
+.opt.bad{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+.qrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.88rem}
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
 #adminBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;padding:8px;border-radius:999px;background:var(--sheet);border:1px solid var(--border);box-shadow:var(--shadow);max-width:96vw;flex-wrap:wrap;justify-content:center}
 #saveStatus{font-size:.78rem;font-weight:600;color:var(--body);padding:0 8px}
@@ -366,6 +372,9 @@ html[data-motion="off"] #intro *{animation:none!important}
   .row-scroll .card{width:230px;flex-basis:230px}
 }
 html[data-motion="off"] *{transition:none!important;animation:none!important}
+#adminBar{top:74px;bottom:auto;left:8px;right:8px;transform:none;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);border-radius:18px;padding:6px;gap:6px}
+.sim{z-index:96}
+body.is-admin .hero{padding-top:104px}
 </style>
 <style id="userCss"></style>
 </head>
@@ -378,7 +387,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   <div class="wrap nav-in">
     <a class="brand" href="#">
       <span class="logo">SJ</span>
-      <span><span>স্টাডি যাত্রা</span><small>Study Jatra</small></span>
+      <span><span>স্টাডি যাত্রা <sup style="font-size:.65rem;opacity:.7">v12</sup></span><small>Study Jatra</small></span>
     </a>
     <div class="links">
       <a href="#courses" data-navsec="courses" data-k="nav_courses">কোর্সসমূহ</a>
@@ -403,6 +412,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       <h1 data-k="hero_title" data-edit="hero_title">শেখো, অনুশীলন করো, উন্নতি করো</h1>
       <p class="tagline" data-k="hero_sub" data-edit="hero_sub">Learn • Practice • Improve • Succeed</p>
       <div class="search"><input id="q" type="search" data-ph="search_ph" placeholder="কোর্স খুঁজুন…" aria-label="Search courses" /></div>
+      <div style="margin-top:18px"><button class="btn btn-primary" id="practiceBtn" type="button">প্র্যাকটিস করো</button></div>
     </div>
   </header>
 
@@ -443,7 +453,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
     <div class="sec-h"><h2 data-k="sv_quick">দ্রুত প্রবেশ</h2></div>
     <div class="quick">
       <button class="card qk" type="button" data-go="courses"><strong data-k="qk_courses">কোর্স ব্রাউজ করো</strong><small data-k="qk_courses_s">সব কোর্স দেখো ও ভর্তি হও</small></button>
-      <button class="card qk" type="button" data-soon="exam"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_exam">পরীক্ষা</strong><small data-k="qk_exam_s">MCQ ও CQ পরীক্ষা</small></button>
+      <button class="card qk" type="button" id="qkPractice"><strong data-k="qk_exam">পরীক্ষা</strong><small data-k="qk_exam_s">MCQ ও CQ পরীক্ষা</small></button>
       <button class="card qk" type="button" data-soon="assign"><span class="soon-tag" data-k="soon">শীঘ্রই</span><strong data-k="qk_assign">অ্যাসাইনমেন্ট</strong><small data-k="qk_assign_s">বাড়ির কাজ জমা দাও</small></button>
       <button class="card qk" type="button" data-go="site"><strong data-k="qk_site">ওয়েবসাইট দেখো</strong><small data-k="qk_site_s">হোম পেজে ফিরে যাও</small></button>
     </div>
@@ -471,6 +481,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 <div id="adminBar" hidden>
   <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
   <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
+  <button class="btn btn-mini" id="addQBtn" type="button">+ প্রশ্ন</button>
   <button class="btn btn-mini" id="adminLogout" type="button" data-k="logout">লগআউট</button>
   <span id="saveStatus"></span>
 </div>
@@ -739,13 +750,23 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </div>
 
+<div class="modal" id="pModal" role="dialog" aria-modal="true" aria-label="প্র্যাকটিস">
+  <div class="sheet">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between">
+      <div style="display:flex;gap:8px"><button class="btn btn-mini btn-primary" type="button" data-p="tab-play">প্র্যাকটিস</button><button class="btn btn-mini admin-only" type="button" data-p="tab-add">প্রশ্ন যোগ</button></div>
+      <button class="btn btn-mini" type="button" data-p="close">বন্ধ</button>
+    </div>
+    <div id="pBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== Firebase ===== */
 const firebaseConfig = {
@@ -888,6 +909,7 @@ onAuthStateChanged(auth, u => {
   applyAll(); syncPanel();
   if (isAdmin) setStatus('অ্যাডমিন হিসেবে লগইন আছো');
   watchEnrollments(currentUser);
+  qWatch();
   if (currentUser){
     if (!isAdmin) ensureUserDoc(currentUser);
     handleStudentLogin(currentUser);
@@ -929,7 +951,7 @@ const T = {
        verify_sent:'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে লগইন করো।', verify_needed:'ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সের লিংকে ক্লিক করো। নতুন লিংক পাঠানো হয়েছে।', reset_sent:'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।',
        show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
        sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
-       qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
+       qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'প্র্যাকটিস', qk_exam_s:'MCQ অনুশীলন করো', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
        empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।' },
   en:{ nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
        courses_h:'Our Courses', courses_p:'Pick the subject you want to move forward in', features_h:'Why Study Jatra?',
@@ -955,7 +977,7 @@ const T = {
        verify_sent:'Account created. A verification link has been emailed. Click it, then log in.', verify_needed:'Your email is not verified yet. Click the link in your inbox. A new link has been sent.', reset_sent:'A password reset link has been sent to your email.',
        show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
        sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
-       qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
+       qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Practice', qk_exam_s:'Practise MCQs', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
        empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.' }
 };
 const L = () => T[S.lang];
@@ -1698,6 +1720,121 @@ function askLocation(u){
   $('#locYes').onclick = () => { localStorage.setItem(key, 'yes'); modal.classList.remove('open'); loadLive(); };
   $('#locNo').onclick = () => { localStorage.setItem(key, 'no'); modal.classList.remove('open'); loadLive(); };
 }
+
+/* ===== Practice question bank (questions collection, src == 'sj2') ===== */
+let QS = [], qUnsub = null, run = null, qEdit = null, pTab = 'play';
+let qForm = {cls:'', subject:''};
+function qWatch(){
+  if (qUnsub){ qUnsub(); qUnsub = null; }
+  QS = [];
+  if (!currentUser) return;
+  qUnsub = onSnapshot(query(collection(db, 'questions'), where('src', '==', 'sj2')),
+    s => {
+      QS = s.docs.map(d => ({...d.data(), id:d.id})).filter(x => !x.archived);
+      if (!$('#pModal').classList.contains('open') || run) return;
+      if (pTab === 'play') pShow('play'); else qList();
+    },
+    e => toast('প্রশ্ন লোড হয়নি: ' + (e.code || e.message)));
+}
+function openPractice(tab){
+  if (!currentUser){ openAuth('in'); return; }
+  run = null; qEdit = null;
+  $('#pModal').classList.add('open');
+  pShow(tab);
+}
+const clsOpts = sel => S.classes.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.bn)}</option>`).join('');
+const subjectsOf = cls => [...new Set(QS.filter(q => q.cls === cls).map(q => q.subject))];
+function pShow(tab){
+  pTab = (tab === 'add' && isAdmin) ? 'add' : 'play';
+  const body = $('#pBody');
+  if (pTab === 'play'){
+    const first = S.classes.find(c => subjectsOf(c.id).length) || S.classes[0];
+    const cls = first ? first.id : '';
+    body.innerHTML = `<div class="pf"><label>শ্রেণী<select id="pCls">${clsOpts(cls)}</select></label><label>বিষয়<select id="pSub"></select></label><button class="btn btn-primary" type="button" data-p="start">শুরু করো</button><p id="pInfo" class="hint"></p></div>`;
+    pSubjects();
+    return;
+  }
+  const cls = qForm.cls || (S.classes[0] && S.classes[0].id) || '';
+  body.innerHTML = `<div class="pf">
+    <label>শ্রেণী<select id="qCls">${clsOpts(cls)}</select></label>
+    <label>বিষয়<input id="qSub" list="qSubs" value="${esc(qForm.subject)}" placeholder="যেমন: বাংলা ১ম পত্র"><datalist id="qSubs"></datalist></label>
+    <label>প্রশ্ন<textarea id="qText" rows="3"></textarea></label>
+    ${['ক','খ','গ','ঘ'].map((k, i) => `<label>অপশন ${k}<input id="qO${i}"></label>`).join('')}
+    <label>সঠিক উত্তর<select id="qAns"><option value="0">ক</option><option value="1">খ</option><option value="2">গ</option><option value="3">ঘ</option></select></label>
+    <label>ব্যাখ্যা (ঐচ্ছিক)<input id="qExp"></label>
+    <button class="btn btn-primary" type="button" data-p="save">প্রশ্ন সেভ করো</button>
+    <div id="qList"></div></div>`;
+  qList();
+}
+function pSubjects(){
+  const subs = subjectsOf($('#pCls').value);
+  $('#pSub').innerHTML = subs.map(s => `<option>${esc(s)}</option>`).join('');
+  $('#pInfo').textContent = subs.length ? '' : 'এই শ্রেণীতে এখনো কোনো প্রশ্ন নেই।';
+}
+function qList(){
+  if (!$('#qList')) return;
+  const cls = $('#qCls').value;
+  $('#qSubs').innerHTML = subjectsOf(cls).map(s => `<option value="${esc(s)}">`).join('');
+  const list = QS.filter(q => q.cls === cls);
+  $('#qList').innerHTML = `<p class="hint">এই শ্রেণীতে প্রশ্ন: ${list.length}টি</p>` + list.map(q => `<div class="qrow"><span>${esc(q.subject)}: ${esc(q.q)}</span><span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-p="edit" data-id="${esc(q.id)}">এডিট</button><button class="btn btn-mini danger" type="button" data-p="hide" data-id="${esc(q.id)}">সরাও</button></span></div>`).join('');
+}
+function qError(e){ console.warn(e); toast(e.code === 'permission-denied' ? 'অনুমতি নেই: users ডকুমেন্টে role = admin আছে কিনা দেখো' : 'সেভ হয়নি: ' + (e.code || e.message)); }
+async function qSave(){
+  const data = {src:'sj2', cls:$('#qCls').value, subject:$('#qSub').value.trim(), q:$('#qText').value.trim(), opts:[0,1,2,3].map(i => $('#qO' + i).value.trim()), ans:Number($('#qAns').value), exp:$('#qExp').value.trim(), archived:false};
+  if (!data.subject || !data.q || data.opts.some(o => !o)) return toast('বিষয়, প্রশ্ন ও চারটি অপশনই লেখো');
+  qForm = {cls:data.cls, subject:data.subject};
+  const btn = $('#pBody [data-p="save"]'); btn.disabled = true;
+  try{
+    if (qEdit) await updateDoc(doc(db, 'questions', qEdit), data);
+    else await addDoc(collection(db, 'questions'), {...data, createdAt:new Date().toISOString()});
+    qEdit = null; toast('প্রশ্ন সেভ হয়েছে'); pShow('add');
+  } catch(e){ btn.disabled = false; qError(e); }
+}
+function showQ(){
+  const body = $('#pBody');
+  if (run.i >= run.list.length){
+    body.innerHTML = `<div class="pf"><h3>ফলাফল: ${run.score} / ${run.list.length}</h3><button class="btn btn-primary" type="button" data-p="tab-play">আবার করো</button></div>`;
+    run = null; return;
+  }
+  const q = run.list[run.i]; run.done = false;
+  body.innerHTML = `<div class="pf"><p class="hint">প্রশ্ন ${run.i + 1} / ${run.list.length}</p><h3>${esc(q.q)}</h3>${q.opts.map((o, i) => `<button class="opt" type="button" data-p="pick" data-i="${i}">${esc(o)}</button>`).join('')}<p id="pExp" class="hint"></p><button class="btn btn-primary" type="button" data-p="next" hidden>পরের প্রশ্ন</button></div>`;
+}
+$('#pModal').addEventListener('click', e => {
+  if (e.target.id === 'pModal'){ $('#pModal').classList.remove('open'); run = null; return; }
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const a = b.dataset.p;
+  if (a === 'close'){ $('#pModal').classList.remove('open'); run = null; }
+  else if (a === 'tab-play'){ run = null; pShow('play'); }
+  else if (a === 'tab-add'){ run = null; qEdit = null; pShow('add'); }
+  else if (a === 'save') qSave();
+  else if (a === 'edit'){
+    const q = QS.find(x => x.id === b.dataset.id); if (!q) return;
+    qEdit = q.id; $('#qSub').value = q.subject; $('#qText').value = q.q; q.opts.forEach((o, i) => $('#qO' + i).value = o); $('#qAns').value = String(q.ans); $('#qExp').value = q.exp || '';
+    $('#pModal').scrollTo({top:0});
+  }
+  else if (a === 'hide'){ if (confirm('প্রশ্নটি সরাবে?')) updateDoc(doc(db, 'questions', b.dataset.id), {archived:true}).catch(qError); }
+  else if (a === 'start'){
+    const list = QS.filter(q => q.cls === $('#pCls').value && q.subject === $('#pSub').value).sort(() => Math.random() - .5);
+    if (!list.length) return toast('কোনো প্রশ্ন নেই');
+    run = {list, i:0, score:0, done:false}; showQ();
+  }
+  else if (a === 'pick' && run && !run.done){
+    run.done = true;
+    const q = run.list[run.i], i = Number(b.dataset.i);
+    if (i === q.ans) run.score++; else b.classList.add('bad');
+    $(`#pBody .opt[data-i="${q.ans}"]`).classList.add('ok');
+    $('#pExp').textContent = q.exp || '';
+    $('#pBody [data-p="next"]').hidden = false;
+  }
+  else if (a === 'next' && run){ run.i++; showQ(); }
+});
+$('#pModal').addEventListener('change', e => {
+  if (e.target.id === 'pCls') pSubjects();
+  if (e.target.id === 'qCls') qList();
+});
+$('#practiceBtn').addEventListener('click', () => openPractice('play'));
+$('#qkPractice').addEventListener('click', () => openPractice('play'));
+$('#addQBtn').addEventListener('click', () => openPractice('add'));
 
 /* ===== Toast & keys ===== */
 let tt;
