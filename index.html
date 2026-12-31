@@ -1,47 +1,452 @@
 <!doctype html>
 <html lang="bn" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Study Jatra — স্টাডি যাত্রা</title>
-  <meta name="description" content="Study Jatra — নবম থেকে HSC ও ইন্টারমিডিয়েট পর্যন্ত বিষয়, পত্র, বিভাগ ও অধ্যায়ভিত্তিক শিক্ষা উপকরণ। বাংলা ও English।">
-  <meta name="theme-color" content="#1E3A8A">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Jatra — স্টাডি যাত্রা</title>
+<meta name="description" content="Study Jatra — নবম থেকে HSC ও ইন্টারমিডিয়েট পর্যন্ত বিষয়, পত্র, বিভাগ ও অধ্যায়ভিত্তিক শিক্ষা উপকরণ। বাংলা ও English।">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E3A8A; --ink-hover:#1E40AF; --teal:#0F766E; --marigold:#F4B000;
+  --bg:#F5F7FB; --card:#FFFFFF; --heading:#0F172A; --text:#334155; --muted:#64748B; --border:#E2E8F0;
+  --success:#15803D; --warning:#B45309; --error:#B91C1C;
+  --success-bg:#DCFCE7; --warning-bg:#FEF3C7; --error-bg:#FEE2E2;
+  --radius-lg:20px; --radius:14px; --radius-sm:10px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06); --shadow:0 8px 24px rgba(15,23,42,.08); --shadow-hover:0 16px 36px rgba(15,23,42,.14);
+  --fs-sm:.875rem; --fs-lg:1.125rem; --fs-xl:1.5rem; --fs-2xl:1.875rem;
+  --font-body:'Hind Siliguri',system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --ink:#7AA2FF; --ink-hover:#A5C0FF; --teal:#2DD4BF; --marigold:#FCD34D;
+  --bg:#0B1220; --card:#131C2E; --heading:#F1F5F9; --text:#CBD5E1; --muted:#94A3B8; --border:#24314A;
+  --success-bg:#14532D; --warning-bg:#78350F; --error-bg:#7F1D1D;
+  --shadow:0 8px 24px rgba(0,0,0,.35); --shadow-hover:0 16px 36px rgba(0,0,0,.5); color-scheme:dark;
+}
+html[lang="en"]{--font-body:'Manrope','Hind Siliguri',system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:1rem;line-height:1.65;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{color:var(--heading);line-height:1.3;margin:0 0 .5rem;font-weight:700}
+h3{font-size:var(--fs-lg)}
+p{margin:0 0 .75rem;max-width:70ch}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted);font-size:var(--fs-sm)}
+.page-title{font-size:var(--fs-2xl);margin:8px 0 20px}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-family:'Manrope',sans-serif;font-weight:800;font-size:15px;background:linear-gradient(135deg,var(--ink),var(--teal));box-shadow:var(--shadow-sm)}
+.brand-text b{display:block;color:var(--heading);font-family:'Manrope',sans-serif;font-size:16px;line-height:1.2}
+.brand-text small{display:block;color:var(--muted);font-size:12px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{padding:8px 14px;border-radius:var(--radius-sm);font-weight:600;color:var(--text);transition:background .2s,color .2s}
+.nav-links a:hover{background:var(--bg);color:var(--heading)}
+.nav-links a.active{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
+.actions{margin-left:auto;display:flex;gap:8px}
+.icon-btn{border:1px solid var(--border);background:var(--card);color:var(--heading);padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;font-weight:600;font-size:var(--fs-sm)}
+.icon-btn:hover{border-color:var(--ink)}
+
+/* Main */
+.main{padding-top:28px;padding-bottom:48px;min-height:72vh;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+
+/* Journey */
+.journey{margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
+.journey::-webkit-scrollbar{display:none}
+.journey ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.journey li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.journey li+li::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--border);margin-right:2px}
+.step{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;font-size:var(--fs-sm);font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--border);transition:color .2s,border-color .2s}
+a.step:hover{color:var(--ink);border-color:var(--ink)}
+.step-no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--border);color:var(--text)}
+.step.current{color:var(--heading);border-color:var(--ink)}
+.step.current .step-no{background:var(--ink);color:#fff}
+.step.current .step-txt{color:var(--heading)}
+
+/* Cards */
+.card{display:block;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:22px;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:color-mix(in srgb,var(--c,var(--ink)) 40%,var(--border))}
+.subject-card{position:relative;overflow:hidden}
+.subject-card::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c,var(--ink))}
+.tile{width:56px;height:56px;border-radius:16px;margin-bottom:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;background:var(--c,var(--ink));box-shadow:0 8px 18px color-mix(in srgb,var(--c,var(--ink)) 35%,transparent)}
+.card-sub{font-size:var(--fs-sm);color:var(--muted);margin:4px 0 0}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.choice h3{margin:0}
+.arrow{color:var(--muted);font-size:20px;line-height:1}
+.chapters{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.chapter{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px}
+.chapter-name{font-weight:600;color:var(--heading)}
+.detail h1{font-size:var(--fs-xl)}
+.detail .tag{margin-bottom:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--border);color:var(--text)}
+.tag.open{background:var(--success-bg);color:var(--success)}
+.tag.coming_soon{background:var(--warning-bg);color:var(--warning)}
+.tag.closed{background:var(--error-bg);color:var(--error)}
+.price{font-family:'Manrope',sans-serif;font-weight:700;color:var(--heading)}
+.empty{text-align:center;padding:56px 20px;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:var(--radius-lg)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;border:0;border-radius:var(--radius-sm);padding:11px 20px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .2s,transform .15s}
+.btn:hover{background:var(--ink-hover)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.sm{padding:7px 14px;font-size:var(--fs-sm)}
+
+/* Bottom nav: only inside installed app / app-like mode */
+.bottom-nav{display:none}
+.is-app .nav-links{display:none}
+.is-app .main{padding-bottom:104px}
+.is-app .bottom-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:60;background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.is-app .bottom-nav a,.is-app .bottom-nav button{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:var(--radius-sm);font-size:var(--fs-sm);font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer}
+.is-app .bottom-nav a.active{color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,transparent)}
+
+@media (max-width:720px){
+  .wrap{padding:0 16px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .card{padding:18px}
+  .brand-text small{display:none}
+  .bar{gap:12px}
+  .actions .icon-btn{padding:7px 10px}
+  .page-title{font-size:var(--fs-xl)}
+}
+@media (max-width:380px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}a.card:hover,a.card:focus-visible{transform:none}}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap bar">
-      <a class="brand" href="#/subjects" aria-label="Study Jatra হোম">
-        <img class="logo" src="icon.svg" alt="" width="40" height="40">
-        <span class="brand-text"><b>Study Jatra</b><small>স্টাডি যাত্রা</small></span>
-      </a>
-      <nav class="nav-links" aria-label="প্রধান মেনু">
-        <a data-nav="subjects" href="#/subjects" data-i18n="subjects">বিষয়</a>
-        <a data-nav="courses" href="#/courses" data-i18n="courses">কোর্স</a>
-      </nav>
-      <div class="actions">
-        <button class="icon-btn js-lang" type="button" data-i18n="lang">EN</button>
-        <button class="icon-btn js-theme" type="button" data-i18n="theme">থিম</button>
-      </div>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="#/subjects" aria-label="Study Jatra হোম">
+      <span class="logo" aria-hidden="true">SJ</span>
+      <span class="brand-text"><b>Study Jatra</b><small>স্টাডি যাত্রা</small></span>
+    </a>
+    <nav class="nav-links" aria-label="প্রধান মেনু">
+      <a data-nav="subjects" href="#/subjects" data-i18n="subjects">বিষয়</a>
+      <a data-nav="courses" href="#/courses" data-i18n="courses">কোর্স</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn js-lang" type="button" data-i18n="lang">EN</button>
+      <button class="icon-btn js-theme" type="button" data-i18n="theme">থিম</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="wrap main" id="app" tabindex="-1">
-    <div class="empty">লোড হচ্ছে…</div>
-  </main>
+<main class="wrap main" id="app" tabindex="-1"><div class="empty">লোড হচ্ছে…</div></main>
 
-  <!-- নিচের মেনু শুধু ইনস্টল করা অ্যাপে দেখাবে (CSS: .is-app) -->
-  <nav class="bottom-nav" aria-label="অ্যাপ মেনু">
-    <a data-nav="subjects" href="#/subjects"><span data-i18n="subjects">বিষয়</span></a>
-    <a data-nav="courses" href="#/courses"><span data-i18n="courses">কোর্স</span></a>
-    <button class="js-theme" type="button" data-i18n="theme">থিম</button>
-  </nav>
+<nav class="bottom-nav" aria-label="অ্যাপ মেনু">
+  <a data-nav="subjects" href="#/subjects"><span data-i18n="subjects">বিষয়</span></a>
+  <a data-nav="courses" href="#/courses"><span data-i18n="courses">কোর্স</span></a>
+  <button class="js-theme" type="button" data-i18n="theme">থিম</button>
+</nav>
 
-  <script src="assets/js/app.js"></script>
+<!-- সব তথ্য এখানে। Admin থেকে এই অংশ বদলায়। -->
+<script id="sj-data" type="application/json">
+{
+  "version": 3,
+  "features": { "courses": true },
+  "streams": [
+    { "id": "science", "bn": "বিজ্ঞান", "en": "Science" },
+    { "id": "humanities", "bn": "মানবিক", "en": "Humanities" },
+    { "id": "business", "bn": "ব্যবসায় শিক্ষা", "en": "Business Studies" }
+  ],
+  "classes": [
+    { "id": "c5", "bn": "পঞ্চম শ্রেণি", "en": "Class 5", "streams": [] },
+    { "id": "c6", "bn": "ষষ্ঠ শ্রেণি", "en": "Class 6", "streams": [] },
+    { "id": "c7", "bn": "সপ্তম শ্রেণি", "en": "Class 7", "streams": [] },
+    { "id": "c8", "bn": "অষ্টম শ্রেণি", "en": "Class 8", "streams": [] },
+    { "id": "c9", "bn": "নবম শ্রেণি", "en": "Class 9", "streams": ["science", "humanities", "business"] },
+    { "id": "c10", "bn": "দশম শ্রেণি", "en": "Class 10", "streams": ["science", "humanities", "business"] },
+    { "id": "hsc", "bn": "HSC", "en": "HSC", "streams": ["science", "humanities", "business"] },
+    { "id": "int1", "bn": "ইন্টার ১ম বর্ষ", "en": "Intermediate 1st Year", "streams": ["science", "humanities", "business"] },
+    { "id": "int2", "bn": "ইন্টার ২য় বর্ষ", "en": "Intermediate 2nd Year", "streams": ["science", "humanities", "business"] }
+  ],
+  "subjects": [
+    { "id": "bangla", "bn": "বাংলা", "en": "Bangla", "color": "#B91C1C", "papers": ["১ম পত্র", "২য় পত্র"] },
+    { "id": "english", "bn": "ইংরেজি", "en": "English", "color": "#1D4ED8", "papers": ["১ম পত্র", "২য় পত্র"] },
+    { "id": "math", "bn": "গণিত", "en": "Mathematics", "color": "#0F766E", "papers": [] },
+    { "id": "science-general", "bn": "সাধারণ বিজ্ঞান", "en": "General Science", "color": "#7C3AED", "papers": [] },
+    { "id": "physics", "bn": "পদার্থবিজ্ঞান", "en": "Physics", "color": "#4338CA", "papers": [] },
+    { "id": "chemistry", "bn": "রসায়ন", "en": "Chemistry", "color": "#B45309", "papers": [] },
+    { "id": "biology", "bn": "জীববিজ্ঞান", "en": "Biology", "color": "#15803D", "papers": [] },
+    { "id": "accounting", "bn": "হিসাববিজ্ঞান", "en": "Accounting", "color": "#0E7490", "papers": [] },
+    { "id": "ict", "bn": "তথ্য ও যোগাযোগ প্রযুক্তি", "en": "ICT", "color": "#C2410C", "papers": [] }
+  ],
+  "chapters": [],
+  "courses": [
+    { "id": "ielts-basics", "bn": "IELTS বেসিক", "en": "IELTS Basics", "price": 0, "status": "coming_soon",
+      "desc_bn": "এই কোর্সটি শীঘ্রই আসছে।", "desc_en": "This course is coming soon." }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var T = {
+    bn: {
+      subjects: 'বিষয়', courses: 'কোর্স', lang: 'EN', theme: 'থিম',
+      choose_subject: 'বিষয় নির্বাচন করো', choose_paper: 'পত্র নির্বাচন করো',
+      choose_class: 'শ্রেণি নির্বাচন করো', choose_stream: 'বিভাগ নির্বাচন করো',
+      chapters: 'অধ্যায়সমূহ', open: 'খুলুন', pdf_missing: 'PDF এখনো যুক্ত হয়নি',
+      free: 'বিনামূল্যে', coming_soon: 'শীঘ্রই আসছে', open_status: 'খোলা', closed: 'বন্ধ',
+      no_chapters: 'এখানে অধ্যায় এখনো যোগ হয়নি। শীঘ্রই আসছে।',
+      courses_off: 'কোর্স বিভাগ এখন বন্ধ আছে।', not_found: 'পাতাটি পাওয়া যায়নি।',
+      course_note: 'এই কোর্সে ভর্তি এখনো চালু হয়নি। শীঘ্রই জানানো হবে।',
+      where_now: 'আপনি এখানে আছেন', step_class: 'শ্রেণি', step_stream: 'বিভাগ', step_chapter: 'অধ্যায়',
+      papers_count: 'টি পত্র'
+    },
+    en: {
+      subjects: 'Subjects', courses: 'Courses', lang: 'বাংলা', theme: 'Theme',
+      choose_subject: 'Choose a subject', choose_paper: 'Choose a paper',
+      choose_class: 'Choose your class', choose_stream: 'Choose your group',
+      chapters: 'Chapters', open: 'Open', pdf_missing: 'PDF not added yet',
+      free: 'Free', coming_soon: 'Coming soon', open_status: 'Open', closed: 'Closed',
+      no_chapters: 'No chapters added here yet. Coming soon.',
+      courses_off: 'Courses are currently turned off.', not_found: 'Page not found.',
+      course_note: 'Enrollment for this course is not open yet. We will announce it soon.',
+      where_now: 'You are here', step_class: 'Class', step_stream: 'Group', step_chapter: 'Chapter',
+      papers_count: 'papers'
+    }
+  };
+
+  var DATA = JSON.parse(document.getElementById('sj-data').textContent);
+  DATA.streams = DATA.streams || [];
+  DATA.classes.forEach(function (c) { c.streams = c.streams || []; });
+  DATA.subjects.forEach(function (s) { s.papers = s.papers || []; });
+  DATA.chapters = DATA.chapters || [];
+  DATA.courses = DATA.courses || [];
+
+  var S = {
+    lang: localStorage.getItem('sj-lang') || 'bn',
+    theme: localStorage.getItem('sj-theme') || 'light'
+  };
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var t = function (k) { return (T[S.lang] && T[S.lang][k]) || k; };
+  var nm = function (o) { return S.lang === 'bn' ? o.bn : (o.en || o.bn); };
+  var esc = function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var byId = function (list, id) { return (list || []).find(function (x) { return x.id === id; }); };
+  var price = function (c) { return c.price === 0 ? t('free') : '৳ ' + c.price; };
+  var statusLabel = function (s) { return s === 'open' ? t('open_status') : s === 'closed' ? t('closed') : t('coming_soon'); };
+  var bnDigits = function (n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); };
+
+  function parseRoute() {
+    var seg = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    var r = {};
+    for (var i = 0; i < seg.length; i += 2) r[seg[i]] = seg[i + 1] !== undefined ? seg[i + 1] : '';
+    return r;
+  }
+
+  var subBase = function (sub, paper) { return '#/subject/' + sub.id + '/paper/' + paper; };
+  var classHref = function (sub, paper, cls) { return subBase(sub, paper) + '/class/' + cls.id; };
+  var streamHref = function (sub, paper, cls, st) { return classHref(sub, paper, cls) + '/stream/' + st.id; };
+
+  function subjectSteps(sub, paper) {
+    var steps = [{ label: nm(sub), href: '#/subject/' + sub.id }];
+    if (sub.papers.length) steps.push({ label: sub.papers[paper], href: subBase(sub, paper) });
+    return steps;
+  }
+
+  function journey(items) {
+    var last = items.length - 1;
+    var li = items.map(function (it, i) {
+      var current = i === last;
+      var inner = '<span class="step-no">' + bnDigits(i + 1) + '</span><span class="step-txt">' + esc(it.label) + '</span>';
+      var body = (current || !it.href)
+        ? '<span class="step' + (current ? ' current' : '') + '"' + (current ? ' aria-current="page"' : '') + '>' + inner + '</span>'
+        : '<a class="step" href="' + esc(it.href) + '">' + inner + '</a>';
+      return '<li>' + body + '</li>';
+    }).join('');
+    return '<nav class="journey" aria-label="' + esc(t('where_now')) + '"><ol>' + li + '</ol></nav>';
+  }
+
+  var notFound = function () { return '<div class="empty">' + t('not_found') + '</div>'; };
+
+  function viewSubjects() {
+    return '<h1 class="page-title">' + t('choose_subject') + '</h1><div class="grid">' +
+      DATA.subjects.map(function (s) {
+        return '<a class="card subject-card" href="#/subject/' + esc(s.id) + '" style="--c:' + esc(s.color) + '">' +
+          '<span class="tile" aria-hidden="true">' + esc(s.bn.charAt(0)) + '</span>' +
+          '<h3>' + esc(nm(s)) + '</h3>' +
+          '<p class="card-sub">' + (s.papers.length ? s.papers.length + ' ' + t('papers_count') : esc(t('chapters'))) + '</p></a>';
+      }).join('') + '</div>';
+  }
+
+  function viewPapers(sub) {
+    return journey([{ label: nm(sub) }]) +
+      '<h1 class="page-title">' + t('choose_paper') + '</h1><div class="grid">' +
+      sub.papers.map(function (p, i) {
+        return '<a class="card choice" href="' + subBase(sub, i) + '" style="--c:' + esc(sub.color) + '">' +
+          '<h3>' + esc(p) + '</h3><span class="arrow" aria-hidden="true">›</span></a>';
+      }).join('') + '</div>';
+  }
+
+  function viewClasses(sub, paper) {
+    var steps = subjectSteps(sub, paper).concat([{ label: t('step_class') }]);
+    return journey(steps) + '<h1 class="page-title">' + t('choose_class') + '</h1><div class="grid">' +
+      DATA.classes.map(function (c) {
+        return '<a class="card choice" href="' + esc(subBase(sub, paper)) + '/class/' + esc(c.id) + '" style="--c:' + esc(sub.color) + '">' +
+          '<h3>' + esc(nm(c)) + '</h3><span class="arrow" aria-hidden="true">›</span></a>';
+      }).join('') + '</div>';
+  }
+
+  function viewStreams(sub, paper, cls) {
+    var streams = cls.streams.map(function (id) { return byId(DATA.streams, id); }).filter(Boolean);
+    var steps = subjectSteps(sub, paper).concat([
+      { label: nm(cls), href: classHref(sub, paper, cls) },
+      { label: t('step_stream') }
+    ]);
+    return journey(steps) + '<h1 class="page-title">' + t('choose_stream') + '</h1><div class="grid">' +
+      streams.map(function (st) {
+        return '<a class="card choice" href="' + esc(streamHref(sub, paper, cls, st)) + '" style="--c:' + esc(sub.color) + '">' +
+          '<h3>' + esc(nm(st)) + '</h3><span class="arrow" aria-hidden="true">›</span></a>';
+      }).join('') + '</div>';
+  }
+
+  function viewChapters(sub, paper, cls, stream) {
+    var steps = subjectSteps(sub, paper).concat([{ label: nm(cls), href: classHref(sub, paper, cls) }]);
+    if (stream) steps.push({ label: nm(stream), href: streamHref(sub, paper, cls, stream) });
+    steps.push({ label: t('step_chapter') });
+
+    var items = DATA.chapters
+      .filter(function (ch) {
+        return ch.subject === sub.id &&
+          Number(ch.paper || 0) === paper &&
+          ch.class === cls.id &&
+          (ch.stream || null) === (stream ? stream.id : null);
+      })
+      .sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
+
+    var body = items.length
+      ? '<ul class="chapters">' + items.map(function (ch) {
+          return '<li class="chapter"><span class="chapter-name">' + esc(nm(ch)) + '</span>' +
+            (ch.pdf
+              ? '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(ch.pdf) + '">' + t('open') + '</a>'
+              : '<span class="muted">' + t('pdf_missing') + '</span>') + '</li>';
+        }).join('') + '</ul>'
+      : '<div class="empty">' + t('no_chapters') + '</div>';
+
+    return journey(steps) + '<h1 class="page-title">' + t('chapters') + '</h1>' + body;
+  }
+
+  function viewCourses() {
+    if (!DATA.features.courses) return '<div class="empty">' + t('courses_off') + '</div>';
+    return journey([{ label: t('courses') }]) + '<h1 class="page-title">' + t('courses') + '</h1><div class="grid">' +
+      DATA.courses.map(function (c) {
+        return '<a class="card" href="#/course/' + esc(c.id) + '">' +
+          '<span class="tag ' + esc(c.status) + '">' + statusLabel(c.status) + '</span>' +
+          '<h3>' + esc(nm(c)) + '</h3><p class="price">' + esc(price(c)) + '</p></a>';
+      }).join('') + '</div>';
+  }
+
+  function viewCourse(id) {
+    if (!DATA.features.courses) return '<div class="empty">' + t('courses_off') + '</div>';
+    var c = byId(DATA.courses, id);
+    if (!c) return notFound();
+    var desc = S.lang === 'bn' ? c.desc_bn : (c.desc_en || c.desc_bn);
+    return journey([{ label: t('courses'), href: '#/courses' }, { label: nm(c) }]) +
+      '<article class="card detail"><span class="tag ' + esc(c.status) + '">' + statusLabel(c.status) + '</span>' +
+      '<h1>' + esc(nm(c)) + '</h1><p>' + esc(desc) + '</p>' +
+      '<p class="price">' + esc(price(c)) + '</p>' +
+      '<p class="muted">' + t('course_note') + '</p>' +
+      '<button class="btn" type="button" disabled>' + t('coming_soon') + '</button></article>';
+  }
+
+  function viewSubjectFlow(r) {
+    var sub = byId(DATA.subjects, r.subject);
+    if (!sub) return notFound();
+
+    var hasPapers = sub.papers.length > 0;
+    if (hasPapers && r.paper === undefined) return viewPapers(sub);
+
+    var paper = hasPapers ? Number(r.paper) : 0;
+    if (hasPapers && !sub.papers[paper]) return notFound();
+
+    if (r.class === undefined) return viewClasses(sub, paper);
+
+    var cls = byId(DATA.classes, r.class);
+    if (!cls) return notFound();
+
+    var needsStream = cls.streams.length > 0;
+    if (needsStream && r.stream === undefined) return viewStreams(sub, paper, cls);
+
+    var stream = null;
+    if (needsStream) {
+      stream = byId(DATA.streams, r.stream);
+      if (!stream || cls.streams.indexOf(stream.id) === -1) return notFound();
+    }
+    return viewChapters(sub, paper, cls, stream);
+  }
+
+  function render() {
+    var r = parseRoute();
+    var html;
+    try {
+      if (r.course !== undefined) html = viewCourse(r.course);
+      else if (r.courses !== undefined) html = viewCourses();
+      else if (r.subject !== undefined) html = viewSubjectFlow(r);
+      else html = viewSubjects();
+    } catch (e) {
+      console.error(e);
+      html = notFound();
+    }
+    $('#app').innerHTML = html;
+
+    var navKey = (r.course !== undefined || r.courses !== undefined) ? 'courses' : 'subjects';
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-nav') === navKey);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function applyPrefs() {
+    document.documentElement.setAttribute('data-theme', S.theme);
+    document.documentElement.lang = S.lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = S.theme === 'dark' ? '#0B1220' : '#1E3A8A';
+  }
+
+  function toggleLang() {
+    S.lang = S.lang === 'bn' ? 'en' : 'bn';
+    localStorage.setItem('sj-lang', S.lang);
+    applyPrefs();
+    render();
+  }
+
+  function toggleTheme() {
+    S.theme = S.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('sj-theme', S.theme);
+    applyPrefs();
+  }
+
+  var isApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true ||
+    new URLSearchParams(location.search).get('app') === '1';
+  document.body.classList.toggle('is-app', !!isApp);
+
+  document.querySelectorAll('.js-lang').forEach(function (b) { b.addEventListener('click', toggleLang); });
+  document.querySelectorAll('.js-theme').forEach(function (b) { b.addEventListener('click', toggleTheme); });
+  applyPrefs();
+  render();
+  window.addEventListener('hashchange', render);
+})();
+</script>
 </body>
 </html>

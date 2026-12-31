@@ -1,139 +1,607 @@
 <!doctype html>
 <html lang="bn" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Study Jatra — Admin</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Study Jatra — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E3A8A;--ink-hover:#1E40AF;--bg:#F5F7FB;--card:#FFFFFF;--heading:#0F172A;--text:#334155;--muted:#64748B;--border:#E2E8F0;--success:#15803D;--success-bg:#DCFCE7;--warning:#B45309;--warning-bg:#FEF3C7;--error:#B91C1C;--radius:14px;--radius-sm:10px;--shadow-sm:0 1px 2px rgba(15,23,42,.06)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.6}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:14px;height:64px}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-family:'Manrope',sans-serif;font-weight:800;font-size:14px;background:linear-gradient(135deg,var(--ink),#0F766E)}
+.bar b{color:var(--heading);font-family:'Manrope',sans-serif;font-size:15px}
+.bar small{color:var(--muted);margin-left:6px;font-size:12px}
+.bar .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+h2{color:var(--heading);font-size:18px;margin:0 0 10px}
+h3{color:var(--heading);font-size:15px;margin:14px 0 6px}
+main{display:grid;gap:16px;padding:24px 0 48px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-sm);padding:20px}
+.muted{color:var(--muted);font-size:14px}
+.notice{background:var(--warning-bg);color:var(--warning);border-radius:var(--radius);padding:12px 16px;font-size:14px}
+.ok{background:var(--success-bg);color:var(--success);border-radius:var(--radius);padding:12px 16px;font-size:14px;font-weight:600}
+.err{background:#FEE2E2;color:var(--error);border-radius:var(--radius);padding:12px 16px;font-size:14px}
+.err ul{margin:6px 0 0;padding-left:20px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px}
+.form label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--heading)}
+.form input,.form select,.form textarea{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--heading);min-height:42px}
+.form textarea{grid-column:1/-1;min-height:80px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.form input[type=color]{padding:4px;height:42px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:var(--radius-sm);padding:10px 18px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--ink-hover)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.danger{background:transparent;color:var(--error);border-color:var(--error)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)}
+.check{display:inline-flex;gap:8px;align-items:center;font-weight:600;color:var(--heading)}
+.check input{width:18px;height:18px}
+.matrix{display:grid;gap:10px}
+.mrow{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)}
+.mchecks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.mchecks .check{font-weight:500}
+textarea.csv{width:100%;min-height:140px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--heading)}
+.hidden{display:none}
+</style>
 </head>
-<body class="admin-page">
-  <header class="topbar">
-    <div class="wrap bar">
-      <a class="brand" href="index.html">
-        <img class="logo" src="icon.svg" alt="" width="40" height="40">
-        <span class="brand-text"><b>Admin</b><small>Study Jatra</small></span>
-      </a>
-      <div class="actions">
-        <button class="btn sm" id="dl" type="button">content.json ডাউনলোড</button>
-      </div>
+<body>
+<header>
+  <div class="wrap bar">
+    <span class="logo" aria-hidden="true">SJ</span>
+    <div><b>Admin</b><small>Study Jatra</small></div>
+    <div class="sp">
+      <button class="btn sm" id="save" type="button">নতুন index.html ডাউনলোড</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="wrap admin">
-    <div class="notice" role="alert">
-      <b>সতর্কতা:</b> এই পাতায় এখনো নিরাপদ লগইন নেই। শুধু নিজের কম্পিউটারে ব্যবহার করুন এবং এই লিংক কোথাও শেয়ার করবেন না।
+<main class="wrap">
+  <div class="notice" role="alert">
+    <b>সতর্কতা:</b> এই পাতায় এখনো নিরাপদ লগইন নেই। শুধু নিজের কম্পিউটার বা ফোনে ব্যবহার করুন। লিংকটি কারও সাথে শেয়ার করবেন না।
+  </div>
+
+  <div id="status" class="hidden"></div>
+
+  <section class="card" id="sec-load">
+    <h2>০. তথ্য লোড</h2>
+    <p class="muted">সাধারণত এই পাতা নিজে থেকেই সাইটের <b>index.html</b> পড়ে নেয়। যদি না পারে, নিচ থেকে index.html ফাইলটি বেছে নিন।</p>
+    <label class="btn ghost">index.html বাছাই করুন
+      <input type="file" id="imp" accept=".html,text/html" hidden>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>১. Feature Control</h2>
+    <label class="check"><input type="checkbox" id="feat-courses"> কোর্স বিভাগ চালু থাকবে</label>
+  </section>
+
+  <section class="card">
+    <h2>২. বিষয় যোগ (একটি)</h2>
+    <form id="f-subject" class="form">
+      <label>বাংলা নাম <input name="bn" required></label>
+      <label>English name <input name="en"></label>
+      <label>রং <input name="color" type="color" value="#1D4ED8"></label>
+      <label>পত্র (কমা দিয়ে, ঐচ্ছিক) <input name="papers" placeholder="১ম পত্র, ২য় পত্র"></label>
+      <div><button class="btn" type="submit">বিষয় যোগ করো</button></div>
+    </form>
+    <ul id="l-subjects" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>৩. বিভাগ যোগ (একটি)</h2>
+    <p class="muted">যেমন: বিজ্ঞান, মানবিক, ব্যবসায় শিক্ষা।</p>
+    <form id="f-stream" class="form">
+      <label>বাংলা নাম <input name="bn" required></label>
+      <label>English name <input name="en"></label>
+      <div><button class="btn" type="submit">বিভাগ যোগ করো</button></div>
+    </form>
+    <ul id="l-streams" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>৪. কোন শ্রেণিতে কোন বিভাগ</h2>
+    <p class="muted">যে শ্রেণিতে বিভাগ নেই (পঞ্চম–অষ্টম), সেখানে কিছু টিক দেবেন না।</p>
+    <div id="matrix" class="matrix"></div>
+  </section>
+
+  <section class="card">
+    <h2>৫. অধ্যায় / PDF যোগ (একটি)</h2>
+    <form id="f-chapter" class="form">
+      <label>বিষয <select name="subject" id="chap-subject"></select></label>
+      <label>পত্র <select name="paper" id="chap-paper"></select></label>
+      <label>শ্রেণি <select name="class" id="chap-class"></select></label>
+      <label>বিভাগ <select name="stream" id="chap-stream"></select></label>
+      <label>অধ্যায়ের নাম (বাংলা) <input name="bn" required></label>
+      <label>Chapter name (English) <input name="en"></label>
+      <label>PDF লিংক <input name="pdf" type="url" placeholder="https://..."></label>
+      <label>ক্রম নম্বর <input name="order" type="number" min="0" value="0"></label>
+      <div><button class="btn" type="submit">অধ্যায় যোগ করো</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>৬. অনেক অধ্যায় একসাথে (CSV)</h2>
+    <p class="muted">
+      নিচের নমুনা ডাউনলোড করুন, তাতে লিখুন, তারপর ফাইল বাছাই করুন বা লেখা পেস্ট করে <b>যাচাই করে যোগ করো</b> চাপুন।
+      একটিও ভুল সারি থাকলে কোনোটিই যোগ হবে না।
+    </p>
+    <div class="row">
+      <label class="btn ghost">CSV ফাইল বাছাই
+        <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+      </label>
+      <button class="btn ghost sm" type="button" id="csv-template">নমুনা CSV ডাউনলোড</button>
     </div>
+    <p></p>
+    <textarea id="csv-text" class="csv" placeholder="subject,paper,class,stream,bn,en,pdf,order"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" type="button" id="csv-run">যাচাই করে যোগ করো</button>
+      <button class="btn ghost" type="button" id="csv-clear">খালি করো</button>
+    </div>
+    <div id="csv-report" style="margin-top:12px"></div>
+  </section>
 
-    <section class="card">
-      <h2>১. Feature Control</h2>
-      <label class="check"><input type="checkbox" id="feat-courses"> কোর্স বিভাগ চালু থাকবে</label>
-    </section>
-
-    <section class="card">
-      <h2>২. বিষয় যোগ (একটি)</h2>
-      <form id="f-subject" class="form">
-        <label>বাংলা নাম <input name="bn" required></label>
-        <label>English name <input name="en"></label>
-        <label>রং <input name="color" type="color" value="#1D4ED8"></label>
-        <label>পত্র (কমা দিয়ে, ঐচ্ছিক) <input name="papers" placeholder="১ম পত্র, ২য় পত্র"></label>
-        <button class="btn" type="submit">বিষয় যোগ করো</button>
-      </form>
-      <ul id="l-subjects" class="list"></ul>
-    </section>
-
-    <section class="card">
-      <h2>৩. বিভাগ যোগ (একটি)</h2>
-      <p class="muted">যেমন: বিজ্ঞান, মানবিক, ব্যবসায় শিক্ষা। এরপর নিচে শ্রেণিভিত্তিক বিভাগ ঠিক করুন।</p>
-      <form id="f-stream" class="form">
-        <label>বাংলা নাম <input name="bn" required></label>
-        <label>English name <input name="en"></label>
-        <button class="btn" type="submit">বিভাগ যোগ করো</button>
-      </form>
-      <ul id="l-streams" class="list"></ul>
-    </section>
-
-    <section class="card">
-      <h2>৪. কোন শ্রেণিতে কোন বিভাগ</h2>
-      <p class="muted">যে শ্রেণিতে বিভাগ নেই (যেমন পঞ্চম–অষ্টম), সেখানে কিছু টিক দেবেন না।</p>
-      <div id="matrix" class="matrix"></div>
-    </section>
-
-    <section class="card">
-      <h2>৫. অধ্যায় / PDF যোগ (একটি)</h2>
-      <form id="f-chapter" class="form">
-        <label>বিষয <select name="subject" id="chap-subject"></select></label>
-        <label>পত্র <select name="paper" id="chap-paper"></select></label>
-        <label>শ্রেণি <select name="class" id="chap-class"></select></label>
-        <label>বিভাগ <select name="stream" id="chap-stream"></select></label>
-        <label>অধ্যায়ের নাম (বাংলা) <input name="bn" required></label>
-        <label>Chapter name (English) <input name="en"></label>
-        <label>PDF লিংক <input name="pdf" type="url" placeholder="https://..."></label>
-        <label>ক্রম নম্বর <input name="order" type="number" min="0" value="0"></label>
-        <button class="btn" type="submit">অধ্যায় যোগ করো</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>৬. অনেক অধ্যায় একসাথে (CSV)</h2>
-      <p class="muted">
-        প্রথমে নমুনা ফাইল নামিয়ে নিন, তাতে তথ্য লিখুন, তারপর ফাইলটি বেছে নিন অথবা নিচের বক্সে পেস্ট করুন।
-        কোনো সারি ভুল হলে কোনোটিই যোগ হবে না। প্রথমে ভুলগুলো ঠিক করুন।
-      </p>
-      <div class="form">
-        <label>CSV ফাইল বাছাই <input type="file" id="csv-file" accept=".csv,text/csv"></label>
-        <button class="btn ghost sm" type="button" id="csv-template">নমুনা CSV ডাউনলোড</button>
-      </div>
-      <label class="stack">CSV লেখা
-        <textarea id="csv-text" rows="7" placeholder="subject,paper,class,stream,bn,en,pdf,order"></textarea>
+  <section class="card">
+    <h2>৭. কোর্স যোগ (একটি)</h2>
+    <form id="f-course" class="form">
+      <label>কোর্সের নাম (বাংলা) <input name="bn" required></label>
+      <label>Course name (English) <input name="en"></label>
+      <label>দাম (০ = বিনামূল্যে) <input name="price" type="number" min="0" value="0"></label>
+      <label>অবস্থা
+        <select name="status">
+          <option value="coming_soon">শীঘ্রই আসছে</option>
+          <option value="open">খোলা</option>
+          <option value="closed">বন্ধ</option>
+        </select>
       </label>
-      <div class="actions-row">
-        <button class="btn" type="button" id="csv-run">যাচাই করে যোগ করো</button>
-        <button class="btn ghost" type="button" id="csv-clear">খালি করো</button>
-      </div>
-      <div id="csv-report" class="report" aria-live="polite"></div>
-    </section>
+      <label>বিবরণ (বাংলা) <textarea name="desc_bn"></textarea></label>
+      <label>Description (English) <textarea name="desc_en"></textarea></label>
+      <div><button class="btn" type="submit">কোর্স যোগ করো</button></div>
+    </form>
+    <ul id="l-courses" class="list"></ul>
+  </section>
 
-    <section class="card">
-      <h2>৭. কোর্স যোগ (একটি)</h2>
-      <form id="f-course" class="form">
-        <label>কোর্সের নাম (বাংলা) <input name="bn" required></label>
-        <label>Course name (English) <input name="en"></label>
-        <label>দাম (০ = বিনামূল্যে) <input name="price" type="number" min="0" value="0"></label>
-        <label>অবস্থা
-          <select name="status">
-            <option value="coming_soon">শীঘ্রই আসছে</option>
-            <option value="open">খোলা</option>
-            <option value="closed">বন্ধ</option>
-          </select>
-        </label>
-        <label>বিবরণ (বাংলা) <textarea name="desc_bn"></textarea></label>
-        <label>Description (English) <textarea name="desc_en"></textarea></label>
-        <button class="btn" type="submit">কোর্স যোগ করো</button>
-      </form>
-      <ul id="l-courses" class="list"></ul>
-    </section>
+  <section class="card">
+    <h2>৮. অধ্যায়ের তালিকা</h2>
+    <ul id="l-chapters" class="list"></ul>
+  </section>
 
-    <section class="card">
-      <h2>৮. অধ্যায়ের তালিকা</h2>
-      <ul id="l-chapters" class="list"></ul>
-    </section>
+  <section class="card">
+    <h2>৯. সংরক্ষণ</h2>
+    <p class="muted">
+      উপরের <b>নতুন index.html ডাউনলোড</b> চাপুন। তারপর ডাউনলোড হওয়া <b>index.html</b> ফাইলটি GitHub-এ সাইটের ফোল্ডারে Replace করে Commit করুন।
+      এখানে যা বদলাবেন তা ডাউনলোড না করা পর্যন্ত সাইটে যাবে না।
+    </p>
+  </section>
+</main>
 
-    <section class="card">
-      <h2>৯. সব তথ্য একসাথে (JSON)</h2>
-      <p class="muted">
-        <b>content.json ডাউনলোড</b> চাপলে পুরো তথ্য একটি ফাইলে পাবেন। GitHub-এ <b>v2/data/content.json</b> হিসেবে Replace করে Commit করুন।
-        আগের ফাইল আবার যোগ করতে <b>Import</b> ব্যবহার করুন।
-      </p>
-      <label class="btn ghost">
-        content.json Import
-        <input type="file" id="imp" accept=".json,application/json" hidden>
-      </label>
-    </section>
-  </main>
+<script>
+(function () {
+  'use strict';
 
-  <script src="assets/js/admin.js"></script>
+  var D = null;
+  var RAW = '';
+  var dirty = false;
+  var CSV_HEADER = ['subject', 'paper', 'class', 'stream', 'bn', 'en', 'pdf', 'order'];
+  var CSV_SAMPLE = [
+    CSV_HEADER.join(','),
+    'bangla,0,c9,science,গদ্য সংকলন,Prose Collection,https://example.com/bangla-9-1.pdf,1',
+    'math,0,c5,,ভগ্নাংশ,Fractions,,2',
+    'physics,0,hsc,science,পদার্থ অধ্যায় ১,Physics Ch 1,,1'
+  ].join('\n');
+
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var slug = function (s) {
+    var b = String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return b || ('item-' + Date.now());
+  };
+  var subById = function (id) { return D.subjects.find(function (s) { return s.id === id; }); };
+  var classById = function (id) { return D.classes.find(function (c) { return c.id === id; }); };
+  var streamById = function (id) { return D.streams.find(function (s) { return s.id === id; }); };
+  var idTaken = function (list, id) { return list.some(function (x) { return x.id === id; }); };
+
+  function markDirty() { dirty = true; $('#save').textContent = 'নতুন index.html ডাউনলোড ●'; }
+  function markClean() { dirty = false; $('#save').textContent = 'নতুন index.html ডাউনলোড'; }
+  function say(kind, html) {
+    var el = $('#status');
+    el.className = kind;
+    el.innerHTML = html;
+  }
+
+  /* index.html থেকে ডেটা বের করা ও ফিরিয়ে বসানো */
+  var BLOCK = /<script id="sj-data" type="application\/json">[\s\S]*?<\/script>/;
+  function extract(html) {
+    var m = html.match(/<script id="sj-data" type="application\/json">([\s\S]*?)<\/script>/);
+    if (!m) throw new Error('sj-data block not found');
+    return JSON.parse(m[1]);
+  }
+  function normalise(data) {
+    data.features = data.features || { courses: true };
+    data.streams = data.streams || [];
+    data.classes = (data.classes || []).map(function (c) { return Object.assign({}, c, { streams: c.streams || [] }); });
+    data.subjects = (data.subjects || []).map(function (s) { return Object.assign({}, s, { papers: s.papers || [] }); });
+    data.chapters = data.chapters || [];
+    data.courses = data.courses || [];
+    return data;
+  }
+  function buildHtml(html, data) {
+    var block = '<script id="sj-data" type="application/json">\n' + JSON.stringify(data, null, 2) + '\n</script>';
+    return html.replace(BLOCK, function () { return block; });
+  }
+
+  function loadFromText(text) {
+    RAW = text;
+    D = normalise(extract(text));
+    draw();
+    markClean();
+  }
+
+  function autoLoad() {
+    fetch('index.html', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (text) {
+        loadFromText(text);
+        say('ok', 'সাইটের তথ্য লোড হয়েছে।');
+      })
+      .catch(function () {
+        say('notice', 'সাইটের index.html স্বয়ংক্রিয়ভাবে পাওয়া যায়নি। উপরের "index.html বাছাই করুন" থেকে ফাইলটি বেছে নিন।');
+      });
+  }
+
+  /* ---------- Drawing ---------- */
+  function fillSelects() {
+    var subSel = $('#chap-subject');
+    var prevSub = subSel.value;
+    subSel.innerHTML = D.subjects.map(function (s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.bn) + '</option>';
+    }).join('');
+    if (prevSub && subById(prevSub)) subSel.value = prevSub;
+    fillPapers();
+
+    var clsSel = $('#chap-class');
+    var prevCls = clsSel.value;
+    clsSel.innerHTML = D.classes.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.bn) + '</option>';
+    }).join('');
+    if (prevCls && classById(prevCls)) clsSel.value = prevCls;
+    fillStreams();
+  }
+
+  function fillPapers() {
+    var sub = subById($('#chap-subject').value);
+    var list = sub && sub.papers.length ? sub.papers : ['(পত্র নেই)'];
+    $('#chap-paper').innerHTML = list.map(function (p, i) {
+      return '<option value="' + i + '">' + esc(p) + '</option>';
+    }).join('');
+    $('#chap-paper').disabled = !(sub && sub.papers.length);
+  }
+
+  function fillStreams() {
+    var cls = classById($('#chap-class').value);
+    var ids = cls ? cls.streams : [];
+    var sel = $('#chap-stream');
+    sel.innerHTML = ids.length
+      ? ids.map(function (id) {
+          var st = streamById(id);
+          return '<option value="' + esc(id) + '">' + esc(st ? st.bn : id) + '</option>';
+        }).join('')
+      : '<option value="">(বিভাগ নেই)</option>';
+    sel.disabled = !ids.length;
+  }
+
+  function drawMatrix() {
+    if (!D.streams.length) {
+      $('#matrix').innerHTML = '<p class="muted">আগে বিভাগ যোগ করুন।</p>';
+      return;
+    }
+    $('#matrix').innerHTML = D.classes.map(function (c) {
+      return '<div class="mrow"><b>' + esc(c.bn) + '</b><div class="mchecks">' +
+        D.streams.map(function (st) {
+          return '<label class="check"><input type="checkbox" data-cls="' + esc(c.id) + '" data-stream="' + esc(st.id) + '"' +
+            (c.streams.indexOf(st.id) !== -1 ? ' checked' : '') + '> ' + esc(st.bn) + '</label>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+
+  function row(html, kind, i) {
+    return '<li><span>' + html + '</span><button class="btn danger sm" type="button" data-del="' + kind + ':' + i + '">মুছুন</button></li>';
+  }
+
+  function draw() {
+    $('#feat-courses').checked = !!D.features.courses;
+
+    $('#l-subjects').innerHTML = D.subjects.map(function (s, i) {
+      return row('<b>' + esc(s.bn) + '</b> — ' + (s.papers.length ? s.papers.length + ' টি পত্র' : 'পত্র নেই'), 'subject', i);
+    }).join('') || '<li class="muted">কোনো বিষয় নেই</li>';
+
+    $('#l-streams').innerHTML = D.streams.map(function (st, i) {
+      return row('<b>' + esc(st.bn) + '</b> (' + esc(st.id) + ')', 'stream', i);
+    }).join('') || '<li class="muted">কোনো বিভাগ নেই</li>';
+
+    $('#l-chapters').innerHTML = D.chapters.map(function (c, i) {
+      var sub = subById(c.subject), cls = classById(c.class), st = c.stream ? streamById(c.stream) : null;
+      var where = [sub && sub.bn, cls && cls.bn, st && st.bn].filter(Boolean).join(' / ');
+      return row('<b>' + esc(c.bn) + '</b> — ' + esc(where) + ' — ' + (c.pdf ? 'PDF আছে' : 'PDF নেই'), 'chapter', i);
+    }).join('') || '<li class="muted">কোনো অধ্যায় নেই</li>';
+
+    $('#l-courses').innerHTML = D.courses.map(function (c, i) {
+      return row('<b>' + esc(c.bn) + '</b> — ' + esc(c.status) + ' — ' + (c.price === 0 ? 'বিনামূল্যে' : '৳ ' + c.price), 'course', i);
+    }).join('') || '<li class="muted">কোনো কোর্স নেই</li>';
+
+    drawMatrix();
+    fillSelects();
+  }
+
+  /* ---------- Validation ---------- */
+  function validateChapter(r) {
+    var sub = subById(r.subject);
+    if (!sub) return 'বিষয় "' + r.subject + '" পাওয়া যায়নি';
+
+    var paper = Number(r.paper || 0);
+    if (sub.papers.length) {
+      if (!Number.isInteger(paper) || paper < 0 || paper >= sub.papers.length) {
+        return '"' + sub.bn + '" বিষয়ের পত্র নম্বর 0 থেকে ' + (sub.papers.length - 1) + ' এর মধ্যে হবে';
+      }
+    } else if (paper !== 0) {
+      return '"' + sub.bn + '" বিষয়ে পত্র নেই, পত্র নম্বর 0 দিন';
+    }
+
+    var cls = classById(r.class);
+    if (!cls) return 'শ্রেণি "' + r.class + '" পাওয়া যায়নি';
+
+    var needsStream = cls.streams.length > 0;
+    if (needsStream && !r.stream) return '"' + cls.bn + '" এর জন্য বিভাগ লাগবে';
+    if (!needsStream && r.stream) return '"' + cls.bn + '" এ বিভাগ নেই, বিভাগ ফাঁকা রাখুন';
+    if (needsStream && cls.streams.indexOf(r.stream) === -1) return '"' + cls.bn + '" এ "' + r.stream + '" বিভাগ নেই';
+
+    if (!r.bn) return 'অধ্যায়ের নাম (বাংলা) ফাঁকা';
+    return null;
+  }
+
+  function toChapter(r) {
+    return {
+      subject: r.subject,
+      paper: Number(r.paper || 0),
+      class: r.class,
+      stream: r.stream || null,
+      bn: r.bn,
+      en: r.en || r.bn,
+      pdf: r.pdf || '',
+      order: Number(r.order) || 0
+    };
+  }
+
+  /* ---------- CSV ---------- */
+  function parseCSV(text) {
+    var rows = [], cur = [], field = '', inQ = false;
+    var s = text.replace(/^\uFEFF/, '');
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"' && s[i + 1] === '"') { field += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else field += ch;
+      } else if (ch === '"') {
+        inQ = true;
+      } else if (ch === ',') {
+        cur.push(field); field = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && s[i + 1] === '\n') i++;
+        cur.push(field); field = '';
+        rows.push(cur); cur = [];
+      } else {
+        field += ch;
+      }
+    }
+    if (field !== '' || cur.length) { cur.push(field); rows.push(cur); }
+    return rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
+  }
+
+  function bulkRun() {
+    var report = $('#csv-report');
+    var text = $('#csv-text').value.trim();
+    if (!text) { report.innerHTML = '<div class="notice">CSV ফাইল বাছাই করুন বা লেখা পেস্ট করুন।</div>'; return; }
+
+    var rows = parseCSV(text);
+    var header = CSV_HEADER;
+    var dataRows = rows;
+    var firstLine = 1;
+    if (rows[0] && rows[0][0].trim().toLowerCase() === 'subject') {
+      header = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+      dataRows = rows.slice(1);
+      firstLine = 2;
+    }
+
+    var missing = ['subject', 'paper', 'class', 'bn'].filter(function (k) { return header.indexOf(k) === -1; });
+    if (missing.length) {
+      report.innerHTML = '<div class="err">Header-এ এই কলামগুলো নেই: ' + esc(missing.join(', ')) + '</div>';
+      return;
+    }
+
+    var errors = [], good = [];
+    dataRows.forEach(function (cells, idx) {
+      var obj = {};
+      header.forEach(function (k, i) { obj[k] = (cells[i] || '').trim(); });
+      var err = validateChapter(obj);
+      if (err) errors.push('সারি ' + (idx + firstLine) + ': ' + err);
+      else good.push(toChapter(obj));
+    });
+
+    if (errors.length) {
+      report.innerHTML = '<div class="err"><b>' + errors.length + ' টি সারিতে ভুল আছে। কোনোটিই যোগ হয়নি।</b><ul>' +
+        errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+      return;
+    }
+
+    D.chapters = D.chapters.concat(good);
+    markDirty();
+    draw();
+    $('#csv-text').value = '';
+    $('#csv-file').value = '';
+    report.innerHTML = '<div class="ok">' + good.length + ' টি অধ্যায় যোগ হয়েছে। এখন "নতুন index.html ডাউনলোড" করে সংরক্ষণ করুন।</div>';
+  }
+
+  /* ---------- Events ---------- */
+  $('#feat-courses').addEventListener('change', function (e) { D.features.courses = e.target.checked; markDirty(); });
+  $('#chap-subject').addEventListener('change', fillPapers);
+  $('#chap-class').addEventListener('change', fillStreams);
+
+  $('#f-subject').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var bn = f.bn.value.trim();
+    var en = f.en.value.trim() || bn;
+    var id = slug(en);
+    if (idTaken(D.subjects, id)) { alert('এই ID আগে থেকেই আছে। English নাম একটু বদলান।'); return; }
+    D.subjects.push({
+      id: id, bn: bn, en: en, color: f.color.value,
+      papers: f.papers.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean)
+    });
+    f.reset(); f.color.value = '#1D4ED8';
+    markDirty(); draw();
+  });
+
+  $('#f-stream').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var bn = f.bn.value.trim();
+    var en = f.en.value.trim() || bn;
+    var id = slug(en);
+    if (idTaken(D.streams, id)) { alert('এই বিভাগ আগে থেকেই আছে।'); return; }
+    D.streams.push({ id: id, bn: bn, en: en });
+    f.reset();
+    markDirty(); draw();
+  });
+
+  $('#matrix').addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb.matches('input[data-cls][data-stream]')) return;
+    var cls = classById(cb.getAttribute('data-cls'));
+    if (!cls) return;
+    var sid = cb.getAttribute('data-stream');
+    cls.streams = cb.checked
+      ? cls.streams.concat(cls.streams.indexOf(sid) === -1 ? [sid] : [])
+      : cls.streams.filter(function (x) { return x !== sid; });
+    markDirty();
+    fillStreams();
+  });
+
+  $('#f-chapter').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var r = {
+      subject: f.subject.value,
+      paper: f.paper.value,
+      class: f.class.value,
+      stream: $('#chap-stream').disabled ? '' : f.stream.value,
+      bn: f.bn.value.trim(),
+      en: f.en.value.trim(),
+      pdf: f.pdf.value.trim(),
+      order: f.order.value
+    };
+    var err = validateChapter(r);
+    if (err) { alert(err); return; }
+    D.chapters.push(toChapter(r));
+    f.bn.value = ''; f.en.value = ''; f.pdf.value = ''; f.order.value = '0';
+    markDirty(); draw();
+  });
+
+  $('#f-course').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var bn = f.bn.value.trim();
+    var en = f.en.value.trim() || bn;
+    D.courses.push({
+      id: slug(en), bn: bn, en: en,
+      price: Math.max(0, Number(f.price.value) || 0),
+      status: f.status.value,
+      desc_bn: f.desc_bn.value.trim(),
+      desc_en: f.desc_en.value.trim()
+    });
+    f.reset(); f.price.value = '0';
+    markDirty(); draw();
+  });
+
+  $('#csv-run').addEventListener('click', bulkRun);
+  $('#csv-clear').addEventListener('click', function () {
+    $('#csv-text').value = ''; $('#csv-file').value = ''; $('#csv-report').innerHTML = '';
+  });
+  $('#csv-file').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    file.text().then(function (txt) { $('#csv-text').value = txt; bulkRun(); });
+  });
+  $('#csv-template').addEventListener('click', function () {
+    var blob = new Blob(['\uFEFF' + CSV_SAMPLE + '\n'], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'chapters-template.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    var parts = btn.getAttribute('data-del').split(':');
+    var kind = parts[0], i = Number(parts[1]);
+    if (!confirm('মুছে ফেলতে চান? এটি সাইট থেকে সরে যাবে।')) return;
+
+    if (kind === 'subject') {
+      var sid = D.subjects[i].id;
+      D.subjects.splice(i, 1);
+      D.chapters = D.chapters.filter(function (c) { return c.subject !== sid; });
+    }
+    if (kind === 'stream') {
+      var tid = D.streams[i].id;
+      D.streams.splice(i, 1);
+      D.classes.forEach(function (c) { c.streams = c.streams.filter(function (x) { return x !== tid; }); });
+      D.chapters = D.chapters.filter(function (c) { return c.stream !== tid; });
+    }
+    if (kind === 'chapter') D.chapters.splice(i, 1);
+    if (kind === 'course') D.courses.splice(i, 1);
+    markDirty(); draw();
+  });
+
+  $('#save').addEventListener('click', function () {
+    if (!D) { alert('আগে সাইটের index.html লোড করুন।'); return; }
+    var out = buildHtml(RAW, D);
+    var blob = new Blob([out], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    markClean();
+    say('ok', 'index.html ডাউনলোড হয়েছে। এখন এটি GitHub-এ v2 ফোল্ডারে Replace করে Commit করুন।');
+  });
+
+  $('#imp').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    file.text().then(function (txt) {
+      try { loadFromText(txt); say('ok', 'index.html লোড হয়েছে।'); }
+      catch (err) { alert('এটি সঠিক Study Jatra index.html নয়।'); }
+    });
+    e.target.value = '';
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    if (dirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  autoLoad();
+})();
+</script>
 </body>
 </html>
