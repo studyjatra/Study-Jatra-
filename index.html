@@ -381,6 +381,25 @@ body.is-admin .hero{padding-top:104px}
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1E3A8A">
+<style id="sj-nav-pdf">
+.sj-bottom{display:none}
+@media (max-width:720px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  .sj-bottom{position:fixed;left:0;right:0;bottom:0;z-index:900;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface,#fff);border-top:0.5px solid rgba(0,0,0,.08);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+  .sj-bottom button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;border:0;background:transparent;color:var(--text-secondary,#64748B);font:500 12px system-ui,sans-serif;border-radius:12px;cursor:pointer}
+  .sj-bottom button.on{color:var(--primary,#1E3A8A);background:rgba(30,58,138,.08)}
+  .sj-bottom svg{width:22px;height:22px}
+}
+.sj-pdf-bg{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:12px}
+.sj-pdf-bg.open{display:flex}
+.sj-pdf{width:min(960px,100%);height:min(88vh,900px);background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.sj-pdf-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:0.5px solid rgba(0,0,0,.08);font:500 15px system-ui,sans-serif;color:#0F172A}
+.sj-pdf-h span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sj-pdf-h a,.sj-pdf-h button{min-height:40px;padding:0 14px;border-radius:12px;border:0;font:500 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.sj-pdf-dl{background:#1E3A8A;color:#fff}
+.sj-pdf-x{background:#E2E8F0;color:#0F172A}
+.sj-pdf iframe{flex:1;border:0;width:100%;background:#F1F5F9}
+</style>
 </head>
 <body data-lang="bn">
 
@@ -1891,5 +1910,61 @@ addEventListener('keydown', e => {
 })();
 </script>
 <script defer src="sj-pwa.js"></script>
+<nav class="sj-bottom" id="sjBottom" aria-label="মূল মেনু">
+  <button type="button" data-go="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>হোম</button>
+  <button type="button" data-go="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>কোর্স</button>
+  <button type="button" data-go="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>সুবিধা</button>
+  <button type="button" data-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>আমি</button>
+</nav>
+<div class="sj-pdf-bg" id="sjPdfBg" role="dialog" aria-modal="true" aria-labelledby="sjPdfT">
+  <div class="sj-pdf">
+    <div class="sj-pdf-h"><span id="sjPdfT">PDF</span><a class="sj-pdf-dl" id="sjPdfDl" href="#" download>ডাউনলোড</a><button class="sj-pdf-x" id="sjPdfX" type="button">বন্ধ</button></div>
+    <iframe id="sjPdfFrame" title="PDF" allow="autoplay"></iframe>
+  </div>
+</div>
+<script>
+/* sj-nav: mobile bottom bar + in-site PDF viewer (view and download only, no external app) */
+(function(){
+  function driveId(u){
+    var m = /\/d\/([\w-]+)/.exec(u) || /[?&]id=([\w-]+)/.exec(u);
+    return m ? m[1] : null;
+  }
+  window.sjPdf = function(url, title){
+    var id = driveId(url);
+    if (!id) { var t = document.getElementById('toast'); if (t){ t.textContent = 'PDF লিংক সঠিক নয়। Google Drive লিংক দিন।'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 3000); } return; }
+    var bg = document.getElementById('sjPdfBg');
+    document.getElementById('sjPdfT').textContent = title || 'PDF';
+    document.getElementById('sjPdfFrame').src = 'https://drive.google.com/file/d/' + id + '/preview';
+    var dl = document.getElementById('sjPdfDl');
+    dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
+    bg.classList.add('open');
+  };
+  function close(){
+    var bg = document.getElementById('sjPdfBg');
+    bg.classList.remove('open');
+    document.getElementById('sjPdfFrame').src = 'about:blank';
+  }
+  document.getElementById('sjPdfX').addEventListener('click', close);
+  document.getElementById('sjPdfBg').addEventListener('click', function(e){ if (e.target === this) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+
+  var bar = document.getElementById('sjBottom');
+  function setOn(key){ bar.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.go === key); }); }
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var go = b.dataset.go;
+    setOn(go);
+    if (go === 'top') { window.scrollTo({top:0, behavior:'smooth'}); }
+    else if (go === 'me') {
+      var lb = document.getElementById('loginBtn');
+      if (lb) lb.click();
+    } else {
+      var t = document.getElementById(go);
+      if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+  setOn('top');
+})();
+</script>
 </body>
 </html>
