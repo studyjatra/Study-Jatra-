@@ -1,0 +1,16 @@
+{
+  "name": "Study Jatra — স্টাডি যাত্রা",
+  "short_name": "Study Jatra",
+  "description": "Learn • Practice • Improve • Succeed",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E3A8A",
+  "theme_color": "#1E3A8A",
+  "lang": "bn",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
