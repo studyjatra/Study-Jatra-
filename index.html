@@ -523,6 +523,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       <div class="actions">
         <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
         <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
+        <button class="btn btn-mini" id="addExtraBtn" type="button">+ অতিরিক্ত কোর্স</button>
         <button class="btn btn-mini danger" id="adminLogout" type="button" data-k="logout">লগআউট</button>
       </div>
       <span id="saveStatus" class="hint"></span>
@@ -704,6 +705,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </label>
       <span class="tree-hint" id="treeHint"></span>
       <label class="line"><span>ওয়েবসাইটে দেখাও</span><span class="switch"><input type="checkbox" id="cVis"><i></i></span></label>
+      <label class="line"><span>ইনরোল বন্ধ রাখো</span><span class="switch"><input type="checkbox" id="cClosed"><i></i></span></label>
     </div>
     <div class="m-actions">
       <button class="btn" id="cUp" type="button">↑</button>
@@ -1038,7 +1040,7 @@ const T = {
        show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
        sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
        qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
-       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
+       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', extra_block:'অতিরিক্ত কোর্স', closed_enr:'ইনরোল এখন বন্ধ', class_taken:'আপনি ইতিমধ্যে অন্য শ্রেণিতে আছেন। শ্রেণি বদলাতে অ্যাডমিনের সাথে যোগাযোগ করুন।', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
        learn_back:'← ফিরে যাও', learn_enroll_s:'ভর্তি হও', choose_stream:'বিভাগ নির্বাচন করো', choose_subject:'বিষয় নির্বাচন করো', choose_paper:'পত্র নির্বাচন করো', step_course:'কোর্স', step_stream:'বিভাগ', step_subject:'বিষয়', step_paper:'পত্র', step_chapter:'অধ্যায়',
        no_subjects:'এই অংশে বিষয় এখনো যোগ হয়নি। শীঘ্রই আসছে।', no_chapters:'এই পত্রে অধ্যায় এখনো যোগ হয়নি।', pdf_missing:'PDF এখনো যুক্ত হয়নি', open:'খুলুন', not_found:'পাতাটি পাওয়া যায়নি।',
        tree_label:'বিভাগ, বিষয় ও অধ্যায়', tree_hint:'নিয়ম:\n• বিষয়ের দাম লিখতে শেষে @ ও টাকা, যেমন: > ইতিহাস @500\n• ঐচ্ছিক (গ্রুপ) বিষয়ের নামের আগে > লিখুন; শিক্ষার্থী নিজে বেছে নেবে।\n• [বিভাগ] নাম — বিভাগ শুরু। বিভাগ না থাকলে সরাসরি বিষয় লিখুন।\n• বিষয় লাইন: বিষয়ের নাম | ১ম পত্র; ২য় পত্র (পত্র না থাকলে শুধু নাম)।\n• অধ্যায় লাইন: বিষয়ের নিচে দুই স্পেস দিয়ে লিখুন:  পত্র নম্বর | অধ্যায়ের নাম | PDF লিংক\n  (পত্র না থাকলে পত্র নম্বর 1 লিখুন)।', tree_err:'লাইন', saved_tree:'' },
@@ -1067,7 +1069,7 @@ const T = {
        show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
        sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
        qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
-       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
+       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', extra_block:'Extra courses', closed_enr:'Enrolment closed', class_taken:'You are already enrolled in another class. Contact the admin to change it.', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
        learn_back:'← Back', learn_enroll_s:'Enrol', choose_stream:'Choose your group', choose_subject:'Choose a subject', choose_paper:'Choose a paper', step_course:'Course', step_stream:'Group', step_subject:'Subject', step_paper:'Paper', step_chapter:'Chapter',
        no_subjects:'No subjects have been added here yet. Coming soon.', no_chapters:'No chapters have been added for this paper yet.', pdf_missing:'PDF not added yet', open:'Open', not_found:'Page not found.',
        tree_label:'Groups, subjects & chapters', tree_hint:'Rules:\n• Add @ and the price at the end of a subject line, e.g. > History @500\n• Put > before an optional (group) subject; students choose it themselves.\n• [বিভাগ] Name — starts a group. If there are no groups, write subjects directly.\n• Subject line: Subject name | 1st Paper; 2nd Paper (just the name if no papers).\n• Chapter line: under a subject, indented with two spaces: paper number | chapter name | PDF link\n  (write 1 as the paper number if there are no papers).', tree_err:'Line', saved_tree:'' }
@@ -1360,28 +1362,39 @@ function cardHTML(c, E){
   </button>`;
 }
 function renderCourses(q = ''){
-  const l = S.lang, E = isAdmin && editMode, ql = q.toLowerCase();
-  const html = S.classes.map((cl, ci) => {
-    const items = S.courses.filter(c => c.cls === cl.id && (E || c.vis !== false) && matchQ(c, ql));
-    if (!items.length && !E) return '';
-    return `<div class="cls-block">
+  const l = S.lang, E = isAdmin && editMode, ql = q.toLowerCase(), tt2 = T[l];
+  const lock = !isAdmin && currentUser ? lockedClassId() : null;
+  const lockCls = lock ? ((S.courses.find(c => c.id === lock) || {}).cls || null) : null;
+  const classesShown = lockCls ? S.classes.filter(cl => cl.id === lockCls) : S.classes;
+  const block = (title, items, o) => `<div class="cls-block">
       <div class="cls-head">
-        <h3 class="cls-h" data-clsedit="${ci}" ${E ? 'contenteditable="true"' : ''}>${esc(cl[l])}</h3>
+        <h3 class="cls-h" ${o.editAttr}>${esc(title)}</h3>
         <span class="hint">${items.length}</span>
-        ${E ? `<button class="btn btn-mini danger" type="button" data-clsdel="${ci}">${T[l].del}</button>` : ''}
+        ${o.del}
       </div>
       <div class="rowwrap">
-        <button class="arr arr-l" type="button" data-arr="-1" data-ri="${ci}" aria-label="back">‹</button>
-        <div class="row-scroll" data-ri="${ci}">
+        <button class="arr arr-l" type="button" data-arr="-1" data-ri="${esc(o.ri)}" aria-label="back">‹</button>
+        <div class="row-scroll" data-ri="${esc(o.ri)}">
           ${items.map(c => cardHTML(c, E)).join('')}
-          ${E ? `<button class="card add-card" type="button" data-addin="${esc(cl.id)}"><span class="plus">+</span><h3>${T[l].add_course}</h3></button>` : ''}
+          ${E ? `<button class="card add-card" type="button" data-addin="${esc(o.cls)}"><span class="plus">+</span><h3>${tt2.add_course}</h3></button>` : ''}
         </div>
-        <button class="arr arr-r" type="button" data-arr="1" data-ri="${ci}" aria-label="next">›</button>
+        <button class="arr arr-r" type="button" data-arr="1" data-ri="${esc(o.ri)}" aria-label="next">›</button>
       </div>
     </div>`;
-  }).join('');
-  grid.innerHTML = html || `<p class="empty">${T[l].no_result}</p>`;
-  if (E) grid.insertAdjacentHTML('beforeend', `<div class="m-actions" style="justify-content:flex-start"><button class="btn btn-primary btn-mini" type="button" data-addclass="1">${T[l].new_class} +</button></div>`);
+  let html = '';
+  classesShown.forEach(cl => {
+    const items = S.courses.filter(c => c.cls === cl.id && (E || c.vis !== false) && matchQ(c, ql));
+    if (!items.length && !E) return;
+    html += block(cl[l], items, {
+      ri: 'c' + cl.id, cls: cl.id,
+      editAttr: E ? `data-clsedit="${esc(cl.id)}" contenteditable="true"` : '',
+      del: E ? `<button class="btn btn-mini danger" type="button" data-clsdel="${esc(cl.id)}">${tt2.del}</button>` : ''
+    });
+  });
+  const extras = S.courses.filter(c => c.cls === '__extra' && (E || c.vis !== false) && matchQ(c, ql));
+  if (extras.length || E) html += block(tt2.extra_block, extras, {ri: 'extra', cls: '__extra', editAttr: '', del: ''});
+  grid.innerHTML = html || `<p class="empty">${tt2.no_result}</p>`;
+  if (E) grid.insertAdjacentHTML('beforeend', `<div class="m-actions" style="justify-content:flex-start"><button class="btn btn-primary btn-mini" type="button" data-addclass="1">${tt2.new_class} +</button></div>`);
 }
 function syncPanel(){
   $$('[data-set]').forEach(el => {
@@ -1605,7 +1618,7 @@ document.addEventListener('input', e => {
   const el = e.target.closest?.('[data-edit]');
   if (el && isAdmin && editMode){ S.texts[S.lang][el.dataset.edit] = el.textContent.trim(); save(); return; }
   const ch = e.target.closest?.('[data-clsedit]');
-  if (ch && isAdmin && editMode){ S.classes[+ch.dataset.clsedit][S.lang] = ch.textContent.trim(); save(); }
+  if (ch && isAdmin && editMode){ const cl = S.classes.find(x => x.id === ch.dataset.clsedit); if (cl){ cl[S.lang] = ch.textContent.trim(); save(); } }
 });
 grid.addEventListener('click', e => {
   const t2 = e.target;
@@ -1623,9 +1636,9 @@ grid.addEventListener('click', e => {
   const del = t2.closest('[data-clsdel]');
   if (del){
     if (!confirm(L().confirm_del_class)) return;
-    const ci = +del.dataset.clsdel, id = S.classes[ci].id;
+    const id = del.dataset.clsdel;
     S.courses = S.courses.filter(c => c.cls !== id);
-    S.classes.splice(ci, 1);
+    S.classes = S.classes.filter(x => x.id !== id);
     save(); renderCourses($('#q').value.trim().toLowerCase()); return;
   }
   const add = t2.closest('[data-addin]');
@@ -1705,6 +1718,7 @@ $('#langBtn').addEventListener('click', () => setLang(S.lang === 'bn' ? 'en' : '
 $('#themeBtn').addEventListener('click', () => { S.theme = isDarkTheme() ? 'light' : 'dark'; save(); applyAll(); syncPanel(); });
 $('#addClassBtn').addEventListener('click', () => { S.classes.push({id:'cls'+Date.now(), bn:T.bn.new_class, en:T.en.new_class}); save(); renderCourses(); });
 $('#editToggle').addEventListener('click', () => { editMode = !editMode; applyAll(); });
+$('#addExtraBtn').addEventListener('click', () => { if (!isAdmin) return; editMode = true; applyAll(); openCourseEditor(null, '__extra'); });
 $('#adminLogout').addEventListener('click', () => signOut(auth));
 $('#svLogout').addEventListener('click', () => signOut(auth));
 $('#simBtn').addEventListener('click', () => { const p = $('#simPanel'); p.hidden = !p.hidden; });
@@ -1765,7 +1779,7 @@ function renderMy(list){
   const l = S.lang, tt2 = T[l];
   $('#svCourses').textContent = list.length;
   const cards = list.map(d => {
-    if (d.kind === 'class'){
+    if (d.kind === 'class' || d.kind === 'extra'){
       const cl = S.courses.find(c => c.id === d.courseId);
       const st = cl && d.streamId && d.streamId !== '-' ? (cl.streams || []).find(s => s.id === d.streamId) : null;
       const subs = cl ? subjectsOf(cl, st) : [];
@@ -1916,11 +1930,16 @@ async function enrollCurrent(){
   if (!cur) return;
   const t = T[S.lang];
   if (!currentUser){ openAuth('in'); return; }
+  if (cur.closed && !isAdmin){ toast(t.closed_enr); return; }
+  if (cur.cls !== '__extra' && !isAdmin){
+    const lock = lockedClassId();
+    if (lock && lock !== cur.id){ toast(t.class_taken); return; }
+  }
   if ((cur.streams || []).length && !CUR_STREAM){ toast(t.choose_stream_first); return; }
   const sid = CUR_STREAM ? CUR_STREAM.id : '-';
   try{
     await setDoc(doc(db, 'users', currentUser.uid, 'enrollments', ['cls', cur.id, sid].join('~')), {
-      kind:'class', courseId: cur.id, streamId: sid, code: cur.code,
+      kind: cur.cls === '__extra' ? 'extra' : 'class', courseId: cur.id, streamId: sid, code: cur.code,
       name: cur.en, nameBn: cur.bn, courseName: cur.en, courseNameBn: cur.bn,
       streamName: CUR_STREAM ? CUR_STREAM.en : '', streamNameBn: CUR_STREAM ? CUR_STREAM.bn : '',
       color: cur.c, at: new Date().toISOString(), status: 'active'});
@@ -1983,13 +2002,15 @@ function openCourseEditor(id, clsId){
   editing = id ? S.courses.find(c => c.id === id) : {id:'c'+Date.now(), cls: clsId, code:'NEW', c:'#2347E6', bn:'', en:'', dbn:'', den:'', subs:[], subjects:[], streams:[], vis:true};
   if (!editing) return;
   $('#cTitle').textContent = editingIsNew ? T[S.lang].add_course : (S.lang === 'bn' ? 'কোর্স এডিট' : 'Edit course');
-  $('#cCls').innerHTML = S.classes.map(c => `<option value="${esc(c.id)}" ${c.id === editing.cls ? 'selected' : ''}>${esc(c[S.lang])}</option>`).join('');
+  $('#cCls').innerHTML = S.classes.map(c => `<option value="${esc(c.id)}" ${c.id === editing.cls ? 'selected' : ''}>${esc(c[S.lang])}</option>`).join('')
+    + `<option value="__extra" ${editing.cls === '__extra' ? 'selected' : ''}>${esc(T[S.lang].extra_block)}</option>`;
   $('#cCode').value = editing.code; $('#cColor').value = editing.c;
   $('#cBn').value = editing.bn; $('#cEn').value = editing.en;
   $('#cDbn').value = editing.dbn; $('#cDen').value = editing.den;
   $('#cPrice').value = editing.price || 0;
   $('#cTree').value = treeToText(editing);
   $('#cVis').checked = editing.vis !== false;
+  $('#cClosed').checked = !!editing.closed;
   $('#cDel').hidden = editingIsNew;
   $('#cUp').hidden = editingIsNew; $('#cDown').hidden = editingIsNew;
   $('#cmodal').classList.add('open');
@@ -2015,7 +2036,8 @@ $('#cSave').addEventListener('click', () => {
     subjects: tr.subjects,
     streams: tr.streams,
     vis: $('#cVis').checked,
-    price: Number($('#cPrice').value) || 0
+    price: Number($('#cPrice').value) || 0,
+    closed: $('#cClosed').checked
   };
   if (editingIsNew) S.courses.push(c);
   else { const i = S.courses.findIndex(x => x.id === c.id); if (i >= 0) S.courses[i] = c; }
@@ -2114,8 +2136,10 @@ function updateEnrollBtn(course, stream){
   const tt2 = T[S.lang];
   const needStream = (course.streams || []).length > 0;
   const done = !isAdmin && MY_IDS.has(['cls', course.id, stream ? stream.id : '-'].join('~'));
-  btn.textContent = done ? tt2.enrolled_done : tt2.enroll_btn;
-  btn.disabled = done || (needStream && !stream);
+  const lock = lockedClassId();
+  const lockedOther = !isAdmin && course.cls !== '__extra' && !!lock && lock !== course.id;
+  btn.textContent = done ? tt2.enrolled_done : course.closed ? tt2.closed_enr : lockedOther ? tt2.class_taken : tt2.enroll_btn;
+  btn.disabled = done || !!course.closed || lockedOther || (needStream && !stream);
 }
 function watchLedger(u){
   if (unsubLedger){ unsubLedger(); unsubLedger = null; }
@@ -2196,6 +2220,10 @@ function hasGrant(course, sid, scopes){
 function hasAccess(course, sid){
   if (isAdmin) return true;
   return MY_IDS.has(['cls', course.id, sid].join('~')) || hasGrant(course, sid, ['course']);
+}
+function lockedClassId(){
+  const c = (LAST_MY || []).find(d => d.kind === 'class');
+  return c ? c.courseId : null;
 }
 function canPractice(course, sid){
   return isAdmin || hasAccess(course, sid) || hasGrant(course, sid, ['practice', 'course']);
