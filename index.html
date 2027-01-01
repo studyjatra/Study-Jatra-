@@ -550,6 +550,31 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         </div>
       </div>
     </details>
+    <details class="sec admin-box" id="grBox" hidden>
+      <summary>অ্যাক্সেস (কোর্স ইনরোল / শুধু প্র্যাকটিস)</summary>
+      <div class="sec-b">
+        <span class="hint">আগে উপরে শিক্ষার্থীর ইমেইল খুঁজুন।</span>
+        <select id="grScope" class="ed" style="width:100%;padding:9px;border-radius:12px">
+          <option value="course">কোর্স ইনরোল (পূর্ণ অ্যাক্সেস)</option>
+          <option value="practice">শুধু প্র্যাকটিস</option>
+        </select>
+        <select id="grCourse" class="ed" style="width:100%;padding:9px;border-radius:12px"></select>
+        <select id="grStream" class="ed" style="width:100%;padding:9px;border-radius:12px"></select>
+        <input type="number" id="grMonths" min="0" value="1" placeholder="মাস (০ = আজীবন)">
+        <input type="text" id="grNote" placeholder="নোট (যেমন ব্যাচ বা ডিসকাউন্ট)">
+        <button class="btn btn-mini btn-primary" id="grAdd" type="button">অ্যাক্সেস দাও</button>
+        <div id="grList" class="hint"></div>
+      </div>
+    </details>
+    <details class="sec admin-box" id="qBox" hidden>
+      <summary>প্রশ্ন ব্যাংক (আপলোড)</summary>
+      <div class="sec-b">
+        <span class="hint">প্রতি লাইনে একটি প্রশ্ন। ১২টি ঘর, | দিয়ে আলাদা:<br>কোর্স | বিভাগ | বিষয় | পত্র | অধ্যায় | প্রশ্ন | ক | খ | গ | ঘ | উত্তর (ক/খ/গ/ঘ) | ব্যাখ্যা<br>বিভাগ না থাকলে ফাঁকা রাখুন। পত্র না থাকলে 1।</span>
+        <textarea id="qIn" rows="8" placeholder="নবম শ্রেণি | বিজ্ঞান | পদার্থবিজ্ঞান | 1 | তড়িৎ | ... | ক | খ | গ | ঘ | খ | ব্যাখ্যা"></textarea>
+        <button class="btn btn-mini btn-primary" id="qAdd" type="button">যাচাই করে যোগ করো</button>
+        <div id="qReport" class="hint"></div>
+      </div>
+    </details>
     <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে।</div>
 
     <details class="sec" open>
@@ -884,9 +909,18 @@ const DEFAULTS = {
   customCss:'',
   classes: DEFAULT_CLASSES,
   courses: DEFAULT_COURSES,
-  lang:'bn', theme:'auto', reduceMotion:false
+  lang:'bn', theme:'auto', reduceMotion:false, dataVersion: 2
 };
 const PERSONAL = ['lang','theme','reduceMotion'];
+const DATA_VERSION = 2;
+/* Saved data from an older version has the old class/course list; replace only those two lists. */
+function migrate(raw){
+  if (!raw || typeof raw !== 'object') return raw;
+  if ((raw.dataVersion || 0) < DATA_VERSION){
+    return {...raw, dataVersion: DATA_VERSION, classes: structuredClone(DEFAULT_CLASSES), courses: structuredClone(DEFAULT_COURSES)};
+  }
+  return raw;
+}
 const PRESETS = { aurora:['#4338CA','#0EA5A4'], sunset:['#F97316','#EC4899'], ocean:['#0369A1','#0EA5E9'], forest:['#065F46','#84CC16'], lavender:['#7C3AED','#F0ABFC'] };
 const PRESET_LABEL = { aurora:'Aurora', sunset:'Sunset', ocean:'Ocean', forest:'Forest', lavender:'Lavender' };
 const SUBJ_COLORS = ['#2347E6','#0EA5A4','#FF7A59','#7C3AED','#16A34A','#EA580C','#0284C7','#DB2777'];
@@ -896,12 +930,13 @@ function normalize(o){
   o.texts = o.texts || {}; o.texts.bn = o.texts.bn || {}; o.texts.en = o.texts.en || {};
   o.classes = Array.isArray(o.classes) && o.classes.length ? o.classes : structuredClone(DEFAULT_CLASSES);
   o.courses = Array.isArray(o.courses) ? o.courses : [];
+  o.qbank = Array.isArray(o.qbank) ? o.qbank : [];
   o.courses.forEach(c => { c.streams = c.streams || []; c.subjects = c.subjects || []; c.subs = c.subs || []; });
   return o;
 }
 function loadLocal(){
   let shared = {}, personal = {};
-  try { shared = JSON.parse(localStorage.getItem('sj-shared') || '{}'); } catch(e){}
+  try { shared = migrate(JSON.parse(localStorage.getItem('sj-shared') || '{}')); } catch(e){}
   try { personal = JSON.parse(localStorage.getItem('sj-personal') || '{}'); } catch(e){}
   return normalize(merge(structuredClone(DEFAULTS), {...shared, ...personal}));
 }
@@ -910,6 +945,7 @@ let isAdmin = false, editMode = false, currentUser = null, viewMode = 'site';
 let lastRemote = null, saveTimer = null, unsubEnroll = null;
 let MY_IDS = new Set();
 let CUR_STREAM = null, LEDGER_DUE = 0, unsubLedger = null, ACC_UID = null;
+let GRANTS = [], unsubGrants = null, PRACTICE = null, CUR_PATH = null, LAST_MY = [];
 let cur = null, editing = null, editingIsNew = false, authTab = 'in';
 let introDone = null, emptyTries = 0, wasReady = false;
 
@@ -936,7 +972,7 @@ function saveShared(){
 /* ===== Realtime homepage sync ===== */
 onSnapshot(HOME_REF, snap => {
   if (snap.metadata.hasPendingWrites || !snap.exists()) return;
-  const data = snap.data();
+  const data = migrate(snap.data());
   const str = stable(data);
   if (str === lastRemote) return;
   lastRemote = str;
@@ -959,6 +995,7 @@ onAuthStateChanged(auth, u => {
   if (isAdmin) setStatus('অ্যাডমিন হিসেবে লগইন আছো');
   watchEnrollments(currentUser);
   watchLedger(currentUser);
+  watchGrants(currentUser);
   if (currentUser){
     if (!isAdmin) ensureUserDoc(currentUser);
     handleStudentLogin(currentUser);
@@ -1001,7 +1038,7 @@ const T = {
        show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
        sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
        qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
-       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
+       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
        learn_back:'← ফিরে যাও', learn_enroll_s:'ভর্তি হও', choose_stream:'বিভাগ নির্বাচন করো', choose_subject:'বিষয় নির্বাচন করো', choose_paper:'পত্র নির্বাচন করো', step_course:'কোর্স', step_stream:'বিভাগ', step_subject:'বিষয়', step_paper:'পত্র', step_chapter:'অধ্যায়',
        no_subjects:'এই অংশে বিষয় এখনো যোগ হয়নি। শীঘ্রই আসছে।', no_chapters:'এই পত্রে অধ্যায় এখনো যোগ হয়নি।', pdf_missing:'PDF এখনো যুক্ত হয়নি', open:'খুলুন', not_found:'পাতাটি পাওয়া যায়নি।',
        tree_label:'বিভাগ, বিষয় ও অধ্যায়', tree_hint:'নিয়ম:\n• বিষয়ের দাম লিখতে শেষে @ ও টাকা, যেমন: > ইতিহাস @500\n• ঐচ্ছিক (গ্রুপ) বিষয়ের নামের আগে > লিখুন; শিক্ষার্থী নিজে বেছে নেবে।\n• [বিভাগ] নাম — বিভাগ শুরু। বিভাগ না থাকলে সরাসরি বিষয় লিখুন।\n• বিষয় লাইন: বিষয়ের নাম | ১ম পত্র; ২য় পত্র (পত্র না থাকলে শুধু নাম)।\n• অধ্যায় লাইন: বিষয়ের নিচে দুই স্পেস দিয়ে লিখুন:  পত্র নম্বর | অধ্যায়ের নাম | PDF লিংক\n  (পত্র না থাকলে পত্র নম্বর 1 লিখুন)।', tree_err:'লাইন', saved_tree:'' },
@@ -1030,7 +1067,7 @@ const T = {
        show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
        sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
        qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
-       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
+       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
        learn_back:'← Back', learn_enroll_s:'Enrol', choose_stream:'Choose your group', choose_subject:'Choose a subject', choose_paper:'Choose a paper', step_course:'Course', step_stream:'Group', step_subject:'Subject', step_paper:'Paper', step_chapter:'Chapter',
        no_subjects:'No subjects have been added here yet. Coming soon.', no_chapters:'No chapters have been added for this paper yet.', pdf_missing:'PDF not added yet', open:'Open', not_found:'Page not found.',
        tree_label:'Groups, subjects & chapters', tree_hint:'Rules:\n• Add @ and the price at the end of a subject line, e.g. > History @500\n• Put > before an optional (group) subject; students choose it themselves.\n• [বিভাগ] Name — starts a group. If there are no groups, write subjects directly.\n• Subject line: Subject name | 1st Paper; 2nd Paper (just the name if no papers).\n• Chapter line: under a subject, indented with two spaces: paper number | chapter name | PDF link\n  (write 1 as the paper number if there are no papers).', tree_err:'Line', saved_tree:'' }
@@ -1464,14 +1501,23 @@ function renderLearn(){
   title.textContent = subj[l] || subj.bn;
   body.className = 'lrows';
   const openOK = canOpenSubject(course, stream, subj);
+  const sid = stream ? stream.id : '-';
+  CUR_PATH = {course, sid, subj, paper: paperIdx};
+  if (PRACTICE && PRACTICE.path === location.hash){ renderPractice(); return; }
   body.innerHTML = chapters.length
-    ? chapters.map(ch => `
+    ? chapters.map(ch => {
+        const qn = qbankFor({course: course.id, stream: sid, subject: subj.id, paper: paperIdx, chapter: ch.bn}).length;
+        return `
         <div class="card lrow">
           <span class="lname">${esc(ch[l] || ch.bn)}</span>
-          ${!openOK ? `<span class="hint">${tt2.locked}</span>` : ch.pdf
-            ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ch.pdf)}">${tt2.open}</a>`
-            : `<span class="hint">${tt2.pdf_missing}</span>`}
-        </div>`).join('')
+          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            ${!openOK ? `<span class="hint">${tt2.locked}</span>` : ch.pdf
+              ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ch.pdf)}">${tt2.open}</a>`
+              : `<span class="hint">${tt2.pdf_missing}</span>`}
+            ${qn ? `<button class="btn btn-mini" type="button" data-practice="${esc(ch.bn)}">${tt2.practice} (${qn})</button>` : ''}
+          </span>
+        </div>`;
+      }).join('')
     : `<p class="empty">${tt2.no_chapters}</p>`;
 }
 function groupCard(course, stream, s, base, tt2){
@@ -1645,6 +1691,7 @@ $('#learnEnroll').addEventListener('click', () => {
   enrollCurrent();
 });
 window.addEventListener('hashchange', () => {
+  PRACTICE = null;
   if (learnParts()){ renderLearn(); return; }
   if (!$('#learnView').hidden) showLearn(false);
   if (/^#(courses|features|footer)$/.test(location.hash)){
@@ -1686,6 +1733,8 @@ function updateAuthUI(){
   else { btn.textContent = viewMode === 'student' ? T[l].view_site : T[l].view_me; btn.dataset.mode = 'view'; }
   $('#adminBar').hidden = !isAdmin;
   $('#acctBox').hidden = !isAdmin;
+  $('#grBox').hidden = !isAdmin;
+  $('#qBox').hidden = !isAdmin;
   $('#editToggle').textContent = (l === 'bn' ? 'এডিট মোড: ' : 'Edit mode: ') + (editMode ? (l === 'bn' ? 'চালু' : 'On') : (l === 'bn' ? 'বন্ধ' : 'Off'));
   $('#editToggle').classList.toggle('btn-primary', editMode);
 }
@@ -1706,7 +1755,8 @@ function watchEnrollments(u){
   unsubEnroll = onSnapshot(collection(db, 'users', u.uid, 'enrollments'),
     snap => {
       MY_IDS = new Set(snap.docs.map(d => d.id));
-      renderMy(snap.docs.map(d => d.data()));
+      LAST_MY = snap.docs.map(d => d.data());
+      renderMy(LAST_MY);
       if (learnParts()) renderLearn();
     },
     err => { console.warn('enrollments:', err.message); renderMy([]); });
@@ -1733,6 +1783,15 @@ function renderMy(list){
     const course = l === 'bn' ? (d.courseNameBn || d.courseName || '') : (d.courseName || '');
     return `<div class="card my-card" style="--c:${esc(d.color || '#2347E6')}"><span class="badge">${esc(d.code || '')}</span>
       <h3>${esc(name)}</h3><p>${esc(course ? course + ' · ' : '')}${tt2.enrolled_on} ${esc((d.at || '').slice(0, 10))}</p></div>`;
+  });
+  activeGrants().forEach(g => {
+    const cl = S.courses.find(c => c.id === g.courseId);
+    const st = cl && g.streamId !== '-' ? (cl.streams || []).find(s => s.id === g.streamId) : null;
+    const kind = g.scope === 'practice' ? tt2.practice_grant : tt2.course_grant;
+    const when = g.expiresAt ? tt2.until + ' ' + new Date(g.expiresAt).toLocaleDateString(l === 'bn' ? 'bn-BD' : 'en-GB') : tt2.lifetime;
+    cards.push(`<div class="card my-card" style="--c:${esc(cl ? cl.c : '#2347E6')}"><span class="badge">${esc(cl ? cl.code : '')}</span>
+      <h3>${esc(kind)}${cl ? ' · ' + esc(l === 'bn' ? cl.bn : cl.en) : ''}${st ? ' · ' + esc(st[l] || st.bn) : ''}</h3>
+      <p>${esc(when)}</p></div>`);
   });
   $('#myCourses').innerHTML = cards.length
     ? cards.join('')
@@ -2047,7 +2106,7 @@ function balanceText(v){
 function canOpenSubject(course, stream, s){
   if (isAdmin) return true;
   const sid = stream ? stream.id : '-';
-  if (!MY_IDS.has(['cls', course.id, sid].join('~'))) return false;
+  if (!hasAccess(course, sid)) return false;
   return !s.group || MY_IDS.has([course.id, sid, s.id].join('~'));
 }
 function updateEnrollBtn(course, stream){
@@ -2086,6 +2145,8 @@ async function accFind(){
       S.courses.map(c => `<option value="${esc(c.id)}">${esc(c.bn)}</option>`).join('');
     $('#accBody').hidden = false;
     await accRefresh();
+    grFillCourses();
+    await grRefresh();
   } catch(e){ info.textContent = 'খুঁজতে সমস্যা: ' + (e.code || e.message); }
 }
 async function accRefresh(){
@@ -2126,6 +2187,180 @@ async function accAdd(){
 }
 $('#accFind').addEventListener('click', accFind);
 $('#accAdd').addEventListener('click', accAdd);
+
+/* ===== Access: course enrolment, course grants, practice-only grants ===== */
+function activeGrants(){ const n = Date.now(); return GRANTS.filter(g => !g.expiresAt || g.expiresAt > n); }
+function hasGrant(course, sid, scopes){
+  return activeGrants().some(g => g.courseId === course.id && (g.streamId || '-') === sid && scopes.includes(g.scope));
+}
+function hasAccess(course, sid){
+  if (isAdmin) return true;
+  return MY_IDS.has(['cls', course.id, sid].join('~')) || hasGrant(course, sid, ['course']);
+}
+function canPractice(course, sid){
+  return isAdmin || hasAccess(course, sid) || hasGrant(course, sid, ['practice', 'course']);
+}
+function watchGrants(u){
+  if (unsubGrants){ unsubGrants(); unsubGrants = null; }
+  GRANTS = [];
+  if (!u || isAdmin) return;
+  unsubGrants = onSnapshot(collection(db, 'users', u.uid, 'grants'),
+    snap => {
+      GRANTS = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      renderMy(LAST_MY);
+      if (learnParts()) renderLearn();
+    },
+    err => console.warn('grants:', err.message));
+}
+
+/* ===== Question bank: per class → stream → subject → paper → chapter ===== */
+function qbankFor(P){
+  return (S.qbank || []).filter(q => q.course === P.course && q.stream === P.stream && q.subject === P.subject
+    && Number(q.paper) === Number(P.paper) && q.chapter === P.chapter);
+}
+function startPractice(chName){
+  const tt2 = T[S.lang];
+  if (!currentUser){ openAuth('in'); return; }
+  if (!CUR_PATH || !canPractice(CUR_PATH.course, CUR_PATH.sid)){ toast(tt2.practice_locked); return; }
+  PRACTICE = {course: CUR_PATH.course.id, stream: CUR_PATH.sid, subject: CUR_PATH.subj.id,
+    paper: CUR_PATH.paper, chapter: chName, answers: {}, path: location.hash};
+  renderPractice();
+}
+function renderPractice(){
+  const tt2 = T[S.lang], P = PRACTICE, body = $('#learnBody');
+  if (!P) return;
+  const qs = qbankFor(P);
+  const answered = qs.filter(q => P.answers[q.id] !== undefined);
+  const correct = answered.filter(q => P.answers[q.id] === q.ans).length;
+  body.className = 'lrows';
+  body.innerHTML = `
+    <div class="card lrow" style="justify-content:flex-start;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-mini" type="button" data-pback="1">${tt2.back_ch}</button>
+      <span class="lname">${esc(P.chapter)} · ${tt2.practice}</span>
+      <span class="hint">${tt2.score}: ${correct}/${answered.length}</span>
+    </div>` + (qs.length ? qs.map((q, i) => qHTML(q, i, P, tt2)).join('') : `<p class="empty">${tt2.no_q}</p>`);
+}
+function qHTML(q, i, P, tt2){
+  const a = P.answers[q.id], done = a !== undefined;
+  const opts = q.opts.map((o, k) => {
+    let style = '';
+    if (done && k === q.ans) style = 'border-color:#16A34A;';
+    else if (done && k === a) style = 'border-color:#DC2626;';
+    return `<button class="btn btn-mini" type="button" data-qans="${esc(q.id)}|${k}" style="${style}" ${done ? 'disabled' : ''}>${'abcd'[k]}) ${esc(o)}</button>`;
+  }).join('');
+  const verdict = !done ? '' :
+    `<p class="hint" style="margin-top:8px">${a === q.ans ? tt2.correct : tt2.wrong} — ${tt2.answer_is}: ${'abcd'[q.ans]}) ${esc(q.opts[q.ans])}</p>` +
+    (q.exp ? `<p class="hint">${tt2.explanation}: ${esc(q.exp)}</p>` : '');
+  return `<div class="card lrow" style="display:block"><p class="lname" style="margin-bottom:10px">${i + 1}. ${esc(q.q)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${opts}</div>${verdict}</div>`;
+}
+$('#learnBody').addEventListener('click', e => {
+  const pb = e.target.closest('[data-practice]');
+  if (pb){ startPractice(pb.dataset.practice); return; }
+  const back = e.target.closest('[data-pback]');
+  if (back){ PRACTICE = null; renderLearn(); return; }
+  const an = e.target.closest('[data-qans]');
+  if (an && PRACTICE){
+    const [qid, idx] = an.dataset.qans.split('|');
+    PRACTICE.answers[qid] = Number(idx);
+    renderPractice();
+  }
+});
+
+/* ===== Admin: question import and access grants ===== */
+function matchBy(list, v, keys){
+  const s = String(v || '').trim();
+  if (!s) return null;
+  return (list || []).find(x => keys.some(k => x[k] && String(x[k]).trim() === s)) || null;
+}
+function qImport(){
+  const rep = $('#qReport');
+  const lines = $('#qIn').value.split(/\r?\n/).map(x => x.trim()).filter(x => x && x[0] !== '#');
+  if (!lines.length){ rep.textContent = 'প্রশ্ন লিখুন'; return; }
+  const errs = [], add = [], map = {'ক':0,'খ':1,'গ':2,'ঘ':3,'a':0,'b':1,'c':2,'d':3,'1':0,'2':1,'3':2,'4':3};
+  lines.forEach((ln, i) => {
+    const n = i + 1, f = ln.split('|').map(x => x.trim());
+    if (f.length < 12){ errs.push(`লাইন ${n}: ১২টি ঘর লাগবে (পেয়েছি ${f.length})`); return; }
+    const [cc, ss, sb, pp, chn, qq, oa, ob, oc, od, an, ex] = f;
+    const course = matchBy(S.courses, cc, ['id', 'bn', 'en', 'code']);
+    if (!course){ errs.push(`লাইন ${n}: কোর্স "${cc}" পাওয়া যায়নি`); return; }
+    let sid = '-', stream = null;
+    if ((course.streams || []).length){
+      stream = matchBy(course.streams, ss, ['id', 'bn', 'en']);
+      if (!stream){ errs.push(`লাইন ${n}: বিভাগ "${ss}" এই শ্রেণিতে নেই`); return; }
+      sid = stream.id;
+    } else if (ss && ss !== '-'){ errs.push(`লাইন ${n}: এই শ্রেণিতে বিভাগ নেই, বিভাগ ফাঁকা রাখুন`); return; }
+    const sub = matchBy(subjectsOf(course, stream), sb, ['id', 'bn', 'en']);
+    if (!sub){ errs.push(`লাইন ${n}: বিষয় "${sb}" পাওয়া যায়নি`); return; }
+    const paper = sub.papers.length ? Number(pp) - 1 : 0;
+    if (!(Number.isInteger(paper) && paper >= 0 && paper < Math.max(1, sub.papers.length))){ errs.push(`লাইন ${n}: পত্র নম্বর ঠিক নেই`); return; }
+    if (!(sub.chapters || []).some(x => x.bn === chn && (Number(x.paper) || 0) === paper)){ errs.push(`লাইন ${n}: অধ্যায় "${chn}" এই পত্রে নেই`); return; }
+    const opts = [oa, ob, oc, od];
+    if (!qq || opts.some(o => !o)){ errs.push(`লাইন ${n}: প্রশ্ন ও চারটি অপশনই লাগবে`); return; }
+    const ans = map[(an || '').toLowerCase()];
+    if (ans === undefined){ errs.push(`লাইন ${n}: উত্তর ক/খ/গ/ঘ বা a/b/c/d লিখুন`); return; }
+    add.push({id: 'q' + Date.now().toString(36) + i, course: course.id, stream: sid, subject: sub.id,
+      paper, chapter: chn, q: qq, opts, ans, exp: ex || ''});
+  });
+  if (errs.length){ rep.innerHTML = '<span style="color:#DC2626">' + errs.slice(0, 6).map(esc).join('<br>') + '</span>'; return; }
+  S.qbank = (S.qbank || []).concat(add);
+  save();
+  $('#qIn').value = '';
+  rep.textContent = add.length + ' টি প্রশ্ন যোগ হয়েছে।';
+  if (learnParts()) renderLearn();
+}
+function grFillCourses(){
+  $('#grCourse').innerHTML = S.courses.map(c => `<option value="${esc(c.id)}">${esc(c.bn)}</option>`).join('');
+  grFillStreams();
+}
+function grFillStreams(){
+  const c = S.courses.find(x => x.id === $('#grCourse').value);
+  const st = c ? (c.streams || []) : [];
+  $('#grStream').innerHTML = st.length
+    ? st.map(s => `<option value="${esc(s.id)}">${esc(s.bn)}</option>`).join('')
+    : '<option value="-">(বিভাগ নেই)</option>';
+}
+async function grRefresh(){
+  const box = $('#grList');
+  if (!ACC_UID){ box.textContent = 'আগে শিক্ষার্থী খুঁজুন'; return; }
+  try{
+    const snap = await getDocs(collection(db, 'users', ACC_UID, 'grants'));
+    box.innerHTML = snap.docs.map(d => {
+      const g = d.data(), c = S.courses.find(x => x.id === g.courseId);
+      const exp = g.expiresAt ? new Date(g.expiresAt).toLocaleDateString('bn-BD') : 'আজীবন';
+      return `<div class="line"><span>${g.scope === 'practice' ? 'প্র্যাকটিস' : 'কোর্স'} · ${esc(c ? c.bn : g.courseId)} · ${esc(exp)}</span>
+        <button class="btn btn-mini danger" type="button" data-revoke="${esc(d.id)}">বাতিল</button></div>`;
+    }).join('') || '<div>কোনো অ্যাক্সেস নেই</div>';
+  } catch(e){ box.textContent = 'পড়তে সমস্যা: ' + (e.code || e.message); }
+}
+async function grAdd(){
+  if (!ACC_UID){ toast('আগে শিক্ষার্থী খুঁজুন'); return; }
+  const c = S.courses.find(x => x.id === $('#grCourse').value);
+  if (!c){ toast('কোর্স বাছুন'); return; }
+  const sid = (c.streams || []).length ? $('#grStream').value : '-';
+  if (!sid){ toast('বিভাগ বাছুন'); return; }
+  const m = Math.max(0, Number($('#grMonths').value) || 0);
+  try{
+    await addDoc(collection(db, 'users', ACC_UID, 'grants'), {
+      scope: $('#grScope').value, courseId: c.id, streamId: sid,
+      expiresAt: m > 0 ? Date.now() + m * 30 * 86400000 : null,
+      at: new Date().toISOString(), note: $('#grNote').value.trim(),
+      by: currentUser ? currentUser.email : ''
+    });
+    $('#grNote').value = '';
+    await grRefresh();
+    toast('অ্যাক্সেস দেওয়া হয়েছে।');
+  } catch(e){ toast('যোগ হয়নি: ' + (e.code || e.message)); }
+}
+$('#grCourse').addEventListener('change', grFillStreams);
+$('#grAdd').addEventListener('click', grAdd);
+$('#grList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-revoke]');
+  if (!b || !ACC_UID) return;
+  try{ await deleteDoc(doc(db, 'users', ACC_UID, 'grants', b.dataset.revoke)); await grRefresh(); toast('বাতিল হয়েছে।'); }
+  catch(err){ toast('বাতিল হয়নি: ' + (err.code || err.message)); }
+});
+$('#qAdd').addEventListener('click', qImport);
 
 /* ===== Toast & keys ===== */
 let tt;
