@@ -582,6 +582,7 @@ body.nav-on nav.top .wrap{padding-left:16px}
     <details class="sec" open>
       <summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>আমার পছন্দ</span></summary>
       <div class="sec-b">
+          <div class="line"><span>আমি কোথায় থাকি</span><select data-set="city" style="width:58%;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading);font-weight:600"><option value="">স্বয়ংক্রিয় (অবস্থান)</option><option value="dhaka">ঢাকা</option><option value="chattogram">চট্টগ্রাম</option><option value="rajshahi">রাজশাহী</option><option value="khulna">খুলনা</option><option value="barishal">বরিশাল</option><option value="sylhet">সিলেট</option><option value="rangpur">রংপুর</option><option value="mymensingh">ময়মনসিংহ</option></select></div>
           <div class="line" id="navMeRow" hidden><span>বাম মেনু লুকাও</span><label class="switch"><input type="checkbox" data-set="navHidden"><i></i></label></div>
         <div><span class="lbl" data-k="set_lang">ভাষা</span>
           <div class="seg">
@@ -609,7 +610,7 @@ body.nav-on nav.top .wrap{padding-left:16px}
       <div class="actions">
         <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
         <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
-        <button class="btn btn-mini" id="addExtraBtn" type="button">+ অতিরিক্ত কোর্স</button>
+        <button class="btn btn-mini" id="addExtraBtn" type="button">+ নতুন কোর্স</button>
         <button class="btn btn-mini danger" id="adminLogout" type="button" data-k="logout">লগআউট</button>
       </div>
       <span id="saveStatus" class="hint"></span>
@@ -767,7 +768,7 @@ body.nav-on nav.top .wrap{padding-left:16px}
         <textarea id="cTree" rows="10" placeholder="[বিভাগ] বিজ্ঞান&#10;বাংলা | ১ম পত্র; ২য় পত্র&#10;  1 | গদ্য সংকলন | https://...&#10;গণিত&#10;[বিভাগ] মানবিক&#10;ইতিহাস"></textarea>
       </label>
       <span class="tree-hint" id="treeHint"></span>
-      <label class="line"><span>ওয়েবসাইটে দেখাও</span><span class="switch"><input type="checkbox" id="cVis"><i></i></span></label>
+      <label class="line"><span>হোম পেজে দেখাও (লঞ্চ)</span><span class="switch"><input type="checkbox" id="cVis"><i></i></span></label>
       <label class="line"><span>ইনরোল বন্ধ রাখো</span><span class="switch"><input type="checkbox" id="cClosed"><i></i></span></label>
     </div>
     <div class="m-actions">
@@ -955,22 +956,36 @@ const DEFAULT_CLASSES = [
   {id:'int1',bn:'ইন্টার ১ম বর্ষ',     en:'Intermediate 1st Year'},
   {id:'int2',bn:'ইন্টার ২য় বর্ষ',    en:'Intermediate 2nd Year'}
 ];
-const GROUP_STREAMS = [
-  {id:'science',    bn:'বিজ্ঞান',        en:'Science',           subjects:[]},
-  {id:'humanities', bn:'মানবিক',         en:'Humanities',        subjects:[]},
-  {id:'business',   bn:'ব্যবসায় শিক্ষা', en:'Business Studies',  subjects:[]}
-];
+const PAL = ['#2347E6','#0EA5A4','#FF7A59','#7C3AED','#16A34A','#EA580C','#0284C7','#DB2777'];
+const sub = (bn, en, papers = [], group = false) => ({id: bn, bn, en, color: '', group, price: 0, img: '', papers, paperImgs: papers.map(() => ''), chapters: []});
+const paint = list => { list.forEach((s, i) => { s.color = PAL[i % PAL.length]; }); return list; };
+const BN = () => sub('বাংলা', 'Bangla', ['১ম পত্র', '২য় পত্র']);
+const EN = () => sub('ইংরেজি', 'English', ['১ম পত্র', '২য় পত্র']);
+const ICT = () => sub('তথ্য ও যোগাযোগ প্রযুক্তি', 'ICT');
+const MATH = () => sub('গণিত', 'Mathematics');
+const SCI = () => sub('বিজ্ঞান', 'Science');
+const WORLD = () => sub('বাংলাদেশ ও বিশ্বপরিচয়', 'Bangladesh & World');
+const RELIG = () => sub('ধর্ম ও নৈতিক শিক্ষা', 'Religion & Ethics');
+const GROUP_NAMES = {science: {bn:'বিজ্ঞান', en:'Science'}, humanities: {bn:'মানবিক', en:'Humanities'}, business: {bn:'ব্যবসায় শিক্ষা', en:'Business Studies'}};
+const GROUP_SUBJECTS = {
+  science: () => [sub('পদার্থবিজ্ঞান', 'Physics', ['১ম পত্র', '২য় পত্র']), sub('রসায়ন', 'Chemistry', ['১ম পত্র', '২য় পত্র']), sub('জীববিজ্ঞান', 'Biology', ['১ম পত্র', '২য় পত্র']), sub('উচ্চতর গণিত', 'Higher Math', [], true)],
+  humanities: () => [sub('ইতিহাস', 'History'), sub('ভূগোল ও পরিবেশ', 'Geography & Environment'), sub('পৌরনীতি ও নাগরিকতা', 'Civics'), sub('অর্থনীতি', 'Economics', [], true), sub('সমাজবিজ্ঞান', 'Sociology', [], true)],
+  business: () => [sub('হিসাববিজ্ঞান', 'Accounting'), sub('ব্যবসায় উদ্যোগ', 'Business Entrepreneurship'), sub('ফিন্যান্স ও ব্যাংকিং', 'Finance & Banking'), sub('অর্থনীতি', 'Economics', [], true)]
+};
 const DEFAULT_COURSES = DEFAULT_CLASSES.map((cl, i) => {
-  const grouped = ['c9','c10','hsc','int1','int2'].includes(cl.id);
-  const code = cl.id.toUpperCase();
+  const grouped = ['c9', 'c10', 'hsc', 'int1', 'int2'].includes(cl.id);
+  const senior = ['hsc', 'int1', 'int2'].includes(cl.id);
+  const streams = grouped ? ['science', 'humanities', 'business'].map(id => {
+    const base = senior ? [BN(), EN(), ICT()] : [BN(), EN(), MATH(), WORLD(), RELIG(), ICT()];
+    return {id, bn: GROUP_NAMES[id].bn, en: GROUP_NAMES[id].en, img: '', subjects: paint(base.concat(GROUP_SUBJECTS[id]()))};
+  }) : [];
+  const flat = grouped ? [] : paint([BN(), EN(), MATH(), SCI(), WORLD(), RELIG(), ICT()]);
+  const names = grouped ? streams.flatMap(s => s.subjects.map(x => x.bn)) : flat.map(x => x.bn);
   return {
-    id: 'course-' + cl.id, cls: cl.id, code,
-    c: ['#2347E6','#0EA5A4','#FF7A59','#7C3AED','#16A34A','#EA580C','#0284C7','#DB2777','#4F46E5'][i % 9],
-    bn: cl.bn + ' কোর্স', en: cl.en + ' Course',
+    id: 'course-' + cl.id, cls: cl.id, code: cl.id.toUpperCase(),
+    c: PAL[i % PAL.length], bn: cl.bn + ' কোর্স', en: cl.en + ' Course',
     dbn: cl.bn + 'র বিষয়ভিত্তিক পাঠ ও অনুশীলন।', den: cl.en + ' subject-wise lessons and practice.',
-    subs: [], subjects: [],
-    streams: grouped ? structuredClone(GROUP_STREAMS) : [],
-    vis: true
+    subs: names, subjects: flat, streams, vis: true, price: 0, demo: false, closed: false, img: ''
   };
 });
 const DEFAULTS = {
@@ -987,10 +1002,21 @@ const DEFAULTS = {
   customCss:'',
   classes: DEFAULT_CLASSES,
   courses: DEFAULT_COURSES,
-  lang:'bn', theme:'auto', reduceMotion:false, dataVersion: 2
+  lang:'bn', theme:'auto', reduceMotion:false, dataVersion: 3, city: ''
 };
-const PERSONAL = ['lang','theme','reduceMotion','navHidden'];
-const DATA_VERSION = 2;
+/* Divisions for the 'where I live' choice (weather background) */
+const DIVISIONS = [
+  {id:'dhaka', bn:'ঢাকা', en:'Dhaka', lat:23.8103, lon:90.4125},
+  {id:'chattogram', bn:'চট্টগ্রাম', en:'Chattogram', lat:22.3569, lon:91.7832},
+  {id:'rajshahi', bn:'রাজশাহী', en:'Rajshahi', lat:24.3745, lon:88.6042},
+  {id:'khulna', bn:'খুলনা', en:'Khulna', lat:22.8456, lon:89.5403},
+  {id:'barishal', bn:'বরিশাল', en:'Barishal', lat:22.7010, lon:90.3535},
+  {id:'sylhet', bn:'সিলেট', en:'Sylhet', lat:24.8949, lon:91.8687},
+  {id:'rangpur', bn:'রংপুর', en:'Rangpur', lat:25.7439, lon:89.2752},
+  {id:'mymensingh', bn:'ময়মনসিংহ', en:'Mymensingh', lat:24.7471, lon:90.4203}
+];
+const PERSONAL = ['lang','theme','reduceMotion','navHidden','city'];
+const DATA_VERSION = 3;
 /* Saved data from an older version has the old class/course list; replace only those two lists. */
 function migrate(raw){
   if (!raw || typeof raw !== 'object') return raw;
@@ -1322,9 +1348,10 @@ function geo(){
 async function loadLive(){
   state.source = 'live'; state.offline = false; state.loading = true;
   updateWxText(); setActiveSim('live');
-  const consented = !!currentUser && localStorage.getItem('sj-loc:' + currentUser.uid) === 'yes';
-  const loc = (consented ? await geo() : null) || {lat:23.8103, lon:90.4125, you:false};
-  state.city = loc.you ? {bn:T.bn.you, en:T.en.you} : {bn:T.bn.dhaka, en:T.en.dhaka};
+  const div = DIVISIONS.find(d => d.id === S.city);
+  const consented = !div && !!currentUser && localStorage.getItem('sj-loc:' + currentUser.uid) === 'yes';
+  const loc = div ? {lat: div.lat, lon: div.lon, you: false} : ((consented ? await geo() : null) || {lat:23.8103, lon:90.4125, you:false});
+  state.city = div ? {bn: div.bn, en: div.en} : loc.you ? {bn:T.bn.you, en:T.en.you} : {bn:T.bn.dhaka, en:T.en.dhaka};
   try{
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`;
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
@@ -2156,7 +2183,7 @@ function textToTree(txt){
 function openCourseEditor(id, clsId){
   if (!isAdmin || !editMode) return;
   editingIsNew = !id;
-  editing = id ? S.courses.find(c => c.id === id) : {id:'c'+Date.now(), cls: clsId, code:'NEW', c:'#2347E6', bn:'', en:'', dbn:'', den:'', subs:[], subjects:[], streams:[], vis:true};
+  editing = id ? S.courses.find(c => c.id === id) : {id:'c'+Date.now(), cls: clsId, code:'NEW', c:'#2347E6', bn:'', en:'', dbn:'', den:'', subs:[], subjects:[], streams:[], vis: clsId !== '__extra'};
   if (!editing) return;
   $('#cTitle').textContent = editingIsNew ? T[S.lang].add_course : (S.lang === 'bn' ? 'কোর্স এডিট' : 'Edit course');
   $('#cCls').innerHTML = S.classes.map(c => `<option value="${esc(c.id)}" ${c.id === editing.cls ? 'selected' : ''}>${esc(c[S.lang])}</option>`).join('')
@@ -2581,7 +2608,7 @@ $('#askModal').addEventListener('click', e => { if (e.target.id === 'askModal') 
 /* ===== Admin tools inside the learning path (only the level the admin is on) ===== */
 function renderLearnTools(){
   const box = $('#learnAdmin'); if (!box) return;
-  if (!(isAdmin && editMode) || !LP || !LP.course){ box.hidden = true; box.innerHTML = ''; return; }
+  if (!isAdmin || !LP || !LP.course){ box.hidden = true; box.innerHTML = ''; return; }
   const bn = S.lang === 'bn', c = LP.course;
   const b = (act, label, id, cls) => `<button class="pbtn ${cls || ''}" type="button" data-act="${act}"${id !== undefined ? ` data-id="${esc(id)}"` : ''}>${esc(label)}</button>`;
   let top = '', items = '';
@@ -2602,10 +2629,7 @@ function renderLearnTools(){
     top = (LP.subj && LP.subj.papers.length ? b('thumb-paper', bn ? 'পত্রের ছবি' : 'Paper image', String(LP.paper)) : '')
         + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF', undefined, 'add');
   }
-  box.innerHTML = `<div class="atools">${top}</div>${items ? `<div class="atools">${items}</div>` : ''}`
-    + `<span class="hint" style="flex-basis:100%">${bn
-      ? 'ছবির জন্য https দিয়ে শুরু হওয়া লিংক দিন (Google Drive বা imgur-এর সরাসরি লিংক)। প্রশ্ন যোগ করতে: সেটিংস → প্রশ্ন ব্যাংক।'
-      : 'Images need an https link (Google Drive or imgur direct link). To add questions: Settings → Question bank.'}</span>`;
+  box.innerHTML = `<div class="atools">${top}</div>${items ? `<div class="atools">${items}</div>` : ''}`;
   box.hidden = false;
 }
 async function setClassImg(clsId){
