@@ -421,6 +421,9 @@ body.nav-on nav.top .wrap{padding-left:16px}
 .pbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px var(--primary)}
 .pbtn.add{background:var(--primary);color:#fff;border-color:transparent;box-shadow:0 10px 22px -12px var(--primary)}
 </style>
+<style>
+.pbtn.danger{color:var(--error);border-color:color-mix(in srgb,var(--error) 45%,transparent)}
+</style>
 <style id="userCss"></style>
 </head>
 <body data-lang="bn">
@@ -885,6 +888,13 @@ body.nav-on nav.top .wrap{padding-left:16px}
   </div>
 </div>
 
+<div class="modal" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="esTitle" style="z-index:150">
+  <div class="sheet pop" style="width:min(560px,100%);max-height:88vh;overflow-y:auto">
+    <h3 id="esTitle" style="margin-top:0"></h3>
+    <div id="esBody" style="margin-top:12px"></div>
+    <div class="m-actions"><button class="btn" id="esClose" type="button">বন্ধ করো</button></div>
+  </div>
+</div>
 <div class="modal" id="askModal" role="dialog" aria-modal="true" aria-labelledby="askTitle" style="z-index:400">
   <div class="sheet pop" style="width:min(440px,100%)">
     <h3 id="askTitle" style="margin-top:0"></h3>
@@ -1920,7 +1930,10 @@ function togglePanel(open){ $('#panel').classList.toggle('open', open); $('#gear
 $('#loginBtn').addEventListener('click', () => {
   const m = $('#loginBtn').dataset.mode;
   if (m === 'in') playLoginFlash(() => openAuth('in'));
-  else if (m === 'edit'){ editMode = !editMode; applyAll(); }
+  else if (m === 'edit'){
+    if (!$('#learnView').hidden && LP && LP.course){ renderEditSheet(); $('#editSheet').classList.add('open'); }
+    else { editMode = !editMode; applyAll(); }
+  }
   else if (m === 'view') setView(viewMode === 'student' ? 'site' : 'student');
 });
 function updateAuthUI(){
@@ -2313,10 +2326,11 @@ function askLocation(u){
 
 /* ===== Enrolment rules, ledger (balance) and student account (admin) ===== */
 function enrollErr(err){
-  const tt2 = T[S.lang];
-  if (err && err.code === 'permission-denied') return S.lang === 'bn'
-    ? 'ইনরোল সংরক্ষণ হয়নি: Firebase Rules এখনো বসানো হয়নি (অ্যাডমিনকে জানান)।'
-    : 'Not saved: Firebase Rules are not set yet (tell the admin).';
+  const tt2 = T[S.lang], bnL = S.lang === 'bn';
+  const who = currentUser ? `uid ${currentUser.uid.slice(0, 6)}…, ${currentUser.emailVerified ? 'verified' : 'not verified'}` : 'not signed in';
+  console.error('enrolment error:', err && err.code, err && err.message, who);
+  if (err && err.code === 'permission-denied')
+    return (bnL ? 'ফায়ারবেজ লেখার অনুমতি দিচ্ছে না' : 'Firebase refused the write') + ` [${err.code}] (${who})`;
   return tt2.enroll_fail + (err && err.code ? ' [' + err.code + ']' : '');
 }
 const LEDGER_TYPES = {charge:'বিক্রি (চার্জ)', discount:'ডিসকাউন্ট', payment:'জমা'};
@@ -2610,6 +2624,49 @@ $('#askForm').addEventListener('submit', e => { e.preventDefault(); askDone($('#
 $('#askCancel').addEventListener('click', () => askDone(null));
 $('#askModal').addEventListener('click', e => { if (e.target.id === 'askModal') askDone(null); });
 
+/* ===== Edit menu: opened by the top "Edit" button on a learning page ===== */
+async function sureDelete(){ return (await askText(bnOn() ? 'মুছতে DELETE লিখুন' : 'Type DELETE to remove', '')) === 'DELETE'; }
+function renderEditSheet(){
+  const bn = bnOn(), c = LP && LP.course; if (!c) return;
+  const row = (label, btns) => `<div class="card lrow" style="display:block;margin-bottom:10px"><p class="lname">${esc(label)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${btns.join('')}</div></div>`;
+  const pb = (act, label, id, cls) => `<button class="pbtn ${cls || ''}" type="button" data-es="${act}"${id !== undefined ? ` data-id="${esc(id)}"` : ''}>${esc(label)}</button>`;
+  const addRow = btns => `<div style="display:flex;gap:8px;flex-wrap:wrap">${btns.join('')}</div>`;
+  let title = '', html = '';
+  if (LP.level === 'streams'){
+    title = bn ? 'বিভাগ এডিট' : 'Edit groups';
+    html = (c.streams || []).map(st => row(st[S.lang] || st.bn, [pb('thumb-stream', bn ? 'ছবি' : 'Picture', st.id), pb('ren-stream', bn ? 'নাম বদলাও' : 'Rename', st.id), pb('del-stream', bn ? 'মুছো' : 'Delete', st.id, 'danger')])).join('')
+      + addRow([pb('add-stream', bn ? '+ বিভাগ যোগ' : '+ Group', undefined, 'add')]);
+  } else if (LP.level === 'subjects'){
+    title = bn ? 'বিষয় এডিট' : 'Edit subjects';
+    html = subjectsOf(c, LP.stream).filter(s => !s.soon).map(s => row((s[S.lang] || s.bn) + (s.papers.length ? '  ·  ' + s.papers.join(', ') : ''), [
+      pb('thumb-subj', bn ? 'ছবি' : 'Picture', s.id), pb('set-papers', bn ? 'পত্র সেট' : 'Papers', s.id),
+      pb('ren-subj', bn ? 'নাম বদলাও' : 'Rename', s.id), pb('del-subj', bn ? 'মুছো' : 'Delete', s.id, 'danger')])).join('')
+      + addRow([pb('add-subj', bn ? '+ বিষয় যোগ' : '+ Subject', undefined, 'add'), pb('add-bundle', bn ? '+ বান্ডিল যোগ' : '+ Bundle', undefined, 'add')]);
+  } else if (LP.level === 'papers' && LP.subj){
+    title = bn ? 'পত্র এডিট' : 'Edit papers';
+    html = (LP.subj.papers || []).map((pp, i) => row(pp, [pb('thumb-paper', bn ? 'ছবি' : 'Picture', String(i)),
+      pb('ren-paper', bn ? 'নাম বদলাও' : 'Rename', String(i)), pb('del-paper', bn ? 'মুছো' : 'Delete', String(i), 'danger')])).join('')
+      + addRow([pb('add-paper', bn ? '+ পত্র যোগ' : '+ Paper', undefined, 'add')]);
+  } else if (LP.level === 'chapters' && LP.subj){
+    title = bn ? 'অধ্যায় এডিট' : 'Edit chapters';
+    html = (LP.subj.chapters || []).filter(ch => (Number(ch.paper) || 0) === LP.paper).map(ch => row(ch.bn, [
+      pb('ren-chapter', bn ? 'নাম বদলাও' : 'Rename', ch.id), pb('pdf-chapter', 'PDF', ch.id), pb('del-chapter', bn ? 'মুছো' : 'Delete', ch.id, 'danger')])).join('')
+      + addRow([pb('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF', undefined, 'add')]);
+  } else {
+    title = bn ? 'এডিট' : 'Edit';
+    html = `<p class="hint">${bn ? 'এই পাতায় এডিট করার কিছু নেই।' : 'Nothing to edit on this page.'}</p>`;
+  }
+  $('#esTitle').textContent = title;
+  $('#esBody').innerHTML = html || `<p class="hint">${bn ? 'এখানে কিছু নেই।' : 'Empty.'}</p>`;
+}
+$('#esBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-es]'); if (!b) return;
+  await runAdminAct(b.dataset.es, b.dataset.id);
+  if ($('#editSheet').classList.contains('open')) renderEditSheet();
+});
+$('#esClose').addEventListener('click', () => $('#editSheet').classList.remove('open'));
+$('#editSheet').addEventListener('click', e => { if (e.target.id === 'editSheet') $('#editSheet').classList.remove('open'); });
+
 /* ===== Admin tools inside the learning path (only the level the admin is on) ===== */
 function renderLearnTools(){
   const box = $('#learnAdmin'); if (!box) return;
@@ -2734,6 +2791,62 @@ async function runAdminAct(act, id){
     const holder = LP.stream || c;
     holder.bundles = (holder.bundles || []).filter(x => x.id !== id);
     changed = true;
+  }
+  if (act === 'ren-stream'){
+    const st = (c.streams || []).find(x => x.id === id); if (!st) return;
+    const n = norm(await askText(bn ? 'বিভাগের নাম' : 'Group name', st[S.lang] || st.bn)); if (!n) return;
+    st.bn = n; st.en = n; changed = true;
+  }
+  if (act === 'del-stream'){
+    if (!(await sureDelete())) return;
+    c.streams = (c.streams || []).filter(x => x.id !== id); LP.stream = null; changed = true;
+  }
+  if (act === 'ren-subj'){
+    const s = subjectsOf(c, LP.stream).find(x => x.id === id); if (!s || s.soon) return;
+    const n = norm(await askText(bn ? 'বিষয়ের নাম' : 'Subject name', s[S.lang] || s.bn)); if (!n) return;
+    s.bn = n; s.en = n; changed = true;
+  }
+  if (act === 'del-subj'){
+    if (!(await sureDelete())) return;
+    const target = LP.stream ? (LP.stream.subjects || []) : (c.subjects || []);
+    const i = target.findIndex(x => x.id === id); if (i >= 0) target.splice(i, 1);
+    ((LP.stream || c).bundles || []).forEach(bd => { bd.subjects = bd.subjects.filter(x => x !== id); });
+    changed = true;
+  }
+  if (act === 'ren-paper' && real){
+    const i = Number(id); if (!(i >= 0 && i < real.papers.length)) return;
+    const n = norm(await askText(bn ? 'পত্রের নাম' : 'Paper name', real.papers[i])); if (!n) return;
+    real.papers[i] = n; changed = true;
+  }
+  if (act === 'del-paper' && real){
+    const i = Number(id); if (!(i >= 0 && i < real.papers.length)) return;
+    if (!(await sureDelete())) return;
+    const sid = LP.stream ? LP.stream.id : '-';
+    const inSub = q => q.course === c.id && (q.stream || '-') === sid && q.subject === real.id;
+    real.papers.splice(i, 1);
+    real.paperImgs = (real.paperImgs || []).filter((_, k) => k !== i);
+    real.chapters = (real.chapters || []).filter(ch => (Number(ch.paper) || 0) !== i)
+      .map(ch => (Number(ch.paper) || 0) > i ? {...ch, paper: Number(ch.paper) - 1} : ch);
+    S.qbank = (S.qbank || []).filter(q => !(inSub(q) && Number(q.paper) === i))
+      .map(q => (inSub(q) && Number(q.paper) > i) ? {...q, paper: Number(q.paper) - 1} : q);
+    changed = true;
+  }
+  if (act === 'ren-chapter' && real){
+    const ch = (real.chapters || []).find(x => x.id === id); if (!ch) return;
+    const old = ch.bn;
+    const n = norm(await askText(bn ? 'অধ্যায়ের নাম' : 'Chapter name', old)); if (!n) return;
+    ch.bn = n; ch.en = n;
+    S.qbank = (S.qbank || []).map(q => (q.course === c.id && q.subject === real.id && q.chapter === old) ? {...q, chapter: n} : q);
+    changed = true;
+  }
+  if (act === 'pdf-chapter' && real){
+    const ch = (real.chapters || []).find(x => x.id === id); if (!ch) return;
+    const v = await askText(bn ? 'PDF লিংক (https)' : 'PDF link (https)', ch.pdf || ''); if (v === null) return;
+    ch.pdf = norm(v); changed = true;
+  }
+  if (act === 'del-chapter' && real){
+    if (!(await sureDelete())) return;
+    real.chapters = (real.chapters || []).filter(x => x.id !== id); changed = true;
   }
   if (changed){ save(); renderLearn(); }
 }
@@ -3095,6 +3208,7 @@ function toast(msg){
 addEventListener('keydown', e => {
   if (e.key === 'Escape'){
     if ($('#askModal').classList.contains('open')) askDone(null);
+    $('#editSheet').classList.remove('open');
     closeCourseEditor(); togglePanel(false); authModal.classList.remove('open');
   }
 });
