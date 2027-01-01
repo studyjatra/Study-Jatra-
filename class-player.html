@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Jatra — ক্লাস</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232347E6'/%3E%3Ctext x='32' y='41' font-size='24' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ESJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2347E6; --primary-2:#1E3A8A; --secondary:#0EA5A4; --accent:#FF7A59;
+  --success:#16A34A; --warning:#EAB308; --error:#DC2626;
+  --heading:#0F172A; --body:#475569; --muted:#64748B;
+  --bg:#EEF2FF; --card:#FFFFFF; --field:#F1F5FF; --border:rgba(35,71,230,.14);
+  --radius:20px; --shadow:0 20px 40px -24px rgba(15,23,42,.35);
+  --font-bn:'Hind Siliguri',system-ui,sans-serif; --font-en:'Inter',system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --heading:#F1F5FF; --body:#C7D2EE; --muted:#94A3B8; --bg:#0B1220; --card:#131D33; --field:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.1); --shadow:0 20px 40px -24px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--body);font-family:var(--font-bn);font-size:16px;line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{color:var(--heading);line-height:1.3}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.i.fill{fill:currentColor;stroke:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+
+/* Header */
+.header{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--border);
+  padding-top:env(safe-area-inset-top,0px);backdrop-filter:blur(10px)}
+.header-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-family:var(--font-en);
+  font-weight:800;font-size:14px;background:linear-gradient(135deg,var(--primary-2),var(--primary));box-shadow:0 8px 18px rgba(35,71,230,.3)}
+.brand-name{line-height:1.15}
+.brand-name b{display:block;color:var(--heading);font-family:var(--font-en);font-size:16px;font-weight:800}
+.brand-name span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;background:var(--field);padding:4px;border-radius:14px}
+.tab{padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.tab.on{background:var(--card);color:var(--primary);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--heading);background:var(--field)}
+.icon-btn:hover{background:var(--border)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;transition:transform .15s,filter .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 10px 20px -10px rgba(35,71,230,.7)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 10px 20px -10px rgba(255,122,89,.7)}
+.btn-soft{background:var(--field);color:var(--heading)}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:12px}
+
+/* Layout */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.page-title{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.page-title h1{font-size:24px}
+.page-title p{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px;transition:transform .2s,box-shadow .2s;cursor:pointer;display:flex;flex-direction:column;gap:8px;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -24px rgba(35,71,230,.45)}
+.badge{align-self:flex-start;font-family:var(--font-en);font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px;
+  background:rgba(255,122,89,.14);color:#C2410C}
+[data-theme="dark"] .badge{color:#FFB199}
+.card h3{font-size:18px}
+.card .topic{color:var(--heading);font-weight:500}
+.card .meta{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--field);color:var(--muted)}
+.chip.ok{background:rgba(22,163,74,.12);color:var(--success)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;border:2px dashed var(--border);border-radius:var(--radius);color:var(--muted);background:var(--card)}
+
+/* Live banner on list */
+.live-banner{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--radius);margin-bottom:18px;cursor:pointer;
+  background:linear-gradient(120deg,var(--primary-2),var(--primary) 60%,var(--secondary));color:#fff;box-shadow:var(--shadow)}
+.live-banner h3{color:#fff;font-size:17px}
+.live-banner p{color:rgba(255,255,255,.85);font-size:14px}
+.pulse{width:10px;height:10px;border-radius:50%;background:#FF4D4F;box-shadow:0 0 0 0 rgba(255,77,79,.7);animation:pulse 1.6s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+.live-pill{font-family:var(--font-en);font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;background:#FF4D4F;color:#fff;letter-spacing:.5px}
+.live-pill.off{background:var(--field);color:var(--muted)}
+
+/* Class view */
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--primary);margin-bottom:14px;font-size:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.stage{position:relative;background:#000;aspect-ratio:16/9;user-select:none}
+.stage video{width:100%;height:100%;display:block;object-fit:contain}
+.stage .empty-v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;color:#CBD5E1;
+  background:radial-gradient(120% 120% at 20% 0%,#1E3A8A 0%,#0B1220 70%)}
+.stage .empty-v b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
+.ripple{position:absolute;top:50%;transform:translateY(-50%);width:120px;height:120px;border-radius:50%;
+  background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--font-en);font-weight:800;
+  pointer-events:none;animation:ripple .55s ease forwards}
+.ripple.l{left:14%}.ripple.r{right:14%}
+.ripple small{display:block;font-size:12px;font-weight:600;opacity:.85}
+@keyframes ripple{0%{opacity:0;transform:translateY(-50%) scale(.7)}30%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1.08)}}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));
+  opacity:1;transition:opacity .3s}
+.bar.hide{opacity:0;pointer-events:none}
+.seek{width:100%;height:5px;accent-color:var(--accent);cursor:pointer;margin-bottom:10px}
+.bar-row{display:flex;align-items:center;gap:6px;color:#fff}
+.cbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;transition:background .2s}
+.cbtn:hover{background:rgba(255,255,255,.14)}
+.cbtn.play{width:44px;height:44px;border-radius:50%;background:var(--accent);box-shadow:0 8px 18px -6px rgba(255,122,89,.9)}
+.cbtn.play:hover{background:#ff8d70}
+.cbtn .n{position:absolute;font-family:var(--font-en);font-size:8px;font-weight:800;margin-top:2px}
+.cbtn{position:relative}
+.time{font-family:var(--font-en);font-size:13px;font-weight:600;margin-left:6px;white-space:nowrap;opacity:.95}
+.grow{flex:1}
+
+/* Settings sheet */
+.sheet-back{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);display:none;z-index:200;align-items:flex-end;justify-content:center}
+.sheet-back.open{display:flex;animation:fade .2s}
+.sheet{width:100%;max-width:440px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -20px 50px rgba(0,0,0,.3);animation:up .25s ease}
+@media (min-width:700px){.sheet-back{align-items:center}.sheet{border-radius:24px;margin-bottom:0}}
+.grip{width:44px;height:5px;border-radius:999px;background:var(--border);margin:4px auto 12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet-head h3{font-size:18px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:14px 2px 8px}
+.speed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.spd{padding:12px 6px;border-radius:14px;background:var(--field);font-family:var(--font-en);font-weight:700;color:var(--heading);text-align:center;transition:.15s}
+.spd small{display:block;font-family:var(--font-bn);font-weight:500;font-size:11px;color:var(--muted)}
+.spd.on{background:var(--primary);color:#fff}
+.spd.on small{color:rgba(255,255,255,.8)}
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--field);color:var(--heading);font-weight:600;text-align:left}
+.opt small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.opt .i{color:var(--primary)}
+
+/* Below-player info + resources */
+.info{padding:18px 20px}
+.info .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.info h2{font-size:22px;margin:10px 0 12px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.meta div{background:var(--field);border-radius:14px;padding:10px 12px}
+.meta span{display:block;font-size:12px;color:var(--muted)}
+.meta b{color:var(--heading);font-weight:600;font-size:15px}
+.res{margin-top:16px}
+.res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.res-head h3{font-size:17px}
+.res-list{display:flex;flex-direction:column;gap:10px}
+.res-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:16px;transition:transform .15s,box-shadow .2s}
+.res-item:hover{transform:translateY(-1px);box-shadow:0 14px 26px -18px rgba(35,71,230,.5)}
+.res-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
+.res-ico.pdf{background:var(--primary)}
+.res-ico.link{background:var(--secondary)}
+.res-ico.file{background:var(--accent)}
+.res-item .t{flex:1;min-width:0}
+.res-item .t b{display:block;color:var(--heading);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res-item .t span{font-size:12px;color:var(--muted)}
+.none{font-size:14px;color:var(--muted);padding:14px;border:1px dashed var(--border);border-radius:14px;text-align:center}
+
+/* PDF panel */
+.pdf-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pdf-head b{color:var(--heading);font-size:15px;display:flex;align-items:center;gap:8px}
+.pdf-head b i{width:8px;height:8px;border-radius:50%;background:var(--secondary);display:inline-block}
+.pdf-frame{width:100%;height:520px;border:0;background:var(--field);display:block}
+.pdf-empty{height:420px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;background:var(--field)}
+.pdf-empty b{display:block;color:var(--heading);margin-bottom:4px}
+
+/* Live view */
+.live-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.live-stage{position:relative;aspect-ratio:16/9;background:linear-gradient(160deg,#0B1220,#1E3A8A);border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;color:#fff;display:grid;place-items:center;text-align:center;padding:20px}
+.live-stage .top{position:absolute;top:12px;left:12px;display:flex;gap:8px;align-items:center}
+.viewers{position:absolute;top:12px;right:12px;font-family:var(--font-en);font-size:12px;font-weight:700;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
+.float-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.float{position:absolute;bottom:-40px;font-size:28px;animation:rise 2.4s ease-out forwards}
+@keyframes rise{0%{transform:translateY(0) scale(.8);opacity:0}15%{opacity:1}100%{transform:translateY(-260px) scale(1.15);opacity:0}}
+.react-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px;background:var(--card);border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.rx{padding:8px 12px;border-radius:999px;background:var(--field);font-size:20px;transition:transform .12s}
+.rx:hover{transform:scale(1.12)}
+.rx:active{transform:scale(.92)}
+.chat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);height:100%;min-height:520px;overflow:hidden}
+.chat-head{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.chat-head b{color:var(--heading);font-size:15px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;position:relative;scroll-behavior:smooth}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--font-en);font-weight:800;font-size:13px;flex:none}
+.bub{max-width:78%;min-width:0}
+.msg.me .bub{text-align:right}
+.who{font-size:12px;color:var(--muted);margin-bottom:3px}
+.who b{color:var(--heading);font-weight:600;margin-right:6px}
+.txt{display:inline-block;background:var(--field);color:var(--heading);padding:8px 12px;border-radius:16px;border-top-left-radius:6px;font-size:15px;text-align:left;word-break:break-word}
+.msg.me .txt{background:var(--primary);color:#fff;border-top-left-radius:16px;border-top-right-radius:6px}
+.quote{font-size:12px;color:var(--muted);border-left:3px solid var(--secondary);padding:3px 8px;margin-bottom:4px;background:var(--field);border-radius:8px;text-align:left}
+.acts{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.msg.me .acts{justify-content:flex-end}
+.mini{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--field);color:var(--muted)}
+.mini.on{background:rgba(35,71,230,.12);color:var(--primary)}
+.mini:hover{color:var(--heading)}
+.react-row{display:inline-flex;gap:4px;margin-top:4px}
+.rc{font-size:12px;padding:2px 7px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-family:var(--font-en);font-weight:600;color:var(--heading)}
+.rc.on{border-color:var(--primary);background:rgba(35,71,230,.1)}
+.new-pill{position:sticky;bottom:8px;align-self:center;background:var(--primary);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;box-shadow:0 10px 20px -8px rgba(35,71,230,.7);z-index:2}
+.replying{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:var(--field);font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);align-items:center}
+.composer input{flex:1;height:44px;border-radius:14px;border:1px solid var(--border);background:var(--field);padding:0 14px;color:var(--heading);outline:none}
+.composer input:focus{border-color:var(--primary)}
+.composer input:disabled{opacity:.6}
+.send{width:44px;height:44px;border-radius:14px;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
+.send:disabled{background:var(--border);color:var(--muted)}
+.emo-pop{position:absolute;bottom:60px;left:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;z-index:5}
+.emo-pop button{font-size:20px;padding:6px;border-radius:10px}
+.emo-pop button:hover{background:var(--field)}
+.off-note{text-align:center;color:var(--muted);font-size:14px;padding:30px 16px}
+
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:210}
+.modal-back.open{display:flex;animation:fade .2s}
+.modal{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);color:var(--body);border-radius:22px;box-shadow:0 30px 60px rgba(0,0,0,.3);animation:pop .25s ease}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:18px}
+.modal-body{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld.full{grid-column:1/-1}
+.fld label{font-size:14px;font-weight:600;color:var(--heading)}
+.fld input,.fld select{height:44px;border-radius:12px;border:1px solid var(--border);background:var(--field);padding:0 12px;color:var(--heading);outline:none}
+.fld input[type=file]{height:auto;padding:10px;font-size:14px}
+.fld input:focus,.fld select:focus{border-color:var(--primary)}
+.hint{font-size:12px;color:var(--muted)}
+.err{grid-column:1/-1;color:var(--error);font-size:14px;display:none}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--heading);color:var(--card);padding:11px 18px;border-radius:14px;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:300;font-size:14px;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:900px){
+  .split,.live-layout{grid-template-columns:1fr}
+  .pdf-frame{height:420px}
+  .chat{min-height:380px}
+}
+@media (max-width:600px){
+  .brand-name span{display:none}
+  .tab{padding:7px 10px;font-size:13px}
+  .tab .lbl{display:none}
+  .wrap{padding:16px 14px 50px}
+  .page-title h1{font-size:21px}
+  .meta{grid-template-columns:1fr 1fr}
+  .modal-body{grid-template-columns:1fr}
+  .bub{max-width:82%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-in">
+    <div class="brand">
+      <div class="logo">SJ</div>
+      <div class="brand-name"><b>Study Jatra</b><span>স্টাডি যাত্রা</span></div>
+    </div>
+    <nav class="tabs" aria-label="মেনু">
+      <button class="tab on" data-go="classes" id="tabClasses"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span class="lbl">ক্লাস</span></button>
+      <button class="tab" data-go="live" id="tabLive"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><span class="lbl">লাইভ</span></button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" aria-label="থিম বদলান"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- CLASS LIST -->
+  <section id="viewClasses">
+    <div id="liveBanner" class="live-banner" hidden>
+      <span class="pulse"></span>
+      <div style="flex:1;min-width:0">
+        <h3 id="lbTitle">লাইভ ক্লাস</h3>
+        <p id="lbSub"></p>
+      </div>
+      <span class="live-pill" id="lbPill">LIVE</span>
+    </div>
+    <div class="page-title">
+      <div><h1>ক্লাসসমূহ</h1><p>ক্লাস বেছে নিন, ভিডিও দেখুন, নিচে নোট ও রিসোর্স নিন।</p></div>
+      <button class="btn btn-primary" id="openAdd"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>নতুন ক্লাস যোগ করুন</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- CLASS VIEW -->
+  <section id="viewClass" hidden>
+    <button class="back" id="backBtn"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M15 18l-6-6 6-6"/></svg>সব ক্লাসে ফিরুন</button>
+
+    <div class="split">
+      <div>
+        <div class="panel">
+          <div class="stage" id="stage">
+            <video id="video" playsinline preload="metadata"></video>
+            <div class="empty-v" id="emptyV"><div><b>ভিডিও এখনো যুক্ত হয়নি</b>এই ক্লাসের ভিডিও আপলোড হলে এখানে চলবে</div></div>
+            <div class="bar" id="bar">
+              <input type="range" class="seek" id="seek" min="0" max="1000" value="0" aria-label="ভিডিওর অবস্থান">
+              <div class="bar-row">
+                <button class="cbtn play" id="playBtn" aria-label="চালান বা থামান"></button>
+                <button class="cbtn" data-skip="-10" aria-label="১০ সেকেন্ড পিছনে"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span class="n" style="margin-top:2px">10</span></button>
+                <button class="cbtn" data-skip="10" aria-label="১০ সেকেন্ড সামনে"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span class="n" style="margin-top:2px">10</span></button>
+                <span class="time" id="timeLabel">০০:০০ / ০০:০০</span>
+                <span class="grow"></span>
+                <button class="cbtn" id="gearBtn" aria-label="সেটিংস"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+                <button class="cbtn" id="fsBtn" aria-label="ফুল স্ক্রিন"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel info" style="margin-top:16px">
+          <div class="row"><span class="badge" id="vNo"></span><span class="chip" id="vSubject"></span></div>
+          <h2 id="vTopic"></h2>
+          <div class="meta">
+            <div><span>বিষয়</span><b id="mSubject"></b></div>
+            <div><span>শিক্ষক</span><b id="mTeacher"></b></div>
+            <div><span>রিসোর্স</span><b id="mRes"></b></div>
+          </div>
+          <div class="res">
+            <div class="res-head"><h3>ক্লাসের রিসোর্স</h3><button class="btn btn-soft btn-sm" id="addResBtn"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>রিসোর্স যোগ</button></div>
+            <div class="res-list" id="resList"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="pdf-head"><b><i></i><span id="pdfTitle">ক্লাস নোট</span></b><a class="btn btn-soft btn-sm" id="pdfOpen" target="_blank" rel="noopener" hidden>বড় করে দেখুন</a></div>
+        <div id="pdfArea"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- LIVE VIEW -->
+  <section id="viewLive" hidden>
+    <button class="back" data-go="classes"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M15 18l-6-6 6-6"/></svg>ক্লাসে ফিরুন</button>
+    <div class="page-title">
+      <div>
+        <h1 id="liveTitle">লাইভ ক্লাস</h1>
+        <p id="liveSub"></p>
+      </div>
+      <button class="btn btn-soft btn-sm" id="liveToggle" hidden>লাইভ শুরু/শেষ (এডমিন)</button>
+    </div>
+
+    <div class="live-layout">
+      <div>
+        <div class="panel">
+          <div class="live-stage" id="liveStage">
+            <div class="top"><span class="live-pill off" id="livePill">আসছে</span></div>
+            <div class="viewers" id="viewers" hidden></div>
+            <div class="float-layer" id="floatLayer"></div>
+            <div id="liveMsg"></div>
+          </div>
+          <div class="react-bar" id="reactBar"></div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="chat-head"><b>লাইভ আলোচনা</b><span class="chip" id="chatCount">০</span></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="replying" id="replying" hidden><span id="replyText"></span><button class="btn-sm btn-soft" id="cancelReply" style="border-radius:10px;padding:3px 9px">বাতিল</button></div>
+        <form class="composer" id="composer">
+          <input id="msgInput" maxlength="300" placeholder="মন্তব্য লিখুন…" autocomplete="off" disabled>
+          <button type="button" class="icon-btn" id="emoBtn" aria-label="ইমোজি" disabled style="width:44px;height:44px">🙂</button>
+          <button type="submit" class="send" id="sendBtn" aria-label="পাঠান" disabled><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SETTINGS SHEET -->
+<div class="sheet-back" id="sheetBack">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="ভিডিও সেটিংস">
+    <div class="grip"></div>
+    <div class="sheet-head"><h3>প্লেয়ার সেটিংস</h3><button class="icon-btn" id="sheetClose" aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sec">প্লেব্যাক স্পিড</div>
+    <div class="speed-grid" id="speedGrid">
+      <button class="spd" data-v="0.5">0.5x<small>ধীরে</small></button>
+      <button class="spd" data-v="0.75">0.75x<small>একটু ধীরে</small></button>
+      <button class="spd on" data-v="1">1x<small>স্বাভাবিক</small></button>
+      <button class="spd" data-v="1.25">1.25x<small>একটু দ্রুত</small></button>
+      <button class="spd" data-v="1.5">1.5x<small>দ্রুত</small></button>
+      <button class="spd" data-v="2">2x<small>সবচেয়ে দ্রুত</small></button>
+    </div>
+    <div class="sec">স্ক্রিন</div>
+    <div class="opt-list">
+      <button class="opt" id="optRotate"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 2v2M12 20v2"/></svg><div>ফোন ঘুরিয়ে দেখুন<small>ফোন আড়াআড়ি করে ফুল স্ক্রিনে চালু হবে</small></div></button>
+    </div>
+  </div>
+</div>
+
+<!-- CLASS ADD MODAL -->
+<div class="modal-back" id="addBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal-head"><h3 id="addTitle">নতুন ক্লাস যোগ করুন</h3><button class="icon-btn" data-close aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form id="addForm" novalidate>
+      <div class="modal-body">
+        <div class="fld"><label for="fNo">ক্লাস নম্বর *</label><input type="number" id="fNo" min="1" placeholder="যেমন: ১"></div>
+        <div class="fld"><label for="fSubject">বিষয় *</label><input type="text" id="fSubject" placeholder="যেমন: ইংরেজি"></div>
+        <div class="fld full"><label for="fTopic">টপিক *</label><input type="text" id="fTopic" placeholder="যেমন: Present Perfect Tense"></div>
+        <div class="fld full"><label for="fTeacher">শিক্ষকের নাম *</label><input type="text" id="fTeacher" placeholder="যেমন: রাহুল স্যার"></div>
+        <div class="fld full"><label for="fVideo">ক্লাস ভিডিও</label><input type="file" id="fVideo" accept="video/*"><span class="hint">MP4 সবচেয়ে ভালো কাজ করে। বড় ভিডিওর জন্য সার্ভার স্টোরেজ লাগবে।</span></div>
+        <div class="fld full"><label for="fPdf">ক্লাস নোট (PDF)</label><input type="file" id="fPdf" accept="application/pdf"></div>
+        <p class="err" id="addErr"></p>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-soft" data-close>বাতিল</button><button type="submit" class="btn btn-accent">ক্লাস যোগ করুন</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- RESOURCE ADD MODAL -->
+<div class="modal-back" id="resBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="modal-head"><h3 id="resTitle">রিসোর্স যোগ করুন</h3><button class="icon-btn" data-close aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form id="resForm" novalidate>
+      <div class="modal-body">
+        <div class="fld"><label for="rType">ধরন</label>
+          <select id="rType"><option value="pdf">PDF নোট</option><option value="link">লিংক</option><option value="file">অন্য ফাইল</option></select></div>
+        <div class="fld"><label for="rTitle">শিরোনাম *</label><input type="text" id="rTitle" placeholder="যেমন: Tenses সারসংক্ষেপ"></div>
+        <div class="fld full" id="rFileWrap"><label for="rFile">ফাইল</label><input type="file" id="rFile"><span class="hint">PDF, ছবি বা ডকুমেন্ট</span></div>
+        <div class="fld full" id="rUrlWrap" hidden><label for="rUrl">লিংক</label><input type="url" id="rUrl" placeholder="https://…"></div>
+        <p class="err" id="resErr"></p>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-soft" data-close>বাতিল</button><button type="submit" class="btn btn-accent">যোগ করুন</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ Helpers ============ */
+const $ = s => document.querySelector(s);
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { if(!isFinite(t)) return '০০:০০'; const m = Math.floor(t/60), s = Math.floor(t%60); return bn(String(m).padStart(2,'0')) + ':' + bn(String(s).padStart(2,'0')); };
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2300); }
+const COLORS = ['#2347E6','#0EA5A4','#FF7A59','#7C3AED','#DB2777','#16A34A','#EA580C'];
+const colorOf = name => COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const initials = name => name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+/* ============ Data (prototype, in-memory) ============ */
+const classes = [
+  { id:1, no:1, subject:'ইংরেজি', topic:'Tenses — Present Simple', teacher:'নমুনা শিক্ষক', videoUrl:null, pdfUrl:null,
+    resources:[{id:11,type:'link',title:'অনুশীলনের লিংক',url:'https://example.com'}] },
+  { id:2, no:2, subject:'গণিত', topic:'বীজগাণিতিক সূত্র', teacher:'নমুনা শিক্ষক', videoUrl:null, pdfUrl:null, resources:[] },
+];
+let nextClassId = 3, nextResId = 20;
+
+const live = {
+  status:'upcoming',           // upcoming | live | ended
+  title:'বীজগণিত লাইভ ক্লাস',
+  teacher:'নমুনা শিক্ষক',
+  time:'আজ রাত ৯:০০',
+};
+
+/* Demo chat seed (prototype only) */
+const chat = [
+  { id:1, name:'রাফি', text:'স্যার, আজকের ক্লাস কয়টায়?', replyTo:null, reacts:{'👍':['রাফি']}, me:false },
+  { id:2, name:'তানিয়া', text:'আমি তৈরি আছি 😊', replyTo:null, reacts:{}, me:false },
+];
+const MY_NAME = 'আপনি';
+const EMOJIS = ['👍','❤️','😂','👏','🤔','🔥'];
+const MORE_EMOJIS = ['😀','😊','😂','🥳','👏','🙌','🔥','❤️','👍','🤔','😮','💯'];
+let replyTo = null;
+let pollTimer = null;
+
+/* ============ Views ============ */
+function showView(name){
+  ['viewClasses','viewClass','viewLive'].forEach(id => $('#'+id).hidden = true);
+  const map = { classes:'viewClasses', class:'viewClass', live:'viewLive' };
+  $('#'+map[name]).hidden = false;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === name || (name==='class' && t.dataset.go==='classes')));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name !== 'live') stopLivePoll();
+  if(name !== 'class') stopVideo();
+}
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => {
+  const go = el.dataset.go;
+  if(go === 'live') openLive(); else showView('classes');
+}));
+
+/* ============ Class list ============ */
+function renderLiveBanner(){
+  const b = $('#liveBanner');
+  if(live.status === 'live'){
+    b.hidden = false; $('#lbTitle').textContent = live.title; $('#lbSub').textContent = live.teacher + ' • এখন চলছে';
+    $('#lbPill').textContent = 'LIVE'; $('#lbPill').classList.remove('off');
+  } else if(live.status === 'upcoming'){
+    b.hidden = false; $('#lbTitle').textContent = live.title; $('#lbSub').textContent = live.teacher + ' • ' + live.time;
+    $('#lbPill').textContent = 'আসছে'; $('#lbPill').classList.add('off');
+  } else { b.hidden = true; }
+  b.onclick = openLive;
+}
+function renderGrid(){
+  const g = $('#grid');
+  if(!classes.length){ g.innerHTML = '<div class="empty">এখনো কোনো ক্লাস যোগ করা হয়নি।</div>'; return; }
+  g.innerHTML = classes.slice().sort((a,b)=>a.no-b.no).map(c => `
+    <article class="card" tabindex="0" role="button" data-id="${c.id}" aria-label="ক্লাস ${bn(c.no)}, ${esc(c.topic)}">
+      <span class="badge">ক্লাস ${bn(c.no)}</span>
+      <h3>${esc(c.subject)}</h3>
+      <div class="topic">${esc(c.topic)}</div>
+      <div class="meta">👨‍🏫 ${esc(c.teacher)}</div>
+      <div class="chips">
+        <span class="chip ${c.videoUrl?'ok':''}">${c.videoUrl?'ভিডিও আছে':'ভিডিও নেই'}</span>
+        <span class="chip ${c.pdfUrl?'ok':''}">${c.pdfUrl?'নোট আছে':'নোট নেই'}</span>
+        <span class="chip ${c.resources.length?'ok':''}">${bn(c.resources.length)}টি রিসোর্স</span>
+      </div>
+    </article>`).join('');
+}
+$('#grid').addEventListener('click', e => { const c = e.target.closest('.card'); if(c) openClass(Number(c.dataset.id)); });
+$('#grid').addEventListener('keydown', e => { if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('card')){ e.preventDefault(); openClass(Number(e.target.dataset.id)); } });
+
+/* ============ Class page ============ */
+const video = $('#video');
+let cur = null;
+
+function openClass(id){
+  cur = classes.find(c => c.id === id); if(!cur) return;
+  $('#vNo').textContent = 'ক্লাস ' + bn(cur.no);
+  $('#vSubject').textContent = cur.subject;
+  $('#vTopic').textContent = cur.topic;
+  $('#mSubject').textContent = cur.subject;
+  $('#mTeacher').textContent = cur.teacher;
+  $('#mRes').textContent = bn(cur.resources.length) + 'টি';
+  if(cur.videoUrl){ video.src = cur.videoUrl; $('#emptyV').style.display='none'; }
+  else { video.removeAttribute('src'); video.load(); $('#emptyV').style.display='grid'; }
+  renderPdf(); renderResources();
+  resetPlayer();
+  showView('class');
+}
+function stopVideo(){ try{ video.pause(); }catch(_){} }
+
+function renderPdf(){
+  const area = $('#pdfArea'), open = $('#pdfOpen');
+  $('#pdfTitle').textContent = 'ক্লাস ' + bn(cur.no) + ' — নোট';
+  if(cur.pdfUrl){
+    area.innerHTML = `<iframe class="pdf-frame" src="${esc(cur.pdfUrl)}#toolbar=0&navpanes=0" title="ক্লাস নোট"></iframe>`;
+    open.href = cur.pdfUrl; open.hidden = false;
+  } else {
+    area.innerHTML = '<div class="pdf-empty"><div><b>এই ক্লাসের PDF নেই</b>এডমিন প্যানেল থেকে নোট যুক্ত করুন</div></div>';
+    open.hidden = true;
+  }
+}
+
+const ICON = {
+  pdf:'<svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+  link:'<svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+  file:'<svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>',
+};
+const TYPE_LABEL = { pdf:'PDF নোট', link:'লিংক', file:'ফাইল' };
+
+function renderResources(){
+  const list = $('#resList');
+  $('#mRes').textContent = bn(cur.resources.length) + 'টি';
+  if(!cur.resources.length){ list.innerHTML = '<div class="none">এই ক্লাসে এখনো কোনো রিসোর্স যোগ করা হয়নি</div>'; return; }
+  list.innerHTML = cur.resources.map(r => `
+    <div class="res-item">
+      <div class="res-ico ${r.type}">${ICON[r.type]||ICON.file}</div>
+      <div class="t"><b>${esc(r.title)}</b><span>${TYPE_LABEL[r.type]||'ফাইল'}</span></div>
+      <a class="btn btn-soft btn-sm" href="${esc(r.url)}" target="_blank" rel="noopener">${r.type==='link'?'খুলুন':'দেখুন'}</a>
+    </div>`).join('');
+}
+
+$('#backBtn').addEventListener('click', () => showView('classes'));
+
+/* ============ Player ============ */
+const bar = $('#bar'), seek = $('#seek'), playBtn = $('#playBtn');
+const ICON_PLAY = '<svg class="i fill" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const ICON_PAUSE = '<svg class="i fill" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+const ICON_REPLAY = '<svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+let rate = 1, hideTimer = null;
+
+function setPlayIcon(p){ playBtn.innerHTML = p ? ICON_PAUSE : ICON_PLAY; }
+function resetPlayer(){
+  setPlayIcon(false); seek.value = 0; $('#timeLabel').textContent = '০০:০০ / ০০:০০';
+  video.playbackRate = rate;
+}
+function hasVideo(){ return !!video.getAttribute('src'); }
+function togglePlay(){
+  if(!hasVideo()) return toast('এই ক্লাসের ভিডিও এখনো যুক্ত হয়নি');
+  video.paused ? video.play() : video.pause();
+}
+playBtn.addEventListener('click', togglePlay);
+video.addEventListener('play', () => { setPlayIcon(true); scheduleHide(); });
+video.addEventListener('pause', () => { setPlayIcon(false); showBar(); });
+video.addEventListener('ended', () => { playBtn.innerHTML = ICON_REPLAY; showBar(); });
+video.addEventListener('loadedmetadata', () => { $('#timeLabel').textContent = '০০:০০ / ' + fmt(video.duration); video.playbackRate = rate; });
+video.addEventListener('timeupdate', () => {
+  const d = video.duration;
+  if(isFinite(d) && d > 0){
+    seek.value = Math.round((video.currentTime / d) * 1000);
+    $('#timeLabel').textContent = fmt(video.currentTime) + ' / ' + fmt(d);
+  }
+});
+seek.addEventListener('input', () => { if(isFinite(video.duration)) video.currentTime = (seek.value/1000) * video.duration; });
+
+function skip(sec){
+  if(!hasVideo() || !isFinite(video.duration)) return toast('ভিডিও যুক্ত হলে এটি কাজ করবে');
+  video.currentTime = Math.min(Math.max(video.currentTime + sec, 0), video.duration);
+  showRipple(sec);
+}
+document.querySelectorAll('[data-skip]').forEach(b => b.addEventListener('click', () => skip(Number(b.dataset.skip))));
+
+/* Auto-hide controls while playing */
+function showBar(){ bar.classList.remove('hide'); clearTimeout(hideTimer); }
+function scheduleHide(){ clearTimeout(hideTimer); hideTimer = setTimeout(() => { if(!video.paused) bar.classList.add('hide'); }, 2200); }
+$('#stage').addEventListener('mousemove', () => { showBar(); if(!video.paused) scheduleHide(); });
+$('#stage').addEventListener('touchstart', () => { showBar(); if(!video.paused) scheduleHide(); }, {passive:true});
+
+/* Double-tap left/right = ±10 (like YouTube) */
+let lastTap = 0, lastSide = null;
+$('#stage').addEventListener('click', e => {
+  if(e.target.closest('.bar')) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const side = (e.clientX - rect.left) < rect.width/2 ? 'l' : 'r';
+  const now = Date.now();
+  if(now - lastTap < 320 && side === lastSide){
+    skip(side === 'l' ? -10 : 10); lastTap = 0;
+  } else {
+    lastTap = now; lastSide = side;
+    setTimeout(() => { if(lastTap && Date.now() - lastTap >= 300){ lastTap = 0; togglePlay(); } }, 320);
+  }
+});
+function showRipple(sec){
+  const s = document.createElement('div');
+  s.className = 'ripple ' + (sec < 0 ? 'l' : 'r');
+  s.innerHTML = (sec < 0 ? '⟲ ' : '⟳ ') + Math.abs(sec) + '<small>সেকেন্ড</small>';
+  $('#stage').appendChild(s); setTimeout(() => s.remove(), 600);
+}
+
+/* Keyboard (class view only) */
+document.addEventListener('keydown', e => {
+  if($('#viewClass').hidden || e.target.matches('input,textarea,select')) return;
+  if(e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+  else if(e.key === 'ArrowLeft'){ skip(-5); }
+  else if(e.key === 'ArrowRight'){ skip(5); }
+  else if(e.key === 'j'){ skip(-10); }
+  else if(e.key === 'l'){ skip(10); }
+  else if(e.key === 'f'){ toggleFs(); }
+});
+
+/* Fullscreen + landscape */
+async function toggleFs(){
+  try{
+    if(!document.fullscreenElement) await $('#stage').requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(_){ toast('এই ব্রাউজারে ফুল স্ক্রিন সম্ভব নয়'); }
+}
+async function rotateFs(){
+  try{
+    if(!document.fullscreenElement) await $('#stage').requestFullscreen();
+    if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+  }catch(_){ toast('ফোন ঘুরিয়ে দেখুন। এই ব্রাউজার স্ক্রিন ঘোরানো সমর্থন করে না'); }
+}
+$('#fsBtn').addEventListener('click', toggleFs);
+document.addEventListener('fullscreenchange', () => {
+  if(!document.fullscreenElement && screen.orientation && screen.orientation.unlock){ try{ screen.orientation.unlock(); }catch(_){} }
+});
+
+/* Settings sheet */
+const sheet = $('#sheetBack');
+function openSheet(){ sheet.classList.add('open'); }
+function closeSheet(){ sheet.classList.remove('open'); }
+$('#gearBtn').addEventListener('click', openSheet);
+$('#sheetClose').addEventListener('click', closeSheet);
+sheet.addEventListener('click', e => { if(e.target === sheet) closeSheet(); });
+$('#speedGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if(!b) return;
+  rate = Number(b.dataset.v); video.playbackRate = rate;
+  document.querySelectorAll('#speedGrid .spd').forEach(x => x.classList.toggle('on', x === b));
+  toast('প্লেব্যাক স্পিড ' + b.dataset.v + 'x');
+});
+$('#optRotate').addEventListener('click', () => { closeSheet(); rotateFs(); });
+
+/* ============ Admin: add class ============ */
+const addBack = $('#addBack');
+$('#openAdd').addEventListener('click', () => { addBack.classList.add('open'); $('#addErr').style.display='none'; });
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { addBack.classList.remove('open'); $('#resBack').classList.remove('open'); }));
+addBack.addEventListener('click', e => { if(e.target === addBack) addBack.classList.remove('open'); });
+$('#addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const no = Number($('#fNo').value), subject = $('#fSubject').value.trim(), topic = $('#fTopic').value.trim(), teacher = $('#fTeacher').value.trim();
+  const vf = $('#fVideo').files[0], pf = $('#fPdf').files[0], err = $('#addErr');
+  const fail = m => { err.textContent = m; err.style.display = 'block'; };
+  if(!no || no < 1) return fail('ক্লাস নম্বর লিখুন।');
+  if(!subject || !topic || !teacher) return fail('বিষয়, টপিক ও শিক্ষকের নাম লিখুন।');
+  if(vf && !vf.type.startsWith('video/')) return fail('ভিডিও ফাইল সঠিক নয়।');
+  if(pf && pf.type !== 'application/pdf') return fail('শুধু PDF ফাইল দিন।');
+  const item = { id:nextClassId++, no, subject, topic, teacher,
+    videoUrl: vf ? URL.createObjectURL(vf) : null, pdfUrl: pf ? URL.createObjectURL(pf) : null, resources:[] };
+  classes.push(item);
+  e.target.reset(); addBack.classList.remove('open');
+  renderGrid(); renderLiveBanner();
+  toast('ক্লাস ' + bn(no) + ' যোগ হয়েছে');
+  openClass(item.id);
+});
+
+/* ============ Admin: add resource ============ */
+const resBack = $('#resBack');
+$('#addResBtn').addEventListener('click', () => { resBack.classList.add('open'); $('#resErr').style.display='none'; });
+$('#rType').addEventListener('change', e => {
+  const link = e.target.value === 'link';
+  $('#rUrlWrap').hidden = !link; $('#rFileWrap').hidden = link;
+});
+$('#resForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const type = $('#rType').value, title = $('#rTitle').value.trim(), file = $('#rFile').files[0], url = $('#rUrl').value.trim(), err = $('#resErr');
+  const fail = m => { err.textContent = m; err.style.display = 'block'; };
+  if(!title) return fail('শিরোনাম লিখুন।');
+  let finalUrl;
+  if(type === 'link'){ if(!/^https?:\/\//.test(url)) return fail('সঠিক লিংক দিন (https:// দিয়ে শুরু)।'); finalUrl = url; }
+  else { if(!file) return fail('ফাইল বেছে নিন।');
+    if(type === 'pdf' && file.type !== 'application/pdf') return fail('PDF ধরনে শুধু PDF ফাইল দিন।');
+    finalUrl = URL.createObjectURL(file); }
+  cur.resources.push({ id:nextResId++, type, title, url:finalUrl });
+  if(type === 'pdf' && !cur.pdfUrl){ cur.pdfUrl = finalUrl; renderPdf(); }
+  e.target.reset(); $('#rUrlWrap').hidden = true; $('#rFileWrap').hidden = false;
+  resBack.classList.remove('open');
+  renderResources(); renderGrid();
+  toast('রিসোর্স যোগ হয়েছে');
+});
+
+/* ============ Live class ============ */
+let reacting = false;
+function openLive(){
+  showView('live');
+  renderLiveHeader();
+  renderReactBar();
+  renderChat();
+  if(live.status === 'live') startLivePoll();
+}
+function renderLiveHeader(){
+  $('#liveTitle').textContent = live.title;
+  $('#liveSub').textContent = live.teacher + ' • ' + (live.status==='live' ? 'এখন চলছে' : live.status==='ended' ? 'ক্লাস শেষ হয়েছে' : live.time);
+  const pill = $('#livePill');
+  pill.textContent = live.status==='live' ? 'LIVE' : live.status==='ended' ? 'শেষ' : 'আসছে';
+  pill.classList.toggle('off', live.status !== 'live');
+  $('#viewers').hidden = live.status !== 'live';
+  const msg = $('#liveMsg');
+  if(live.status === 'live'){
+    msg.innerHTML = '';
+  } else {
+    msg.innerHTML = `<div style="text-align:center"><div style="font-size:44px;margin-bottom:8px">📡</div><b style="color:#fff;font-size:18px">${live.status==='ended'?'ক্লাস শেষ হয়েছে':'লাইভ ক্লাস শুরু হয়নি'}</b><div style="opacity:.8;font-size:14px;margin-top:4px">${live.status==='ended'?'রেকর্ড থাকলে ক্লাসের তালিকায় পাওয়া যাবে':esc(live.time)+' এ শুরু হবে'}</div></div>`;
+  }
+  // Admin preview toggle (prototype only)
+  const t = $('#liveToggle'); t.hidden = false;
+  t.textContent = live.status === 'live' ? 'লাইভ শেষ করুন (এডমিন)' : 'লাইভ শুরু করুন (এডমিন)';
+  const inputOn = live.status === 'live';
+  $('#msgInput').disabled = !inputOn; $('#sendBtn').disabled = !inputOn; $('#emoBtn').disabled = !inputOn;
+  $('#msgInput').placeholder = inputOn ? 'মন্তব্য লিখুন…' : 'লাইভ শুরু হলে মন্তব্য করা যাবে';
+  renderLiveBanner();
+}
+$('#liveToggle').addEventListener('click', () => {
+  live.status = live.status === 'live' ? 'ended' : 'live';
+  if(live.status === 'live') startLivePoll(); else stopLivePoll();
+  renderLiveHeader(); renderChatCount();
+  toast(live.status === 'live' ? 'লাইভ শুরু হয়েছে' : 'লাইভ শেষ হয়েছে');
+});
+
+function renderReactBar(){
+  $('#reactBar').innerHTML = EMOJIS.map(em => `<button class="rx" data-emo="${em}" aria-label="${em} দিন">${em}</button>`).join('');
+}
+$('#reactBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-emo]'); if(!b) return;
+  if(live.status !== 'live') return toast('লাইভ শুরু হলে রিয়্যাকশন দেওয়া যাবে');
+  floatEmoji(b.dataset.emo);
+});
+function floatEmoji(em){
+  const layer = $('#floatLayer');
+  const s = document.createElement('span');
+  s.className = 'float'; s.textContent = em;
+  s.style.left = (10 + Math.random()*80) + '%';
+  layer.appendChild(s); setTimeout(() => s.remove(), 2500);
+}
+
+/* Chat */
+function renderChatCount(){ $('#chatCount').textContent = bn(chat.length); }
+function renderChat(){
+  const box = $('#msgs');
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  if(live.status === 'upcoming' || live.status === 'ended' && !chat.length){
+    box.innerHTML = `<div class="off-note">${live.status==='ended'?'ক্লাস শেষ। মন্তব্য বন্ধ।':'লাইভ শুরু হলে এখানে আলোচনা হবে।'}</div>`;
+    renderChatCount(); return;
+  }
+  box.innerHTML = chat.map(m => {
+    const color = m.me ? '' : colorOf(m.name);
+    const quote = m.replyTo ? `<div class="quote"><b>${esc(m.replyTo.name)}:</b> ${esc(m.replyTo.text).slice(0,80)}</div>` : '';
+    const reacts = Object.entries(m.reacts).filter(([,u])=>u.length).map(([em,u]) =>
+      `<button class="rc ${u.includes(MY_NAME)?'on':''}" data-rc="${m.id}" data-em="${em}">${em} ${bn(u.length)}</button>`).join('');
+    return `
+    <div class="msg ${m.me?'me':''}">
+      ${m.me ? '' : `<div class="av" style="background:${color}">${esc(initials(m.name))}</div>`}
+      <div class="bub">
+        ${m.me ? '' : `<div class="who"><b>${esc(m.name)}</b></div>`}
+        ${quote}
+        <span class="txt">${esc(m.text)}</span>
+        <div class="acts">
+          <button class="mini" data-reply="${m.id}">↩ উত্তর</button>
+          ${EMOJIS.slice(0,4).map(em => `<button class="mini" data-rc="${m.id}" data-em="${em}" title="${em}">${em}</button>`).join('')}
+        </div>
+        ${reacts ? `<div class="react-row">${reacts}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  renderChatCount();
+  if(nearBottom || chat.length && chat[chat.length-1].me) box.scrollTop = box.scrollHeight;
+}
+
+$('#msgs').addEventListener('click', e => {
+  const r = e.target.closest('[data-reply]');
+  if(r){ const m = chat.find(x => x.id == r.dataset.reply); if(m){ replyTo = m; $('#replyText').textContent = 'উত্তর দিচ্ছেন: ' + m.name; $('#replying').hidden = false; $('#msgInput').focus(); } return; }
+  const rc = e.target.closest('[data-rc]');
+  if(rc){ toggleReact(Number(rc.dataset.rc), rc.dataset.em); }
+});
+function toggleReact(id, em){
+  const m = chat.find(x => x.id === id); if(!m) return;
+  const arr = m.reacts[em] || (m.reacts[em] = []);
+  const i = arr.indexOf(MY_NAME);
+  if(i >= 0){ arr.splice(i,1); if(!arr.length) delete m.reacts[em]; }
+  else arr.push(MY_NAME);
+  renderChat();
+}
+$('#cancelReply').addEventListener('click', () => { replyTo = null; $('#replying').hidden = true; });
+
+/* Emoji picker */
+$('#emoBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const old = document.querySelector('.emo-pop'); if(old){ old.remove(); return; }
+  const p = document.createElement('div'); p.className = 'emo-pop';
+  p.innerHTML = MORE_EMOJIS.map(em => `<button type="button" data-ins="${em}">${em}</button>`).join('');
+  $('#chat').style.position = 'relative'; $('#chat').appendChild(p);
+});
+document.addEventListener('click', e => {
+  const p = document.querySelector('.emo-pop');
+  if(p && !e.target.closest('.emo-pop') && e.target.id !== 'emoBtn') p.remove();
+  const ins = e.target.closest('[data-ins]');
+  if(ins){ const i = $('#msgInput'); i.value += ins.dataset.ins; i.focus(); p.remove(); }
+});
+
+$('#composer').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#msgInput').value.trim();
+  if(!text || live.status !== 'live') return;
+  chat.push({ id: Date.now(), name: MY_NAME, text, replyTo: replyTo ? { name: replyTo.name, text: replyTo.text } : null, reacts:{}, me:true });
+  $('#msgInput').value = '';
+  replyTo = null; $('#replying').hidden = true;
+  renderChat();
+});
+
+/* Demo: simulated audience while live (prototype only) */
+const DEMO_NAMES = ['সুমি','করিম','নাবিলা','আরিফ','মিতু','শাকিল'];
+const DEMO_LINES = ['স্যার, বুঝতে পারছি 👍','এই অংশটা আবার বলবেন?','দারুণ ব্যাখ্যা!','সাউন্ড একটু কম লাগছে','পরের ক্লাস কবে?','ধন্যবাদ স্যার 🙏'];
+function startLivePoll(){
+  stopLivePoll();
+  pollTimer = setInterval(() => {
+    if(live.status !== 'live') return;
+    const name = DEMO_NAMES[Math.floor(Math.random()*DEMO_NAMES.length)];
+    const text = DEMO_LINES[Math.floor(Math.random()*DEMO_LINES.length)];
+    chat.push({ id: Date.now()+Math.random(), name, text, replyTo:null, reacts: Math.random()<.5 ? {'👏':['সুমি']} : {}, me:false });
+    if(Math.random() < .5) floatEmoji(EMOJIS[Math.floor(Math.random()*EMOJIS.length)]);
+    const v = $('#viewers'); v.textContent = '👁 ' + bn(20 + Math.floor(Math.random()*15));
+    if(!$('#viewLive').hidden) renderChat();
+    else renderChatCount();
+  }, 4200);
+}
+function stopLivePoll(){ clearInterval(pollTimer); pollTimer = null; }
+
+/* ============ Theme ============ */
+$('#themeBtn').addEventListener('click', () => {
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+/* ============ Init ============ */
+renderGrid(); renderLiveBanner(); renderChatCount();
+</script>
+</body>
+</html>
