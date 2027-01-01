@@ -1687,7 +1687,7 @@ function renderLearnCore(){
         const bnL = bnOn();
         const lessonRows = (ch.lessons || []).length
           ? (ch.lessons || []).map(x => `<div class="split-item"><span class="lname">${esc(x.title)}</span>
-              <span class="split-act">${x.url && openOK ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(x.url)}">${bnL ? 'ক্লাস দেখো' : 'Watch'}</a>` : ''}${x.assess && openOK ? `<button class="btn btn-mini btn-primary" type="button" data-lquiz="${esc(x.id)}" data-lch="${esc(ch.bn)}">${bnL ? 'কুইজ' : 'Quiz'}</button>` : ''}</span></div>`).join('')
+              <span class="split-act">${x.url && openOK ? `${lessonLinkHtml(x.url, bnL ? 'ক্লাস দেখো' : 'Watch')}` : ''}${x.assess && openOK ? `<button class="btn btn-mini btn-primary" type="button" data-lquiz="${esc(x.id)}" data-lch="${esc(ch.bn)}">${bnL ? 'কুইজ' : 'Quiz'}</button>` : ''}</span></div>`).join('')
           : `<p class="hint">${bnL ? 'এই অধ্যায়ের ক্লাস এখনো যোগ হয়নি।' : 'No classes yet.'}</p>`;
         return `<div class="card split">
           <div class="split-col">
@@ -2928,7 +2928,7 @@ function backBar(label, attr){
 function lessonHTML(ls, ok){
   const bn = bnOn(), a = ls.assess;
   const watch = !ok ? `<span class="hint">${bn ? 'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার' : 'Enrolment needed'}</span>`
-    : ls.url ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ls.url)}">${bn ? 'ক্লাস দেখো' : 'Open lesson'}</a>`
+    : ls.url ? `${lessonLinkHtml(ls.url, bn ? 'ক্লাস দেখো' : 'Open lesson')}`
     : `<span class="hint">${bn ? 'ক্লাসের লিংক এখনো নেই' : 'No link yet'}</span>`;
   const test = a && ok ? `<button class="btn btn-mini btn-primary" type="button" data-lassess="${esc(ls.id)}">${a.type === 'cq' ? (bn ? 'লিখিত পরীক্ষা' : 'Written exam') : (bn ? 'কুইজ / এক্সাম' : 'Quiz / exam')}</button>` : '';
   const info = a ? `<span class="hint">${a.type === 'cq' ? (bn ? 'সৃজনশীল' : 'Written') : 'MCQ'}${a.minutes ? ' · ' + a.minutes + (bn ? ' মিনিট' : ' min') : ''}</span>` : '';
@@ -3251,6 +3251,15 @@ addEventListener('keydown', e => {
   }
 });
 
+/* ===== YouTube in-site link helpers ===== */
+function ytId(u){ const m = String(u||'').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; }
+function lessonLinkHtml(url, label){
+  const id = ytId(url);
+  return id
+    ? `<button class="btn btn-mini" type="button" data-ytplay="${id}">${label}</button>`
+    : `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${label}</a>`;
+}
+
 /* ===== Init ===== */
 (function init(){
   state.mode = 'clear'; state.isDay = true;
@@ -3265,5 +3274,170 @@ addEventListener('keydown', e => {
   setInterval(() => { if (state.source === 'live') loadLive(); }, 600000);
 })();
 </script>
+
+<style id="ytCss">
+.yt-modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,10,25,.74);backdrop-filter:blur(4px)}
+.yt-modal.open{display:flex;animation:ytFade .2s ease}
+@keyframes ytFade{from{opacity:0}to{opacity:1}}
+.yt-box{width:100%;max-width:920px;background:var(--card,#fff);color:var(--body,#334155);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.yt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}
+.yt-head b{color:var(--heading,#0F172A);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yt-btn{min-width:40px;height:40px;padding:0 10px;border-radius:12px;background:var(--field,#EEF2FF);color:var(--heading,#0F172A);font-weight:700;display:inline-grid;place-items:center;font-size:15px}
+.yt-btn:hover{filter:brightness(.96)}
+.yt-btn.play{background:var(--accent,#FF7A59);color:#fff}
+.yt-btn.on{background:var(--primary,#2347E6);color:#fff}
+.yt-stage{position:relative;aspect-ratio:16/9;background:#000}
+.yt-stage>div:first-child,.yt-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,10,25,.92);color:#fff;text-align:center;padding:20px}
+.yt-end.show{display:flex}
+.yt-end b{font-size:18px}
+.yt-bar{padding:10px 12px 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.yt-seek{flex:1 1 100%;accent-color:var(--accent,#FF7A59);margin-bottom:4px;cursor:pointer}
+.yt-time{font-size:13px;font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yt-grow{flex:1}
+.yt-spd{display:flex;gap:4px;flex-wrap:wrap}
+.yt-spd .yt-btn{min-width:0;height:34px;padding:0 9px;font-size:12px}
+#ytBox:fullscreen{max-width:none;width:100%;height:100%;border-radius:0;display:flex;flex-direction:column}
+#ytBox:fullscreen .yt-stage{flex:1;aspect-ratio:auto;min-height:0}
+</style>
+
+<div class="yt-modal" id="ytModal" role="dialog" aria-modal="true" aria-label="ক্লাস প্লেয়ার">
+  <div class="yt-box" id="ytBox">
+    <div class="yt-head"><b id="ytTitle">ক্লাস</b><button class="yt-btn" id="ytClose" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="yt-stage" id="ytStage">
+      <div id="ytPlayerEl"></div>
+      <div class="yt-end" id="ytEnd">
+        <b>ক্লাসটি শেষ হয়েছে</b>
+        <button class="yt-btn" id="ytReplay" style="padding:0 18px">আবার দেখুন</button>
+      </div>
+    </div>
+    <div class="yt-bar">
+      <input type="range" class="yt-seek" id="ytSeek" min="0" max="1000" value="0" aria-label="ভিডিওর অবস্থান">
+      <button class="yt-btn play" id="ytPlay" aria-label="চালান বা থামান">▶</button>
+      <button class="yt-btn" id="ytBack" aria-label="১০ সেকেন্ড পিছনে">⟲ ১০</button>
+      <button class="yt-btn" id="ytFwd" aria-label="১০ সেকেন্ড সামনে">১০ ⟳</button>
+      <span class="yt-time" id="ytTime">০০:০০ / ০০:০০</span>
+      <span class="yt-grow"></span>
+      <div class="yt-spd" id="ytSpd">
+        <button class="yt-btn" data-r="0.5">০.৫x</button>
+        <button class="yt-btn on" data-r="1">১x</button>
+        <button class="yt-btn" data-r="1.25">১.২৫x</button>
+        <button class="yt-btn" data-r="1.5">১.৫x</button>
+        <button class="yt-btn" data-r="2">২x</button>
+      </div>
+      <button class="yt-btn" id="ytRot" aria-label="ফোন ঘুরিয়ে দেখুন">⟳</button>
+      <button class="yt-btn" id="ytFs" aria-label="ফুল স্ক্রিন">⛶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $y = id => document.getElementById(id);
+  const modal = $y('ytModal'), box = $y('ytBox');
+  let yp = null, ticker = null, rate = 1;
+
+  const bnD = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const fmtT = t => { if(!isFinite(t) || t < 0) t = 0; const m = Math.floor(t/60), s = Math.floor(t%60);
+    return bnD(String(m).padStart(2,'0')) + ':' + bnD(String(s).padStart(2,'0')); };
+
+  function loadApi(cb){
+    if(window.YT && YT.Player) return cb();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if(prev) prev(); cb(); };
+    if(!document.getElementById('ytApiScript')){
+      const s = document.createElement('script'); s.id = 'ytApiScript';
+      s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+    }
+  }
+  function setPlayIcon(playing){ $y('ytPlay').textContent = playing ? '❚❚' : '▶'; }
+  function startTicker(){
+    stopTicker();
+    ticker = setInterval(() => {
+      if(!yp || typeof yp.getDuration !== 'function') return;
+      const d = yp.getDuration(), t = yp.getCurrentTime();
+      if(d > 0){ $y('ytSeek').value = Math.round(t / d * 1000); $y('ytTime').textContent = fmtT(t) + ' / ' + fmtT(d); }
+    }, 400);
+  }
+  function stopTicker(){ clearInterval(ticker); ticker = null; }
+
+  window.openYT = function(id, title){
+    $y('ytTitle').textContent = title || 'ক্লাস';
+    $y('ytEnd').classList.remove('show');
+    modal.classList.add('open'); document.body.style.overflow = 'hidden';
+    loadApi(() => {
+      if(yp){ yp.loadVideoById(id); return; }
+      yp = new YT.Player('ytPlayerEl', {
+        videoId: id,
+        playerVars: { controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
+        events: {
+          onReady: () => { yp.setPlaybackRate(rate); startTicker(); },
+          onStateChange: e => {
+            const S = YT.PlayerState;
+            setPlayIcon(e.data === S.PLAYING);
+            if(e.data === S.PLAYING) $y('ytEnd').classList.remove('show');
+            if(e.data === S.ENDED) $y('ytEnd').classList.add('show');
+          }
+        }
+      });
+    });
+  };
+
+  function closeYT(){
+    if(yp && typeof yp.pauseVideo === 'function') yp.pauseVideo();
+    stopTicker();
+    if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    modal.classList.remove('open'); document.body.style.overflow = '';
+  }
+
+  function seekBy(sec){
+    if(!yp || typeof yp.getCurrentTime !== 'function') return;
+    const t = Math.max(0, Math.min(yp.getDuration(), yp.getCurrentTime() + sec));
+    yp.seekTo(t, true);
+  }
+
+  $y('ytPlay').addEventListener('click', () => {
+    if(!yp) return;
+    const S = YT.PlayerState;
+    (yp.getPlayerState() === S.PLAYING) ? yp.pauseVideo() : yp.playVideo();
+  });
+  $y('ytBack').addEventListener('click', () => seekBy(-10));
+  $y('ytFwd').addEventListener('click', () => seekBy(10));
+  $y('ytSeek').addEventListener('input', e => {
+    if(yp && yp.getDuration) yp.seekTo(e.target.value / 1000 * yp.getDuration(), true);
+  });
+  $y('ytSpd').addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if(!b || !yp) return;
+    rate = Number(b.dataset.r); yp.setPlaybackRate(rate);
+    document.querySelectorAll('#ytSpd [data-r]').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $y('ytFs').addEventListener('click', () => {
+    if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else box.requestFullscreen().catch(() => {});
+  });
+  $y('ytRot').addEventListener('click', async () => {
+    try{
+      if(!document.fullscreenElement) await box.requestFullscreen();
+      if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+    }catch(_){ alert('এই ব্রাউজারে স্ক্রিন ঘোরানো সম্ভব নয়। ফোন ঘুরিয়ে দেখুন।'); }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if(!document.fullscreenElement && screen.orientation && screen.orientation.unlock){ try{ screen.orientation.unlock(); }catch(_){} }
+  });
+  $y('ytReplay').addEventListener('click', () => { if(yp){ yp.seekTo(0, true); yp.playVideo(); } });
+  $y('ytClose').addEventListener('click', closeYT);
+  modal.addEventListener('click', e => { if(e.target === modal) closeYT(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('open')) closeYT(); });
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ytplay]'); if(!b) return;
+    e.preventDefault();
+    const row = b.closest('.split-item');
+    const name = row && row.querySelector('.lname') ? row.querySelector('.lname').textContent : '';
+    openYT(b.dataset.ytplay, name);
+  });
+})();
+</script>
+
 </body>
 </html>
