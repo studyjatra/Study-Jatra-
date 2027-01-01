@@ -384,6 +384,14 @@ html[data-motion="off"] #intro *{animation:none!important}
 }
 html[data-motion="off"] *{transition:none!important;animation:none!important}
 </style>
+<style>
+/* Popups: hidden unless opened; tall popups scroll inside the screen */
+.modal:not(.open){display:none!important}
+.modal.open{display:flex!important}
+.sheet{max-height:88vh;overflow-y:auto;border-radius:24px}
+.panel:not(.open){visibility:hidden;pointer-events:none}
+#flash:not([hidden]){display:grid}
+</style>
 <style id="userCss"></style>
 </head>
 <body data-lang="bn">
