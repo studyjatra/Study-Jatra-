@@ -415,6 +415,12 @@ body.nav-on nav.top .wrap{padding-left:16px}
 .cstat.closed{background:var(--error-bg);color:var(--error)}
 .cdemo{position:absolute;bottom:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--primary);color:#fff;z-index:2}
 </style>
+<style>
+.atools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:8px}
+.pbtn{border:1px solid color-mix(in srgb,var(--primary) 35%,transparent);background:var(--card);color:var(--heading);padding:8px 14px;border-radius:999px;font-weight:700;font-size:.82rem;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;backdrop-filter:blur(8px)}
+.pbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px var(--primary)}
+.pbtn.add{background:var(--primary);color:#fff;border-color:transparent;box-shadow:0 10px 22px -12px var(--primary)}
+</style>
 <style id="userCss"></style>
 </head>
 <body data-lang="bn">
@@ -878,6 +884,18 @@ body.nav-on nav.top .wrap{padding-left:16px}
   </div>
 </div>
 
+<div class="modal" id="askModal" role="dialog" aria-modal="true" aria-labelledby="askTitle" style="z-index:400">
+  <div class="sheet pop" style="width:min(440px,100%)">
+    <h3 id="askTitle" style="margin-top:0"></h3>
+    <form id="askForm" style="margin-top:14px">
+      <input type="text" id="askInput" autocomplete="off" style="width:100%;padding:13px 14px;border-radius:14px;font-size:1rem;border:1.5px solid var(--border);background:var(--card);color:var(--heading)">
+      <div class="m-actions">
+        <button class="btn" id="askCancel" type="button">বাতিল</button>
+        <button class="btn btn-primary" id="askOk" type="submit">ঠিক আছে</button>
+      </div>
+    </form>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -1729,9 +1747,7 @@ grid.addEventListener('click', e => {
   }
   const th = t2.closest('[data-act="thumb-class"]');
   if (th && isAdmin && editMode){
-    const cl = S.classes.find(x => x.id === th.dataset.cls); if (!cl) return;
-    const v = prompt(S.lang === 'bn' ? 'শ্রেণির ছবির লিংক (https)' : 'Class image link (https)', cl.img || '');
-    if (v !== null){ cl.img = v.trim(); save(); renderCourses($('#q').value.trim().toLowerCase()); }
+    setClassImg(th.dataset.cls);
     return;
   }
   if (!(isAdmin && editMode)){
@@ -2543,65 +2559,128 @@ $('#grList').addEventListener('click', async e => {
 });
 $('#qAdd').addEventListener('click', qImport);
 
+/* ===== Site dialog (replaces the browser prompt box) ===== */
+let askResolve = null;
+function askText(title, value = ''){
+  return new Promise(res => {
+    askResolve = res;
+    $('#askTitle').textContent = title;
+    $('#askInput').value = value;
+    $('#askModal').classList.add('open');
+    setTimeout(() => $('#askInput').focus(), 60);
+  });
+}
+function askDone(v){
+  $('#askModal').classList.remove('open');
+  if (askResolve){ const r = askResolve; askResolve = null; r(v); }
+}
+$('#askForm').addEventListener('submit', e => { e.preventDefault(); askDone($('#askInput').value); });
+$('#askCancel').addEventListener('click', () => askDone(null));
+$('#askModal').addEventListener('click', e => { if (e.target.id === 'askModal') askDone(null); });
+
 /* ===== Admin tools inside the learning path (only the level the admin is on) ===== */
 function renderLearnTools(){
   const box = $('#learnAdmin'); if (!box) return;
   if (!(isAdmin && editMode) || !LP || !LP.course){ box.hidden = true; box.innerHTML = ''; return; }
-  const bn = S.lang === 'bn';
-  const b = (act, bl) => `<button class="btn btn-mini" type="button" data-act="${act}">${bl}</button>`;
-  let btns = '';
-  if (LP.level === 'streams') btns = b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image') + b('add-stream', bn ? '+ বিভাগ যোগ' : '+ Group');
-  else if (LP.level === 'subjects') btns = (LP.stream ? b('thumb-stream', bn ? 'বিভাগের ছবি' : 'Group image') : b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image')) + b('add-subj', bn ? '+ বিষয় যোগ' : '+ Subject');
-  else if (LP.level === 'papers') btns = b('thumb-subj', bn ? 'বিষয়ের ছবি' : 'Subject image') + b('add-paper', bn ? '+ পত্র যোগ' : '+ Paper') + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF');
-  else if (LP.level === 'chapters') btns = (LP.subj && LP.subj.papers.length ? b('thumb-paper', bn ? 'পত্রের ছবি' : 'Paper image') : '') + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF');
-  box.innerHTML = btns + `<span class="hint" style="flex-basis:100%">${bn
-    ? 'ছবির জন্য https দিয়ে শুরু হওয়া লিংক দিন (যেমন Google Drive বা imgur-এর সরাসরি লিংক)। প্রশ্ন যোগ করতে: সেটিংস → প্রশ্ন ব্যাংক।'
-    : 'Images need an https link (e.g. a direct Google Drive or imgur link). To add questions: Settings → Question bank.'}</span>`;
+  const bn = S.lang === 'bn', c = LP.course;
+  const b = (act, label, id, cls) => `<button class="pbtn ${cls || ''}" type="button" data-act="${act}"${id !== undefined ? ` data-id="${esc(id)}"` : ''}>${esc(label)}</button>`;
+  let top = '', items = '';
+  if (LP.level === 'streams'){
+    top = b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image') + b('add-stream', bn ? '+ বিভাগ যোগ' : '+ Group', undefined, 'add');
+    items = (c.streams || []).map(st => b('thumb-stream', (bn ? 'ছবি: ' : 'Picture: ') + (st[S.lang] || st.bn), st.id)).join('');
+  } else if (LP.level === 'subjects'){
+    top = (LP.stream ? b('thumb-stream', bn ? 'বিভাগের ছবি' : 'Group image') : b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image'))
+        + b('add-subj', bn ? '+ বিষয় যোগ' : '+ Subject', undefined, 'add');
+    items = subjectsOf(c, LP.stream).filter(s => !s.soon)
+      .map(s => b('thumb-subj', (bn ? 'ছবি: ' : 'Picture: ') + (s[S.lang] || s.bn), s.id)).join('');
+  } else if (LP.level === 'papers'){
+    top = b('thumb-subj', bn ? 'বিষয়ের ছবি' : 'Subject image')
+        + b('add-paper', bn ? '+ পত্র যোগ' : '+ Paper', undefined, 'add')
+        + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF', undefined, 'add');
+    items = (LP.subj.papers || []).map((pp, i) => b('thumb-paper', (bn ? 'ছবি: ' : 'Picture: ') + pp, String(i))).join('');
+  } else if (LP.level === 'chapters'){
+    top = (LP.subj && LP.subj.papers.length ? b('thumb-paper', bn ? 'পত্রের ছবি' : 'Paper image', String(LP.paper)) : '')
+        + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF', undefined, 'add');
+  }
+  box.innerHTML = `<div class="atools">${top}</div>${items ? `<div class="atools">${items}</div>` : ''}`
+    + `<span class="hint" style="flex-basis:100%">${bn
+      ? 'ছবির জন্য https দিয়ে শুরু হওয়া লিংক দিন (Google Drive বা imgur-এর সরাসরি লিংক)। প্রশ্ন যোগ করতে: সেটিংস → প্রশ্ন ব্যাংক।'
+      : 'Images need an https link (Google Drive or imgur direct link). To add questions: Settings → Question bank.'}</span>`;
   box.hidden = false;
 }
-$('#learnAdmin').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b || !LP || !LP.course) return;
-  const c = LP.course, act = b.dataset.act, bn = S.lang === 'bn';
-  const ask = (m, d = '') => prompt(m, d);
+async function setClassImg(clsId){
+  const cl = S.classes.find(x => x.id === clsId); if (!cl) return;
+  const v = await askText(S.lang === 'bn' ? 'শ্রেণির ছবির লিংক (https)' : 'Class image link (https)', cl.img || '');
+  if (v !== null){ cl.img = v.trim(); save(); renderCourses($('#q').value.trim().toLowerCase()); }
+}
+async function runAdminAct(act, id){
+  const c = LP.course, bn = S.lang === 'bn';
   const norm = v => (v || '').trim();
+  const real = LP.subj && !LP.subj.soon ? LP.subj : null;
   let changed = false;
-  if (act === 'thumb-course'){ const v = ask(bn ? 'কোর্সের ছবির লিংক (https)' : 'Course image link (https)', c.img || ''); if (v !== null){ c.img = norm(v); changed = true; } }
-  if (act === 'thumb-stream' && LP.stream){ const v = ask(bn ? 'বিভাগের ছবির লিংক (https)' : 'Group image link (https)', LP.stream.img || ''); if (v !== null){ LP.stream.img = norm(v); changed = true; } }
-  if (act === 'thumb-subj' && LP.subj && !LP.subj.soon){ const v = ask(bn ? 'বিষয়ের ছবির লিংক (https)' : 'Subject image link (https)', LP.subj.img || ''); if (v !== null){ LP.subj.img = norm(v); changed = true; } }
-  if (act === 'thumb-paper' && LP.subj){ const v = ask(bn ? 'পত্রের ছবির লিংক (https)' : 'Paper image link (https)', (LP.subj.paperImgs || [])[LP.paper] || ''); if (v !== null){ LP.subj.paperImgs = LP.subj.papers.map((_, i) => (LP.subj.paperImgs || [])[i] || ''); LP.subj.paperImgs[LP.paper] = norm(v); changed = true; } }
-  if (act === 'add-stream'){
-    if ((c.subjects || []).length){ toast(bn ? 'আগে কোর্সের বিষয়গুলো বিভাগের ভেতরে সরান।' : 'Move the subjects into a group first.'); return; }
-    const n = norm(ask(bn ? 'বিভাগের নাম (যেমন: বিজ্ঞান)' : 'Group name')); if (n){ c.streams = c.streams || []; c.streams.push({id: n, bn: n, en: n, img: '', subjects: []}); changed = true; }
-  }
-  if (act === 'add-subj'){
-    const n = norm(ask(bn ? 'বিষয়ের নাম' : 'Subject name'));
-    if (n){
-      const papers = norm(ask(bn ? 'পত্রের নাম (কমা দিয়ে, না থাকলে খালি রাখো)' : 'Paper names (comma separated, or leave empty)', '')).split(/[;,]/).map(x => x.trim()).filter(Boolean);
-      const target = LP.stream ? (LP.stream.subjects = LP.stream.subjects || []) : (c.subjects = c.subjects || []);
-      target.push({id: n, bn: n, en: n, color: SUBJ_COLORS[target.length % SUBJ_COLORS.length], group: false, price: 0, img: '', papers, paperImgs: papers.map(() => ''), chapters: []});
-      changed = true;
+  const setImg = async (obj, label) => {
+    const v = await askText(label, obj.img || '');
+    if (v === null) return false;
+    obj.img = norm(v); return true;
+  };
+  if (act === 'thumb-course'){
+    changed = await setImg(c, bn ? 'কোর্সের ছবির লিংক (https)' : 'Course image link (https)');
+  } else if (act === 'thumb-stream'){
+    const st = (c.streams || []).find(x => x.id === id) || LP.stream;
+    if (st) changed = await setImg(st, bn ? 'বিভাগের ছবির লিংক (https)' : 'Group image link (https)');
+  } else if (act === 'thumb-subj'){
+    const s = subjectsOf(c, LP.stream).find(x => x.id === id) || real;
+    if (s && !s.soon) changed = await setImg(s, bn ? 'বিষয়ের ছবির লিংক (https)' : 'Subject image link (https)');
+  } else if (act === 'thumb-paper' && real){
+    const i = Number(id !== undefined ? id : LP.paper);
+    const v = await askText(bn ? 'পত্রের ছবির লিংক (https)' : 'Paper image link (https)', (real.paperImgs || [])[i] || '');
+    if (v !== null){
+      real.paperImgs = real.papers.map((_, k) => (real.paperImgs || [])[k] || '');
+      real.paperImgs[i] = norm(v); changed = true;
     }
-  }
-  const sj = LP.subj && !LP.subj.soon ? LP.subj : null;
-  if (act === 'add-paper' && sj){
-    const n = norm(ask(bn ? 'পত্রের নাম (যেমন: ১ম পত্র)' : 'Paper name')); if (n){ sj.paperImgs = sj.papers.map((_, i) => (sj.paperImgs || [])[i] || ''); sj.papers.push(n); sj.paperImgs.push(''); changed = true; }
-  }
-  if (act === 'add-chapter'){
-    if (!sj){ toast(bn ? 'আগে একটি বিষয় বেছে নাও।' : 'Open a subject first.'); return; }
-    let paper = LP.paper;
-    if (LP.level === 'papers' && sj.papers.length){
-      const v = Number(ask(bn ? 'কোন পত্রে? (১, ২ ...)' : 'Which paper? (1, 2 ...)', '1'));
-      if (!(v >= 1 && v <= sj.papers.length)){ toast(bn ? 'পত্র নম্বর ঠিক নেই।' : 'Wrong paper number.'); return; }
+  } else if (act === 'add-stream'){
+    if ((c.subjects || []).length){ toast(bn ? 'আগে কোর্সের বিষয়গুলো বিভাগের ভেতরে সরান।' : 'Move the subjects into a group first.'); return; }
+    const n = norm(await askText(bn ? 'বিভাগের নাম (যেমন: বিজ্ঞান)' : 'Group name', ''));
+    if (n){ c.streams = c.streams || []; c.streams.push({id: n, bn: n, en: n, img: '', subjects: []}); changed = true; }
+  } else if (act === 'add-subj'){
+    const n = norm(await askText(bn ? 'বিষয়ের নাম' : 'Subject name', ''));
+    if (!n) return;
+    const pv = await askText(bn ? 'পত্রের নাম (কমা দিয়ে; না থাকলে খালি রাখুন)' : 'Paper names (comma separated; empty if none)', '');
+    if (pv === null) return;
+    const papers = pv.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+    const target = LP.stream ? (LP.stream.subjects = LP.stream.subjects || []) : (c.subjects = c.subjects || []);
+    target.push({id: n, bn: n, en: n, color: SUBJ_COLORS[target.length % SUBJ_COLORS.length], group: false, price: 0, img: '', papers, paperImgs: papers.map(() => ''), chapters: []});
+    changed = true;
+  } else if (act === 'add-paper' && real){
+    const n = norm(await askText(bn ? 'পত্রের নাম (যেমন: ১ম পত্র)' : 'Paper name', ''));
+    if (n){
+      real.paperImgs = real.papers.map((_, i) => (real.paperImgs || [])[i] || '');
+      real.papers.push(n); real.paperImgs.push(''); changed = true;
+    }
+  } else if (act === 'add-chapter'){
+    if (!real){ toast(bn ? 'আগে একটি বিষয় বেছে নাও।' : 'Open a subject first.'); return; }
+    let paper = LP.level === 'papers' ? 0 : LP.paper;
+    if (LP.level === 'papers' && real.papers.length){
+      const raw = await askText(bn ? 'কোন পত্রে? (১, ২ ...)' : 'Which paper? (1, 2 ...)', '1');
+      if (raw === null) return;
+      const v = Number(raw);
+      if (!(v >= 1 && v <= real.papers.length)){ toast(bn ? 'পত্র নম্বর ঠিক নেই।' : 'Wrong paper number.'); return; }
       paper = v - 1;
     }
-    if (!sj.papers.length) paper = 0;
-    const n = norm(ask(bn ? 'অধ্যায়ের নাম' : 'Chapter name')); if (!n) return;
-    const pdf = norm(ask(bn ? 'PDF লিংক (ঐচ্ছিক, https)' : 'PDF link (optional, https)', ''));
-    sj.chapters = sj.chapters || [];
-    sj.chapters.push({id: sj.id + '|' + paper + '|' + n, bn: n, en: n, pdf, paper});
+    if (!real.papers.length) paper = 0;
+    const n = norm(await askText(bn ? 'অধ্যায়ের নাম' : 'Chapter name', ''));
+    if (!n) return;
+    const pdfRaw = await askText(bn ? 'PDF লিংক (ঐচ্ছিক, https)' : 'PDF link (optional, https)', '');
+    if (pdfRaw === null) return;
+    real.chapters = real.chapters || [];
+    real.chapters.push({id: real.id + '|' + paper + '|' + n, bn: n, en: n, pdf: norm(pdfRaw), paper});
     changed = true;
   }
   if (changed){ save(); renderLearn(); }
+}
+$('#learnAdmin').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !LP || !LP.course) return;
+  runAdminAct(b.dataset.act, b.dataset.id);
 });
 
 /* ===== Toast & keys ===== */
@@ -2612,6 +2691,7 @@ function toast(msg){
 }
 addEventListener('keydown', e => {
   if (e.key === 'Escape'){
+    if ($('#askModal').classList.contains('open')) askDone(null);
     closeCourseEditor(); togglePanel(false); authModal.classList.remove('open');
   }
 });
