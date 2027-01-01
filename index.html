@@ -1621,14 +1621,14 @@ function renderLearnCore(){
     LP = {course, stream, subj: null, paper: 0, level: 'subjects'};
     jr.innerHTML = journey([...crumbs, {label: tt2.step_subject}]);
     title.textContent = tt2.choose_subject;
-    body.innerHTML = subjects.length
+    body.innerHTML = bundlesHTML(course, stream) + (subjects.length
       ? subjects.map(s => {
           const base = [...p.slice(0, idx)];
           if (s.group) return groupCard(course, stream, s, base, tt2);
           const sub = [s.papers && s.papers.length ? s.papers.length + ' ' + (l === 'bn' ? 'টি পত্র' : 'papers') : '', s.soon ? '' : tt2.compulsory_tag].filter(Boolean).join(' · ');
           return lcard(s.soon ? '' : learnHref([...base, s.id]), s.color || color, s[l] || s.bn, sub, !!s.soon, s.img);
         }).join('')
-      : `<p class="empty">${tt2.no_subjects}</p>`;
+      : `<p class="empty">${tt2.no_subjects}</p>`);
     return;
   }
   const subj = subjects.find(s => s.id === p[idx]);
@@ -2622,9 +2622,12 @@ function renderLearnTools(){
     items = (c.streams || []).map(st => b('thumb-stream', (bn ? 'ছবি: ' : 'Picture: ') + (st[S.lang] || st.bn), st.id)).join('');
   } else if (LP.level === 'subjects'){
     top = (LP.stream ? b('thumb-stream', bn ? 'বিভাগের ছবি' : 'Group image') : b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image'))
-        + b('add-subj', bn ? '+ বিষয় যোগ' : '+ Subject', undefined, 'add');
+        + b('add-subj', bn ? '+ বিষয় যোগ' : '+ Subject', undefined, 'add') + b('add-bundle', bn ? '+ বান্ডিল যোগ' : '+ Bundle', undefined, 'add');
+    const holder = LP.stream || c;
     items = subjectsOf(c, LP.stream).filter(s => !s.soon)
-      .map(s => b('thumb-subj', (bn ? 'ছবি: ' : 'Picture: ') + (s[S.lang] || s.bn), s.id)).join('');
+      .map(s => b('thumb-subj', (bn ? 'ছবি: ' : 'Picture: ') + (s[S.lang] || s.bn), s.id)
+        + b('set-papers', (bn ? 'পত্র সেট: ' : 'Papers: ') + (s.papers.length ? s.papers.join(', ') : (bn ? 'নেই' : 'none')), s.id)).join('')
+      + (holder.bundles || []).map(x => b('del-bundle', (bn ? 'বান্ডিল মুছো: ' : 'Delete bundle: ') + (x[S.lang] || x.bn), x.id)).join('');
   } else if (LP.level === 'papers'){
     top = b('thumb-subj', bn ? 'বিষয়ের ছবি' : 'Subject image')
         + b('add-paper', bn ? '+ পত্র যোগ' : '+ Paper', undefined, 'add')
@@ -2703,6 +2706,33 @@ async function runAdminAct(act, id){
     if (pdfRaw === null) return;
     real.chapters = real.chapters || [];
     real.chapters.push({id: real.id + '|' + paper + '|' + n, bn: n, en: n, pdf: norm(pdfRaw), paper});
+    changed = true;
+  }
+  if (act === 'set-papers'){
+    const s = subjectsOf(c, LP.stream).find(x => x.id === id);
+    if (!s || s.soon) return;
+    const v = await askText(bn ? 'পত্রের নাম (কমা দিয়ে; খালি রাখলে পত্র থাকবে না)' : 'Paper names (comma separated)', (s.papers || []).join(', '));
+    if (v === null) return;
+    s.papers = v.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+    s.paperImgs = s.papers.map((_, i) => (s.paperImgs || [])[i] || '');
+    changed = true;
+  }
+  if (act === 'add-bundle'){
+    const n = norm(await askText(bn ? 'বান্ডিলের নাম (যেমন: HSC বিজ্ঞান ফুল প্যাকেজ)' : 'Bundle name', '')); if (!n) return;
+    const pr = await askText(bn ? 'বান্ডিলের দাম (৳, ০ = ফ্রি)' : 'Bundle price (0 = free)', '0'); if (pr === null) return;
+    const names = await askText(bn ? 'বিষয়ের নাম (কমা দিয়ে; বিষয়গুলো এই বিভাগের হতে হবে)' : 'Subject names (comma separated)', ''); if (names === null) return;
+    const list = subjectsOf(c, LP.stream);
+    const ids = names.split(/[;,]/).map(x => x.trim()).filter(Boolean)
+      .map(w => (list.find(x => x.bn === w || x.en === w || x.id === w) || {}).id).filter(Boolean);
+    if (!ids.length){ toast(bn ? 'এই নামে কোনো বিষয় পাওয়া যায়নি।' : 'No matching subjects.'); return; }
+    const holder = LP.stream || c;
+    holder.bundles = holder.bundles || [];
+    holder.bundles.push({id: 'b' + Date.now().toString(36), bn: n, en: n, price: Math.max(0, Number(pr) || 0), subjects: ids});
+    changed = true;
+  }
+  if (act === 'del-bundle'){
+    const holder = LP.stream || c;
+    holder.bundles = (holder.bundles || []).filter(x => x.id !== id);
     changed = true;
   }
   if (changed){ save(); renderLearn(); }
@@ -3006,6 +3036,54 @@ $('#learnBody').addEventListener('click', e => {
   if (q('[data-gsave]')){ saveMark(q('[data-gsave]').dataset.gsave); return; }
   const la = q('[data-lact]');
   if (la && LESSON){ runLessonAct(la.dataset.lact, la.dataset.id); return; }
+});
+
+/* ===== Bundle courses: one click takes several optional subjects together ===== */
+function bundlesHTML(course, stream){
+  const list = (stream || course).bundles || [];
+  if (!list.length) return '';
+  const bn = bnOn(), subs = subjectsOf(course, stream);
+  const cards = list.map(b => {
+    const names = b.subjects.map(id => { const s = subs.find(x => x.id === id); return s ? (s[S.lang] || s.bn) : ''; }).filter(Boolean);
+    const keys = b.subjects.map(id => [course.id, stream ? stream.id : '-', id].join('~'));
+    const all = keys.every(k => MY_IDS.has(k));
+    return `<div class="card lcard" style="--c:${esc(course.c)}">
+      <span class="badge" style="--c:${esc(course.c)}">${esc(String(b[S.lang] || b.bn).charAt(0))}</span>
+      <h3>${esc(b[S.lang] || b.bn)}</h3>
+      <p>${esc(names.join(', '))}</p>
+      <p class="hint">${b.price ? '৳ ' + b.price : (bn ? 'বিনামূল্যে' : 'Free')} · ${names.length} ${bn ? 'টি বিষয়' : 'subjects'}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-mini${all ? '' : ' btn-primary'}" type="button" data-bundle="${esc(b.id)}">${all ? (bn ? 'বান্ডিল সরাও' : 'Remove bundle') : (bn ? 'বান্ডিল যোগ করো' : 'Add bundle')}</button></div></div>`;
+  }).join('');
+  return `<div style="grid-column:1/-1"><p class="lname" style="margin:0 0 12px">${bn ? 'বান্ডিল কোর্স' : 'Bundle courses'}</p>
+    <div class="my-grid" style="margin-bottom:24px">${cards}</div>
+    <p class="lname" style="margin:0 0 12px">${bn ? 'একক বিষয়' : 'Single subjects'}</p></div>`;
+}
+async function toggleBundle(bid){
+  const bn = bnOn();
+  if (!currentUser){ openAuth('in'); return; }
+  if (!LP || !LP.course) return;
+  const course = LP.course, stream = LP.stream || null, holder = stream || course;
+  const b = (holder.bundles || []).find(x => x.id === bid); if (!b) return;
+  const sid = stream ? stream.id : '-';
+  if (!isAdmin && !MY_IDS.has(['cls', course.id, sid].join('~'))){ toast(T[S.lang].enroll_first); return; }
+  const keys = b.subjects.map(id => [course.id, sid, id].join('~'));
+  const all = keys.every(k => MY_IDS.has(k));
+  try{
+    const jobs = b.subjects.map((id, i) => {
+      const ref = doc(db, 'users', currentUser.uid, 'enrollments', keys[i]);
+      if (all) return deleteDoc(ref);
+      if (MY_IDS.has(keys[i])) return Promise.resolve();
+      const s = subjectsOf(course, stream).find(x => x.id === id);
+      return setDoc(ref, {kind: 'subject', courseId: course.id, code: course.code, name: s ? s.en : id, nameBn: s ? s.bn : id,
+        courseName: course.en, courseNameBn: course.bn, color: (s && s.color) || course.c, at: new Date().toISOString(), status: 'active'});
+    });
+    await Promise.all(jobs);
+    toast(all ? (bn ? 'বান্ডিল থেকে সরানো হয়েছে।' : 'Bundle removed.') : (bn ? 'বান্ডিলের সব বিষয় যোগ হয়েছে।' : 'Bundle added.'));
+  } catch(err){ console.warn(err); toast(enrollErr(err)); }
+}
+$('#learnBody').addEventListener('click', e => {
+  const bt = e.target.closest('[data-bundle]');
+  if (bt){ toggleBundle(bt.dataset.bundle); }
 });
 
 /* ===== Toast & keys ===== */
