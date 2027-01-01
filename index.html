@@ -1660,6 +1660,9 @@ function renderLearnCore(){
   const sid = stream ? stream.id : '-';
   CUR_PATH = {course, sid, subj, paper: paperIdx};
   if (PRACTICE && PRACTICE.path === location.hash){ renderPractice(); return; }
+  if (GRADE_OPEN && GRADE_OPEN.path === location.hash){ renderGrade(); return; }
+  if (ASSESS_OPEN && ASSESS_OPEN.path === location.hash){ renderAssess(); return; }
+  if (LESSON && LESSON.path === location.hash){ renderLessons(); return; }
   body.innerHTML = chapters.length
     ? chapters.map(ch => {
         const qn = qbankFor({course: course.id, stream: sid, subject: subj.id, paper: paperIdx, chapter: ch.bn}).length;
@@ -1671,6 +1674,7 @@ function renderLearnCore(){
               ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ch.pdf)}">${tt2.open}</a>`
               : `<span class="hint">${tt2.pdf_missing}</span>`}
             ${qn ? `<button class="btn btn-mini" type="button" data-practice="${esc(ch.bn)}">${tt2.practice} (${qn})</button>` : ''}
+            <button class="btn btn-mini" type="button" data-lessons="${esc(ch.bn)}">${esc(S.lang === 'bn' ? 'ক্লাস ও পরীক্ষা' : 'Lessons & tests')}</button>
           </span>
         </div>`;
       }).join('')
@@ -1852,7 +1856,8 @@ $('#learnEnroll').addEventListener('click', () => {
   enrollCurrent();
 });
 window.addEventListener('hashchange', () => {
-  PRACTICE = null;
+  PRACTICE = null; LESSON = null; ASSESS_OPEN = null; GRADE_OPEN = null;
+  if (ATT_T) { clearInterval(ATT_T); ATT_T = null; }
   if (learnParts()){ renderLearn(); return; }
   if (!$('#learnView').hidden) showLearn(false);
   if (/^#(courses|features|footer)$/.test(location.hash)){
@@ -2705,6 +2710,302 @@ async function runAdminAct(act, id){
 $('#learnAdmin').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || !LP || !LP.course) return;
   runAdminAct(b.dataset.act, b.dataset.id);
+});
+
+/* ===== Lessons (ক্লাস), quizzes and exams (MCQ / written), submissions and results ===== */
+let LESSON = null, ASSESS_OPEN = null, GRADE_OPEN = null, ATT = null, ATT_T = null;
+const ATT_RES = {}, SUBS = {};
+const bnOn = () => S.lang === 'bn';
+function findSubjByCp(cp){
+  const c = S.courses.find(x => x.id === cp.course); if (!c) return null;
+  const st = cp.sid && cp.sid !== '-' ? (c.streams || []).find(x => x.id === cp.sid) : null;
+  return subjectsOf(c, st).find(x => x.id === cp.subj) || null;
+}
+function getChapter(cp){
+  const s = findSubjByCp(cp); if (!s) return null;
+  return (s.chapters || []).find(ch => ch.bn === cp.chapter && (Number(ch.paper) || 0) === Number(cp.paper)) || null;
+}
+function findLesson(cp, lid){
+  const ch = getChapter(cp);
+  return {ch, ls: ch && lid ? ((ch.lessons || []).find(x => x.id === lid) || null) : null};
+}
+function qsFor(cp){ return qbankFor({course: cp.course, stream: cp.sid, subject: cp.subj, paper: cp.paper, chapter: cp.chapter}); }
+function dtStr(ms){ return ms ? new Date(ms).toLocaleString(bnOn() ? 'bn-BD' : 'en-GB', {dateStyle: 'medium', timeStyle: 'short'}) : ''; }
+function parseDT(s){
+  const m = String(s || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?$/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime() : 0;
+}
+function resultVisible(a, has){
+  if (!has) return false;
+  const r = a.release || 'immediate';
+  if (r === 'immediate') return true;
+  if (r === 'date') return !!a.releaseAt && Date.now() >= a.releaseAt;
+  return !!a.released;
+}
+function lessonAccess(cp){
+  if (isAdmin) return true;
+  const c = S.courses.find(x => x.id === cp.course); if (!c) return false;
+  const st = cp.sid && cp.sid !== '-' ? (c.streams || []).find(x => x.id === cp.sid) : null;
+  const s = findSubjByCp(cp); return !!s && canOpenSubject(c, st, s);
+}
+function backBar(label, attr){
+  return `<div class="card lrow" style="justify-content:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-mini" type="button" ${attr}>${T[S.lang].back_ch}</button><span class="lname">${label}</span></div>`;
+}
+function lessonHTML(ls, ok){
+  const bn = bnOn(), a = ls.assess;
+  const watch = !ok ? `<span class="hint">${bn ? 'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার' : 'Enrolment needed'}</span>`
+    : ls.url ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ls.url)}">${bn ? 'ক্লাস দেখো' : 'Open lesson'}</a>`
+    : `<span class="hint">${bn ? 'ক্লাসের লিংক এখনো নেই' : 'No link yet'}</span>`;
+  const test = a && ok ? `<button class="btn btn-mini btn-primary" type="button" data-lassess="${esc(ls.id)}">${a.type === 'cq' ? (bn ? 'লিখিত পরীক্ষা' : 'Written exam') : (bn ? 'কুইজ / এক্সাম' : 'Quiz / exam')}</button>` : '';
+  const info = a ? `<span class="hint">${a.type === 'cq' ? (bn ? 'সৃজনশীল' : 'Written') : 'MCQ'}${a.minutes ? ' · ' + a.minutes + (bn ? ' মিনিট' : ' min') : ''}</span>` : '';
+  const admin = isAdmin ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="pbtn" type="button" data-lact="les-info" data-id="${esc(ls.id)}">${bn ? 'তথ্য বদলাও' : 'Edit info'}</button>
+      <button class="pbtn" type="button" data-lact="les-img" data-id="${esc(ls.id)}">${bn ? 'ছবি' : 'Picture'}</button>
+      <button class="pbtn" type="button" data-lact="les-assess" data-id="${esc(ls.id)}">${bn ? 'কুইজ/পরীক্ষা সেট' : 'Set quiz/exam'}</button>
+      ${a ? `<button class="pbtn" type="button" data-lact="les-grade" data-id="${esc(ls.id)}">${bn ? 'জমা ও ফল' : 'Submissions & results'}</button>` : ''}
+      <button class="pbtn" type="button" data-lact="les-del" data-id="${esc(ls.id)}">${bn ? 'মুছো' : 'Delete'}</button></div>` : '';
+  return `<div class="card lrow" style="display:block">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${thumbHTML(ls.img, (ls.title || '?').charAt(0), '#2347E6')}
+      <div style="flex:1;min-width:160px"><p class="lname">${esc(ls.title)}</p>${ls.topics ? `<p class="hint">${bn ? 'টপিক: ' : 'Topics: '}${esc(ls.topics)}</p>` : ''}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">${watch}${test}${info}</div>
+    ${admin}</div>`;
+}
+function renderLessons(){
+  const bn = bnOn(), body = $('#learnBody');
+  body.className = 'lrows';
+  const {ch} = findLesson(LESSON.cp, null);
+  if (!ch){ body.innerHTML = `<p class="empty">${T[S.lang].not_found}</p>`; return; }
+  const ok = lessonAccess(LESSON.cp);
+  const top = backBar(`${esc(ch.bn)} · ${bn ? 'ক্লাস ও পরীক্ষা' : 'Lessons & tests'}`, 'data-lback="1"')
+    .replace('</div>', (isAdmin ? `<button class="pbtn add" type="button" data-lact="add-lesson">${bn ? '+ ক্লাস যোগ' : '+ Lesson'}</button>` : '') + '</div>');
+  const list = (ch.lessons || []).map(ls => lessonHTML(ls, ok)).join('');
+  body.innerHTML = top + (list || `<p class="empty">${bn ? 'এই অধ্যায়ে ক্লাস এখনো যোগ হয়নি।' : 'No lessons yet.'}</p>`);
+}
+function renderAssess(){
+  const bn = bnOn(), body = $('#learnBody'), AO = ASSESS_OPEN;
+  body.className = 'lrows';
+  const {ls} = findLesson(AO.cp, AO.lid);
+  if (!ls || !ls.assess){ body.innerHTML = `<p class="empty">${T[S.lang].not_found}</p>`; return; }
+  const a = ls.assess;
+  const head = backBar(`${esc(ls.title)} · ${a.type === 'cq' ? (bn ? 'লিখিত পরীক্ষা' : 'Written exam') : (bn ? 'কুইজ / এক্সাম' : 'Quiz / exam')}`, 'data-aback="1"');
+  if (!lessonAccess(AO.cp)){ body.innerHTML = head + `<p class="empty">${bn ? 'এই পরীক্ষা দিতে আগে ইনরোল বা বিষয় নির্বাচন করো।' : 'Enrol first to take this.'}</p>`; return; }
+  if (!currentUser && !isAdmin){
+    body.innerHTML = head + `<div class="card lrow" style="display:block"><p class="lname">${bn ? 'পরীক্ষা দিতে লগইন করো' : 'Log in to take the test'}</p><button class="btn btn-primary btn-mini" type="button" data-login="1" style="margin-top:10px">${T[S.lang].login}</button></div>`;
+    return;
+  }
+  body.innerHTML = head + (a.type === 'cq' ? cqBody(ls, a) : mcqBody(ls, a));
+  if (a.type === 'cq') loadSub(ls.id); else loadAtt(ls.id);
+}
+function mcqBody(ls, a){
+  const bn = bnOn(), qs = qsFor(ASSESS_OPEN.cp), res = ATT_RES[ls.id];
+  if (res === undefined || res === 'loading') return `<p class="hint">${bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>`;
+  if (res) return resultHTML(a, res);
+  if (!qs.length) return `<p class="empty">${bn ? 'এই পরীক্ষার প্রশ্ন এখনো যোগ হয়নি।' : 'No questions yet.'}</p>`;
+  if (!ATT || ATT.lessonId !== ls.id) {
+    return `<div class="card lrow" style="display:block"><p class="lname">${qs.length} ${bn ? 'টি প্রশ্ন' : 'questions'}</p>
+      <p class="hint" style="margin:8px 0">${a.minutes ? (bn ? `সময়: ${a.minutes} মিনিট। সময় শেষ হলে উত্তর নিজে থেকেই জমা হবে।` : `Time limit: ${a.minutes} min. Answers submit automatically.`) : (bn ? 'সময়সীমা নেই।' : 'No time limit.')}</p>
+      <p class="hint">${bn ? 'একবার জমা দিলে আর বদলানো যাবে না।' : 'You can submit only once.'}</p>
+      <div style="margin-top:12px"><button class="btn btn-primary" type="button" data-mstart="1">${bn ? 'শুরু করো' : 'Start'}</button></div></div>`;
+  }
+  return `<div class="card lrow" style="display:block">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span class="lname">${qs.length} ${bn ? 'টি প্রশ্ন' : 'questions'}</span>${ATT.endAt ? '<span id="attTimer" class="cstat open" style="position:static">--:--</span>' : ''}</div>
+    ${qs.map((q, i) => `<div style="margin-top:14px"><p class="lname">${i + 1}. ${esc(q.q)}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${q.opts.map((o, k) => `<button class="btn btn-mini${ATT.answers[q.id] === k ? ' btn-primary' : ''}" type="button" data-mans="${esc(q.id)}|${k}">${'abcd'[k]}) ${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <div style="margin-top:18px"><button class="btn btn-primary" type="button" data-msubmit="1">${bn ? 'জমা দাও' : 'Submit'}</button></div></div>`;
+}
+function resultHTML(a, res){
+  const bn = bnOn();
+  if (resultVisible(a, true)) return `<div class="card lrow" style="display:block"><p class="lname">${bn ? 'আপনার নম্বর' : 'Your score'}: ${res.score} / ${res.total}</p><p class="hint">${bn ? 'জমা:' : 'Submitted:'} ${dtStr(Date.parse(res.at))}</p></div>`;
+  const msg = a.release === 'date' ? (bn ? `ফল ${dtStr(a.releaseAt)} তারিখে প্রকাশ হবে।` : `Results on ${dtStr(a.releaseAt)}.`)
+    : (bn ? 'ফল এখনো প্রকাশ হয়নি।' : 'Results not released yet.');
+  return `<div class="card lrow" style="display:block"><p class="lname">${bn ? 'উত্তর জমা হয়েছে' : 'Answers submitted'}</p><p class="hint">${msg}</p></div>`;
+}
+function cqBody(ls, a){
+  const bn = bnOn(), sub = SUBS[ls.id];
+  if (sub === undefined || sub === 'loading') return `<p class="hint">${bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>`;
+  if (sub){
+    const graded = sub.marks !== null && sub.marks !== undefined;
+    return `<div class="card lrow" style="display:block"><p class="lname">${bn ? 'আপনার জমা' : 'Your submission'}</p>
+      <p class="hint">${bn ? 'জমার সময়:' : 'Submitted:'} ${dtStr(Date.parse(sub.at))}</p>
+      ${resultVisible(a, graded)
+        ? `<p class="lname" style="margin-top:8px">${bn ? 'নম্বর' : 'Marks'}: ${sub.marks}</p>${sub.feedback ? `<p class="hint">${esc(sub.feedback)}</p>` : ''}`
+        : `<p class="hint" style="margin-top:8px">${graded ? (bn ? 'ফল এখনো প্রকাশ হয়নি।' : 'Results not released yet.') : (bn ? 'নম্বর এখনো দেওয়া হয়নি।' : 'Not marked yet.')}</p>`}</div>`;
+  }
+  return `<div class="card lrow" style="display:block">
+    <p class="lname">${esc(a.prompt || '')}</p>
+    <p class="hint" style="margin:8px 0 12px">${bn ? 'খাতায় উত্তর লিখে ছবি বা PDF বানান, তারপর Google Drive বা অন্য https লিংক নিচে দিন। একবার জমা দিলে আর বদলানো যাবে না।' : 'Write your answer on paper, make a PDF or photo, and paste a https link below. You can submit only once.'}</p>
+    <input id="cqLink" type="url" placeholder="https://..." style="width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--heading)">
+    <div style="margin-top:12px"><button class="btn btn-primary btn-mini" type="button" data-csubmit="${esc(ls.id)}">${bn ? 'উত্তর জমা দাও' : 'Submit answer'}</button></div></div>`;
+}
+async function loadAtt(lid){
+  if (!currentUser || ATT_RES[lid] !== undefined) return;
+  ATT_RES[lid] = 'loading';
+  try{ const s = await getDoc(doc(db, 'lessonAttempts', currentUser.uid + '_' + lid)); ATT_RES[lid] = s.exists() ? s.data() : null; }
+  catch(e){ ATT_RES[lid] = null; }
+  if (ASSESS_OPEN && ASSESS_OPEN.lid === lid) renderAssess();
+}
+async function loadSub(lid){
+  if (!currentUser || SUBS[lid] !== undefined) return;
+  SUBS[lid] = 'loading';
+  try{ const s = await getDoc(doc(db, 'submissions', currentUser.uid + '_' + lid)); SUBS[lid] = s.exists() ? s.data() : null; }
+  catch(e){ SUBS[lid] = null; }
+  if (ASSESS_OPEN && ASSESS_OPEN.lid === lid) renderAssess();
+}
+function startMcq(lid){
+  const {ls} = findLesson(ASSESS_OPEN.cp, lid); if (!ls || !ls.assess) return;
+  const qs = qsFor(ASSESS_OPEN.cp); if (!qs.length) return;
+  clearInterval(ATT_T);
+  ATT = {lessonId: lid, answers: {}, endAt: ls.assess.minutes ? Date.now() + ls.assess.minutes * 60000 : 0, done: false};
+  if (ATT.endAt) ATT_T = setInterval(tickAtt, 1000);
+  renderAssess(); tickAtt();
+}
+function tickAtt(){
+  if (!ATT || ATT.done || !ATT.endAt){ clearInterval(ATT_T); return; }
+  const left = ATT.endAt - Date.now();
+  if (left <= 0){ submitMcq(); return; }
+  const el = $('#attTimer');
+  if (el){
+    const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+    el.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+}
+function submitMcq(){
+  if (!ATT || ATT.done) return;
+  clearInterval(ATT_T);
+  const qs = qsFor(ASSESS_OPEN.cp);
+  const score = qs.filter(q => ATT.answers[q.id] === q.ans).length;
+  ATT.done = true;
+  const res = {uid: currentUser ? currentUser.uid : '', name: currentUser ? (currentUser.displayName || currentUser.email || '') : '',
+    lessonId: ATT.lessonId, score, total: qs.length, at: new Date().toISOString()};
+  ATT_RES[ATT.lessonId] = res;
+  if (currentUser) setDoc(doc(db, 'lessonAttempts', currentUser.uid + '_' + ATT.lessonId), res).catch(err => console.warn(err));
+  renderAssess();
+}
+async function submitCq(lid){
+  const bn = bnOn();
+  const link = ($('#cqLink') ? $('#cqLink').value : '').trim();
+  if (!/^https:\/\/\S+$/.test(link)){ toast(bn ? 'https দিয়ে শুরু হওয়া লিংক দিন।' : 'Enter an https link.'); return; }
+  if (!currentUser){ openAuth('in'); return; }
+  const {ls} = findLesson(ASSESS_OPEN.cp, lid);
+  const data = {uid: currentUser.uid, name: currentUser.displayName || currentUser.email || '', lessonId: lid,
+    lessonTitle: ls ? ls.title : '', link, at: new Date().toISOString(), marks: null, feedback: ''};
+  try{
+    await setDoc(doc(db, 'submissions', currentUser.uid + '_' + lid), data);
+    SUBS[lid] = data;
+    toast(bn ? 'উত্তর জমা হয়েছে।' : 'Submitted.');
+    renderAssess();
+  } catch(err){ toast((bn ? 'জমা হয়নি: ' : 'Not submitted: ') + (err.code || err.message)); }
+}
+async function renderGrade(){
+  const bn = bnOn(), body = $('#learnBody'), G = GRADE_OPEN;
+  body.className = 'lrows';
+  const {ls} = findLesson(G.cp, G.lid);
+  if (!ls || !ls.assess){ body.innerHTML = `<p class="empty">${T[S.lang].not_found}</p>`; return; }
+  const head = backBar(`${esc(ls.title)} · ${bn ? 'জমা ও ফল' : 'Submissions & results'}`, 'data-gback="1"')
+    .replace('</div>', `<button class="pbtn ${ls.assess.released ? '' : 'add'}" type="button" data-lact="les-release" data-id="${esc(ls.id)}">${ls.assess.released ? (bn ? 'ফল লুকাও' : 'Hide results') : (bn ? 'ফল প্রকাশ করো' : 'Publish results')}</button></div>`);
+  body.innerHTML = head + `<p class="hint">${bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>`;
+  try{
+    if (ls.assess.type === 'cq'){
+      const snap = await getDocs(query(collection(db, 'submissions'), where('lessonId', '==', ls.id)));
+      const rows = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      body.innerHTML = head + (rows.length ? rows.map(r => `<div class="card lrow" style="display:block">
+          <p class="lname">${esc(r.name || '—')}</p>
+          <p class="hint"><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${bn ? 'উত্তর দেখো (লিংক)' : 'Open answer (link)'}</a> · ${esc(dtStr(Date.parse(r.at)))}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <input type="number" min="0" value="${r.marks === null || r.marks === undefined ? '' : r.marks}" data-mark="${esc(r.id)}" placeholder="${bn ? 'নম্বর' : 'Marks'}" style="width:120px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading)">
+            <input type="text" value="${esc(r.feedback || '')}" data-fb="${esc(r.id)}" placeholder="${bn ? 'মন্তব্য (ঐচ্ছিক)' : 'Feedback (optional)'}" style="flex:1;min-width:160px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--heading)">
+            <button class="btn btn-mini btn-primary" type="button" data-gsave="${esc(r.id)}">${bn ? 'সেভ' : 'Save'}</button></div></div>`).join('')
+        : `<p class="empty">${bn ? 'এখনো কেউ জমা দেয়নি।' : 'No submissions yet.'}</p>`);
+    } else {
+      const snap = await getDocs(query(collection(db, 'lessonAttempts'), where('lessonId', '==', ls.id)));
+      const rows = snap.docs.map(d => d.data());
+      body.innerHTML = head + (rows.length ? rows.map(r => `<div class="card lrow"><span class="lname">${esc(r.name || '—')}</span><span class="hint">${r.score} / ${r.total} · ${esc(dtStr(Date.parse(r.at)))}</span></div>`).join('')
+        : `<p class="empty">${bn ? 'এখনো কেউ পরীক্ষা দেয়নি।' : 'No attempts yet.'}</p>`);
+    }
+  } catch(e){ body.innerHTML = head + `<p class="empty">${esc(e.code || e.message)}</p>`; }
+}
+async function saveMark(id){
+  const bn = bnOn();
+  const m = document.querySelector(`[data-mark="${id}"]`), f = document.querySelector(`[data-fb="${id}"]`);
+  if (!m || !f) return;
+  try{
+    await setDoc(doc(db, 'submissions', id), {marks: m.value === '' ? null : Number(m.value), feedback: f.value.trim()}, {merge: true});
+    toast(bn ? 'নম্বর সেভ হয়েছে।' : 'Saved.');
+  } catch(err){ toast((bn ? 'সেভ হয়নি: ' : 'Not saved: ') + (err.code || err.message)); }
+}
+async function runLessonAct(act, lid){
+  const bn = bnOn(), cp = LESSON.cp, ch = getChapter(cp);
+  if (!ch) return;
+  if (act === 'add-lesson' || !lid){ /* handled below */ }
+  ch.lessons = ch.lessons || [];
+  const ls = lid ? ch.lessons.find(x => x.id === lid) : null;
+  const norm = v => (v || '').trim();
+  let changed = false;
+  if (act === 'les-grade' && ls){ GRADE_OPEN = {cp, lid, path: location.hash}; renderGrade(); return; }
+  if (act === 'add-lesson'){
+    const title = norm(await askText(bn ? 'ক্লাসের নাম' : 'Lesson title', '')); if (!title) return;
+    const topics = await askText(bn ? 'টপিক (কী কী শেখানো হলো, কমা দিয়ে)' : 'Topics (comma separated)', ''); if (topics === null) return;
+    const url = await askText(bn ? 'ক্লাসের লিংক (PDF বা ভিডিও, https, ঐচ্ছিক)' : 'Lesson link (https, optional)', ''); if (url === null) return;
+    ch.lessons.push({id: 'l' + Date.now().toString(36), title, topics: norm(topics), url: norm(url), img: '', assess: null});
+    changed = true;
+  } else if (!ls) return;
+  else if (act === 'les-info'){
+    const title = norm(await askText(bn ? 'ক্লাসের নাম' : 'Lesson title', ls.title)); if (!title) return;
+    const topics = await askText(bn ? 'টপিক' : 'Topics', ls.topics || ''); if (topics === null) return;
+    const url = await askText(bn ? 'ক্লাসের লিংক (https)' : 'Lesson link (https)', ls.url || ''); if (url === null) return;
+    Object.assign(ls, {title, topics: norm(topics), url: norm(url)}); changed = true;
+  } else if (act === 'les-img'){
+    const v = await askText(bn ? 'ক্লাসের ছবির লিংক (https)' : 'Lesson picture link (https)', ls.img || '');
+    if (v !== null){ ls.img = norm(v); changed = true; }
+  } else if (act === 'les-assess'){
+    const typeIn = norm(await askText(bn ? 'ধরন: mcq (এমসিকিউ) বা cq (লিখিত)' : 'Type: mcq or cq', ls.assess ? ls.assess.type : 'mcq')).toLowerCase();
+    if (typeIn !== 'mcq' && typeIn !== 'cq'){ toast(bn ? 'mcq বা cq লিখুন।' : 'Type mcq or cq.'); return; }
+    const minIn = await askText(bn ? 'সময় (মিনিট; ০ লিখলে সময়সীমা নেই)' : 'Minutes (0 = no limit)', String(ls.assess ? (ls.assess.minutes || 0) : 0)); if (minIn === null) return;
+    const relIn = norm(await askText(bn ? 'ফল কখন: immediate (সাথে সাথে) / manual (আপনি প্রকাশ করবেন) / date (তারিখে)' : 'Results: immediate / manual / date', ls.assess ? ls.assess.release : 'immediate')).toLowerCase();
+    if (!['immediate', 'manual', 'date'].includes(relIn)){ toast(bn ? 'immediate, manual বা date লিখুন।' : 'Write immediate, manual or date.'); return; }
+    let releaseAt = 0;
+    if (relIn === 'date'){
+      const d = await askText(bn ? 'প্রকাশের তারিখ ও সময় (YYYY-MM-DD HH:MM)' : 'Release date (YYYY-MM-DD HH:MM)', ''); if (d === null) return;
+      releaseAt = parseDT(d);
+      if (!releaseAt){ toast(bn ? 'তারিখের ফরম্যাট: 2027-01-15 18:00' : 'Format: 2027-01-15 18:00'); return; }
+    }
+    let pr = ls.assess ? (ls.assess.prompt || '') : '';
+    if (typeIn === 'cq'){
+      const v = await askText(bn ? 'লিখিত পরীক্ষার প্রশ্ন / নির্দেশনা' : 'Written question / instructions', pr); if (v === null) return;
+      pr = norm(v);
+    }
+    ls.assess = {type: typeIn, minutes: Math.max(0, Number(minIn) || 0), release: relIn, releaseAt, prompt: pr, released: ls.assess ? !!ls.assess.released : false};
+    changed = true;
+  } else if (act === 'les-release'){
+    if (!ls.assess) return;
+    ls.assess.released = !ls.assess.released; changed = true;
+  } else if (act === 'les-del'){
+    const v = await askText(bn ? 'মুছতে DELETE লিখুন' : 'Type DELETE to remove', '');
+    if (v === 'DELETE'){ ch.lessons = ch.lessons.filter(x => x.id !== lid); changed = true; }
+  }
+  if (changed){ save(); renderLearn(); }
+}
+$('#learnBody').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  if (q('[data-lessons]') && CUR_PATH){
+    LESSON = {path: location.hash, cp: {course: CUR_PATH.course.id, sid: CUR_PATH.sid, subj: CUR_PATH.subj.id, paper: CUR_PATH.paper, chapter: q('[data-lessons]').dataset.lessons}};
+    renderLessons(); return;
+  }
+  if (q('[data-lback]')){ LESSON = null; renderLearn(); return; }
+  if (q('[data-lassess]') && LESSON){ ASSESS_OPEN = {cp: LESSON.cp, lid: q('[data-lassess]').dataset.lassess, path: location.hash}; renderAssess(); return; }
+  if (q('[data-aback]')){ ASSESS_OPEN = null; clearInterval(ATT_T); renderLearn(); return; }
+  if (q('[data-mstart]') && ASSESS_OPEN){ startMcq(ASSESS_OPEN.lid); return; }
+  if (q('[data-mans]') && ATT && !ATT.done){
+    const [qid, k] = q('[data-mans]').dataset.mans.split('|');
+    ATT.answers[qid] = Number(k); renderAssess(); return;
+  }
+  if (q('[data-msubmit]')){ submitMcq(); return; }
+  if (q('[data-csubmit]') && ASSESS_OPEN){ submitCq(q('[data-csubmit]').dataset.csubmit); return; }
+  if (q('[data-login]')){ openAuth('in'); return; }
+  if (q('[data-gback]')){ GRADE_OPEN = null; renderLearn(); return; }
+  if (q('[data-gsave]')){ saveMark(q('[data-gsave]').dataset.gsave); return; }
+  const la = q('[data-lact]');
+  if (la && LESSON){ runLessonAct(la.dataset.lact, la.dataset.id); return; }
 });
 
 /* ===== Toast & keys ===== */
