@@ -424,6 +424,14 @@ body.nav-on nav.top .wrap{padding-left:16px}
 <style>
 .pbtn.danger{color:var(--error);border-color:color-mix(in srgb,var(--error) 45%,transparent)}
 </style>
+<style>
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;margin-bottom:12px}
+.split-col{min-width:0}
+.split-h{font-weight:800;color:var(--heading);margin-bottom:8px;font-size:.95rem}
+.split-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--border);flex-wrap:wrap}
+.split-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:720px){.split{grid-template-columns:1fr;gap:14px;padding:14px}}
+</style>
 <style id="userCss"></style>
 </head>
 <body data-lang="bn">
@@ -621,7 +629,7 @@ body.nav-on nav.top .wrap{padding-left:16px}
     <details class="sec admin-box" id="qBox" hidden>
       <summary>প্রশ্ন ব্যাংক (MCQ) — আপলোড</summary>
       <div class="sec-b">
-        <span class="hint">প্রতি লাইনে একটি প্রশ্ন। ১২টি ঘর, | দিয়ে আলাদা:<br>কোর্স | বিভাগ | বিষয় | পত্র | অধ্যায় | প্রশ্ন | ক | খ | গ | ঘ | উত্তর (ক/খ/গ/ঘ) | ব্যাখ্যা<br>বিভাগ না থাকলে ফাঁকা রাখুন। পত্র না থাকলে 1।</span>
+        <span class="hint">প্রতি লাইনে একটি প্রশ্ন। ১২টি ঘর, | দিয়ে আলাদা:<br>কোর্স | বিভাগ | বিষয় | পত্র | অধ্যায় | প্রশ্ন | ক | খ | গ | ঘ | উত্তর (ক/খ/গ/ঘ) | ব্যাখ্যা | টপিক (ঐচ্ছিক)<br>টপিক লিখলে শুধু সেই টপিকের ক্লাসের কুইজে যাবে। বিভাগ না থাকলে ফাঁকা রাখুন। পত্র না থাকলে 1।</span>
         <textarea id="qIn" rows="8" placeholder="নবম শ্রেণি | বিজ্ঞান | পদার্থবিজ্ঞান | 1 | তড়িৎ | ... | ক | খ | গ | ঘ | খ | ব্যাখ্যা"></textarea>
         <button class="btn btn-mini btn-primary" id="qAdd" type="button">যাচাই করে যোগ করো</button>
         <div id="qReport" class="hint"></div>
@@ -1676,17 +1684,27 @@ function renderLearnCore(){
   body.innerHTML = chapters.length
     ? chapters.map(ch => {
         const qn = qbankFor({course: course.id, stream: sid, subject: subj.id, paper: paperIdx, chapter: ch.bn}).length;
-        return `
-        <div class="card lrow">
-          <span class="lname">${esc(ch[l] || ch.bn)}</span>
-          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            ${!openOK ? `<span class="hint">${tt2.locked}</span>` : ch.pdf
-              ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ch.pdf)}">${tt2.open}</a>`
-              : `<span class="hint">${tt2.pdf_missing}</span>`}
-            ${qn ? `<button class="btn btn-mini" type="button" data-practice="${esc(ch.bn)}">${tt2.practice} (${qn})</button>` : ''}
-            <button class="btn btn-mini" type="button" data-lessons="${esc(ch.bn)}">${esc(S.lang === 'bn' ? 'ক্লাস ও পরীক্ষা' : 'Lessons & tests')}</button>
-          </span>
-        </div>`;
+        const bnL = bnOn();
+        const lessonRows = (ch.lessons || []).length
+          ? (ch.lessons || []).map(x => `<div class="split-item"><span class="lname">${esc(x.title)}</span>
+              <span class="split-act">${x.url && openOK ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(x.url)}">${bnL ? 'ক্লাস দেখো' : 'Watch'}</a>` : ''}${x.assess && openOK ? `<button class="btn btn-mini btn-primary" type="button" data-lquiz="${esc(x.id)}" data-lch="${esc(ch.bn)}">${bnL ? 'কুইজ' : 'Quiz'}</button>` : ''}</span></div>`).join('')
+          : `<p class="hint">${bnL ? 'এই অধ্যায়ের ক্লাস এখনো যোগ হয়নি।' : 'No classes yet.'}</p>`;
+        return `<div class="card split">
+          <div class="split-col">
+            <p class="split-h">${bnL ? 'ক্লাস' : 'Classes'}</p>
+            ${lessonRows}
+            <button class="btn btn-mini" type="button" data-lessons="${esc(ch.bn)}" style="margin-top:10px">${bnL ? 'সব ক্লাস ও পরীক্ষা' : 'All classes & tests'}</button>
+          </div>
+          <div class="split-col">
+            <p class="split-h">PDF</p>
+            <p class="lname">${esc(ch[l] || ch.bn)}</p>
+            <div class="split-act" style="margin-top:8px">
+              ${!openOK ? `<span class="hint">${tt2.locked}</span>` : ch.pdf
+                ? `<a class="btn btn-mini" target="_blank" rel="noopener noreferrer" href="${esc(ch.pdf)}">${tt2.open}</a>`
+                : `<span class="hint">${tt2.pdf_missing}</span>`}
+              ${qn ? `<button class="btn btn-mini" type="button" data-practice="${esc(ch.bn)}">${tt2.practice} (${qn})</button>` : ''}
+            </div>
+          </div></div>`;
       }).join('')
     : `<p class="empty">${tt2.no_chapters}</p>`;
 }
@@ -2524,7 +2542,7 @@ function qImport(){
   lines.forEach((ln, i) => {
     const n = i + 1, f = ln.split('|').map(x => x.trim());
     if (f.length < 12){ errs.push(`লাইন ${n}: ১২টি ঘর লাগবে (পেয়েছি ${f.length})`); return; }
-    const [cc, ss, sb, pp, chn, qq, oa, ob, oc, od, an, ex] = f;
+    const [cc, ss, sb, pp, chn, qq, oa, ob, oc, od, an, ex, tp] = f;
     const course = matchBy(S.courses, cc, ['id', 'bn', 'en', 'code']);
     if (!course){ errs.push(`লাইন ${n}: কোর্স "${cc}" পাওয়া যায়নি`); return; }
     let sid = '-', stream = null;
@@ -2543,7 +2561,7 @@ function qImport(){
     const ans = map[(an || '').toLowerCase()];
     if (ans === undefined){ errs.push(`লাইন ${n}: উত্তর ক/খ/গ/ঘ বা a/b/c/d লিখুন`); return; }
     add.push({id: 'q' + Date.now().toString(36) + i, course: course.id, stream: sid, subject: sub.id,
-      paper, chapter: chn, q: qq, opts, ans, exp: ex || ''});
+      paper, chapter: chn, q: qq, opts, ans, exp: ex || '', topic: tp || ''});
   });
   if (errs.length){ rep.innerHTML = '<span style="color:#DC2626">' + errs.slice(0, 6).map(esc).join('<br>') + '</span>'; return; }
   S.qbank = (S.qbank || []).concat(add);
@@ -2649,8 +2667,8 @@ function renderEditSheet(){
       + addRow([pb('add-paper', bn ? '+ পত্র যোগ' : '+ Paper', undefined, 'add')]);
   } else if (LP.level === 'chapters' && LP.subj){
     title = bn ? 'অধ্যায় এডিট' : 'Edit chapters';
-    html = (LP.subj.chapters || []).filter(ch => (Number(ch.paper) || 0) === LP.paper).map(ch => row(ch.bn, [
-      pb('ren-chapter', bn ? 'নাম বদলাও' : 'Rename', ch.id), pb('pdf-chapter', 'PDF', ch.id), pb('del-chapter', bn ? 'মুছো' : 'Delete', ch.id, 'danger')])).join('')
+    html = (LP.subj.chapters || []).filter(ch => (Number(ch.paper) || 0) === LP.paper).map(ch => row(ch.bn + '  ·  ' + ((ch.lessons || []).length) + (bn ? ' টি ক্লাস' : ' classes'), [
+      pb('open-lessons', bn ? 'ক্লাস ও কুইজ' : 'Classes & quizzes', ch.id), pb('ren-chapter', bn ? 'নাম বদলাও' : 'Rename', ch.id), pb('pdf-chapter', 'PDF', ch.id), pb('del-chapter', bn ? 'মুছো' : 'Delete', ch.id, 'danger')])).join('')
       + addRow([pb('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF', undefined, 'add')]);
   } else {
     title = bn ? 'এডিট' : 'Edit';
@@ -2844,6 +2862,12 @@ async function runAdminAct(act, id){
     const v = await askText(bn ? 'PDF লিংক (https)' : 'PDF link (https)', ch.pdf || ''); if (v === null) return;
     ch.pdf = norm(v); changed = true;
   }
+  if (act === 'open-lessons' && real){
+    const ch = (real.chapters || []).find(x => x.id === id); if (!ch) return;
+    LESSON = {path: location.hash, cp: {course: c.id, sid: LP.stream ? LP.stream.id : '-', subj: real.id, paper: LP.paper, chapter: ch.bn}};
+    $('#editSheet').classList.remove('open');
+    renderLearn(); return;
+  }
   if (act === 'del-chapter' && real){
     if (!(await sureDelete())) return;
     real.chapters = (real.chapters || []).filter(x => x.id !== id); changed = true;
@@ -2873,6 +2897,13 @@ function findLesson(cp, lid){
   return {ch, ls: ch && lid ? ((ch.lessons || []).find(x => x.id === lid) || null) : null};
 }
 function qsFor(cp){ return qbankFor({course: cp.course, stream: cp.sid, subject: cp.subj, paper: cp.paper, chapter: cp.chapter}); }
+/* A class's quiz: questions whose topic is one of the class topics; untagged questions are always included */
+function qsForLesson(cp, ls){
+  const base = qsFor(cp);
+  const topics = String((ls && ls.topics) || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!topics.length) return base;
+  return base.filter(q => !q.topic || topics.includes(q.topic));
+}
 function dtStr(ms){ return ms ? new Date(ms).toLocaleString(bnOn() ? 'bn-BD' : 'en-GB', {dateStyle: 'medium', timeStyle: 'short'}) : ''; }
 function parseDT(s){
   const m = String(s || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?$/);
@@ -2940,7 +2971,7 @@ function renderAssess(){
   if (a.type === 'cq') loadSub(ls.id); else loadAtt(ls.id);
 }
 function mcqBody(ls, a){
-  const bn = bnOn(), qs = qsFor(ASSESS_OPEN.cp), res = ATT_RES[ls.id];
+  const bn = bnOn(), qs = qsForLesson(ASSESS_OPEN.cp, ls), res = ATT_RES[ls.id];
   if (res === undefined || res === 'loading') return `<p class="hint">${bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>`;
   if (res) return resultHTML(a, res);
   if (!qs.length) return `<p class="empty">${bn ? 'এই পরীক্ষার প্রশ্ন এখনো যোগ হয়নি।' : 'No questions yet.'}</p>`;
@@ -2996,7 +3027,7 @@ async function loadSub(lid){
 }
 function startMcq(lid){
   const {ls} = findLesson(ASSESS_OPEN.cp, lid); if (!ls || !ls.assess) return;
-  const qs = qsFor(ASSESS_OPEN.cp); if (!qs.length) return;
+  const qs = qsForLesson(ASSESS_OPEN.cp, ls); if (!qs.length) return;
   clearInterval(ATT_T);
   ATT = {lessonId: lid, answers: {}, endAt: ls.assess.minutes ? Date.now() + ls.assess.minutes * 60000 : 0, done: false};
   if (ATT.endAt) ATT_T = setInterval(tickAtt, 1000);
@@ -3015,7 +3046,8 @@ function tickAtt(){
 function submitMcq(){
   if (!ATT || ATT.done) return;
   clearInterval(ATT_T);
-  const qs = qsFor(ASSESS_OPEN.cp);
+  const {ls: lsNow} = findLesson(ASSESS_OPEN.cp, ATT.lessonId);
+  const qs = qsForLesson(ASSESS_OPEN.cp, lsNow);
   const score = qs.filter(q => ATT.answers[q.id] === q.ans).length;
   ATT.done = true;
   const res = {uid: currentUser ? currentUser.uid : '', name: currentUser ? (currentUser.displayName || currentUser.email || '') : '',
@@ -3135,6 +3167,12 @@ $('#learnBody').addEventListener('click', e => {
     renderLessons(); return;
   }
   if (q('[data-lback]')){ LESSON = null; renderLearn(); return; }
+  if (q('[data-lquiz]') && CUR_PATH){
+    const lid = q('[data-lquiz]').dataset.lquiz;
+    LESSON = {path: location.hash, cp: {course: CUR_PATH.course.id, sid: CUR_PATH.sid, subj: CUR_PATH.subj.id, paper: CUR_PATH.paper, chapter: q('[data-lquiz]').dataset.lch}};
+    ASSESS_OPEN = {cp: LESSON.cp, lid, path: location.hash};
+    renderAssess(); return;
+  }
   if (q('[data-lassess]') && LESSON){ ASSESS_OPEN = {cp: LESSON.cp, lid: q('[data-lassess]').dataset.lassess, path: location.hash}; renderAssess(); return; }
   if (q('[data-aback]')){ ASSESS_OPEN = null; clearInterval(ATT_T); renderLearn(); return; }
   if (q('[data-mstart]') && ASSESS_OPEN){ startMcq(ASSESS_OPEN.lid); return; }
