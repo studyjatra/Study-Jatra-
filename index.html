@@ -775,7 +775,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== Firebase ===== */
 const firebaseConfig = {
@@ -883,6 +883,7 @@ function loadLocal(){
 let S = loadLocal();
 let isAdmin = false, editMode = false, currentUser = null, viewMode = 'site';
 let lastRemote = null, saveTimer = null, unsubEnroll = null;
+let MY_IDS = new Set();
 let cur = null, editing = null, editingIsNew = false, authTab = 'in';
 let introDone = null, emptyTries = 0, wasReady = false;
 
@@ -973,10 +974,10 @@ const T = {
        show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
        sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
        qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
-       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।',
+       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
        learn_back:'← ফিরে যাও', learn_enroll_s:'ভর্তি হও', choose_stream:'বিভাগ নির্বাচন করো', choose_subject:'বিষয় নির্বাচন করো', choose_paper:'পত্র নির্বাচন করো', step_course:'কোর্স', step_stream:'বিভাগ', step_subject:'বিষয়', step_paper:'পত্র', step_chapter:'অধ্যায়',
        no_subjects:'এই অংশে বিষয় এখনো যোগ হয়নি। শীঘ্রই আসছে।', no_chapters:'এই পত্রে অধ্যায় এখনো যোগ হয়নি।', pdf_missing:'PDF এখনো যুক্ত হয়নি', open:'খুলুন', not_found:'পাতাটি পাওয়া যায়নি।',
-       tree_label:'বিভাগ, বিষয় ও অধ্যায়', tree_hint:'নিয়ম:\n• [বিভাগ] নাম — বিভাগ শুরু। বিভাগ না থাকলে সরাসরি বিষয় লিখুন।\n• বিষয় লাইন: বিষয়ের নাম | ১ম পত্র; ২য় পত্র (পত্র না থাকলে শুধু নাম)।\n• অধ্যায় লাইন: বিষয়ের নিচে দুই স্পেস দিয়ে লিখুন:  পত্র নম্বর | অধ্যায়ের নাম | PDF লিংক\n  (পত্র না থাকলে পত্র নম্বর 1 লিখুন)।', tree_err:'লাইন', saved_tree:'' },
+       tree_label:'বিভাগ, বিষয় ও অধ্যায়', tree_hint:'নিয়ম:\n• ঐচ্ছিক (গ্রুপ) বিষয়ের নামের আগে > লিখুন; শিক্ষার্থী নিজে বেছে নেবে।\n• [বিভাগ] নাম — বিভাগ শুরু। বিভাগ না থাকলে সরাসরি বিষয় লিখুন।\n• বিষয় লাইন: বিষয়ের নাম | ১ম পত্র; ২য় পত্র (পত্র না থাকলে শুধু নাম)।\n• অধ্যায় লাইন: বিষয়ের নিচে দুই স্পেস দিয়ে লিখুন:  পত্র নম্বর | অধ্যায়ের নাম | PDF লিংক\n  (পত্র না থাকলে পত্র নম্বর 1 লিখুন)।', tree_err:'লাইন', saved_tree:'' },
   en:{ nav_courses:'Courses', nav_features:'Features', nav_about:'About', login:'Log in', hero_title:'Study with clarity, grow with every step', hero_sub:'Learn • Practice • Improve • Succeed', search_ph:'Search courses…',
        courses_h:'Our Courses', courses_p:'Pick the subject you want to move forward in', features_h:'Why Study Jatra?',
        f1_h:'Structured lessons', f1_p:'A clear learning path, organised by subject and chapter.', f2_h:'Practice', f2_p:'Test yourself with questions and build confidence.', f3_h:'Progress', f3_p:'See where you are weak and plan the next step.',
@@ -1002,10 +1003,10 @@ const T = {
        show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
        sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
        qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
-       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.',
+       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
        learn_back:'← Back', learn_enroll_s:'Enrol', choose_stream:'Choose your group', choose_subject:'Choose a subject', choose_paper:'Choose a paper', step_course:'Course', step_stream:'Group', step_subject:'Subject', step_paper:'Paper', step_chapter:'Chapter',
        no_subjects:'No subjects have been added here yet. Coming soon.', no_chapters:'No chapters have been added for this paper yet.', pdf_missing:'PDF not added yet', open:'Open', not_found:'Page not found.',
-       tree_label:'Groups, subjects & chapters', tree_hint:'Rules:\n• [বিভাগ] Name — starts a group. If there are no groups, write subjects directly.\n• Subject line: Subject name | 1st Paper; 2nd Paper (just the name if no papers).\n• Chapter line: under a subject, indented with two spaces: paper number | chapter name | PDF link\n  (write 1 as the paper number if there are no papers).', tree_err:'Line', saved_tree:'' }
+       tree_label:'Groups, subjects & chapters', tree_hint:'Rules:\n• Put > before an optional (group) subject; students choose it themselves.\n• [বিভাগ] Name — starts a group. If there are no groups, write subjects directly.\n• Subject line: Subject name | 1st Paper; 2nd Paper (just the name if no papers).\n• Chapter line: under a subject, indented with two spaces: paper number | chapter name | PDF link\n  (write 1 as the paper number if there are no papers).', tree_err:'Line', saved_tree:'' }
 };
 const L = () => T[S.lang];
 const TX = k => (S.texts[S.lang] && S.texts[S.lang][k] != null) ? S.texts[S.lang][k] : (T[S.lang][k] ?? '');
@@ -1401,6 +1402,7 @@ function renderLearn(){
     body.innerHTML = subjects.length
       ? subjects.map(s => {
           const base = [...p.slice(0, idx)];
+          if (s.group) return groupCard(course, stream, s, base, tt2);
           return lcard(s.soon ? '' : learnHref([...base, s.id]), s.color || color, s[l] || s.bn, s.papers && s.papers.length ? s.papers.length + ' ' + (l === 'bn' ? 'টি পত্র' : 'papers') : '', !!s.soon);
         }).join('')
       : `<p class="empty">${tt2.no_subjects}</p>`;
@@ -1438,6 +1440,20 @@ function renderLearn(){
             : `<span class="hint">${tt2.pdf_missing}</span>`}
         </div>`).join('')
     : `<p class="empty">${tt2.no_chapters}</p>`;
+}
+function groupCard(course, stream, s, base, tt2){
+  const l = S.lang, col = s.color || course.c || '#2347E6';
+  const key = [course.id, stream ? stream.id : '-', s.id].join('~');
+  const picked = MY_IDS.has(key);
+  const name = s[l] || s.bn;
+  return `<div class="card lcard" style="--c:${esc(col)}">
+    <span class="badge" style="--c:${esc(col)}">${esc(String(name).charAt(0))}</span>
+    <h3>${esc(name)}</h3>
+    <p>${picked ? tt2.picked : tt2.optional}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn btn-mini${picked ? ' btn-primary' : ''}" type="button" data-pick="${esc(key)}">${picked ? tt2.unpick : tt2.pick}</button>
+      <a class="btn btn-mini" href="${esc(learnHref([...base, s.id]))}">${tt2.open_subject}</a>
+    </div></div>`;
 }
 function journey(items){
   const last = items.length - 1;
@@ -1566,6 +1582,25 @@ grid.addEventListener('pointerdown', e => { const r = e.target.closest('.row-scr
 grid.addEventListener('pointerup', () => $$('.row-scroll').forEach(r => delete r.dataset.paused));
 
 /* learning view buttons */
+$('#learnBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  const tt2 = T[S.lang];
+  if (!currentUser){ openAuth('in'); return; }
+  const [cid, sid, subid] = b.dataset.pick.split('~');
+  const course = S.courses.find(c => c.id === cid); if (!course) return;
+  const stream = sid && sid !== '-' ? (course.streams || []).find(s => s.id === sid) : null;
+  const subj = subjectsOf(course, stream).find(s => s.id === subid); if (!subj) return;
+  const ref = doc(db, 'users', currentUser.uid, 'enrollments', b.dataset.pick);
+  try{
+    if (MY_IDS.has(b.dataset.pick)){ await deleteDoc(ref); toast(tt2.unpicked_toast); }
+    else {
+      await setDoc(ref, {kind:'subject', courseId: cid, code: course.code, name: subj.en, nameBn: subj.bn,
+        courseName: course.en, courseNameBn: course.bn, color: subj.color || course.c,
+        at: new Date().toISOString(), status: 'active'});
+      toast(tt2.picked_toast);
+    }
+  } catch(err){ console.warn(err); toast(tt2.enroll_fail); }
+});
 $('#learnBack').addEventListener('click', () => {
   const p = learnParts() || [];
   location.hash = p.length > 1 ? learnHref(p.slice(0, -1)) : '#courses';
@@ -1632,16 +1667,20 @@ function renderStudentHead(u){
 }
 function watchEnrollments(u){
   if (unsubEnroll){ unsubEnroll(); unsubEnroll = null; }
-  if (!u || isAdmin){ renderMy([]); return; }
+  if (!u || isAdmin){ MY_IDS = new Set(); renderMy([]); return; }
   unsubEnroll = onSnapshot(collection(db, 'users', u.uid, 'enrollments'),
-    snap => renderMy(snap.docs.map(d => d.data())),
+    snap => {
+      MY_IDS = new Set(snap.docs.map(d => d.id));
+      renderMy(snap.docs.map(d => d.data()));
+      if (learnParts()) renderLearn();
+    },
     err => { console.warn('enrollments:', err.message); renderMy([]); });
 }
 function renderMy(list){
   const l = S.lang, tt2 = T[l];
   $('#svCourses').textContent = list.length;
   $('#myCourses').innerHTML = list.length
-    ? list.map(c => `<div class="card my-card" style="--c:${esc(c.color || '#2347E6')}"><span class="badge">${esc(c.code || '')}</span><h3>${esc(l === 'bn' ? (c.nameBn || c.name) : (c.name || c.nameBn))}</h3><p>${tt2.enrolled_on} ${esc((c.at || '').slice(0, 10))}</p></div>`).join('')
+    ? list.map(c => `<div class="card my-card" style="--c:${esc(c.color || '#2347E6')}"><span class="badge">${esc(c.code || '')}</span><h3>${esc(l === 'bn' ? (c.nameBn || c.name) : (c.name || c.nameBn))}</h3><p>${c.courseName ? esc(l === 'bn' ? (c.courseNameBn || c.courseName) : c.courseName) + ' · ' : ''}${tt2.enrolled_on} ${esc((c.at || '').slice(0, 10))}</p></div>`).join('')
     : `<div class="card empty-card"><p>${tt2.empty_courses}</p><button class="btn btn-primary btn-mini" type="button" data-go="courses">${tt2.browse}</button></div>`;
 }
 async function ensureUserDoc(u){
@@ -1774,7 +1813,7 @@ async function enrollCurrent(){
 function treeToText(c){
   const out = [];
   const emit = list => (list || []).forEach(s => {
-    out.push(s.bn + (s.papers && s.papers.length ? ' | ' + s.papers.join('; ') : ''));
+    out.push((s.group ? '> ' : '') + s.bn + (s.papers && s.papers.length ? ' | ' + s.papers.join('; ') : ''));
     (s.chapters || []).forEach(ch => out.push('  ' + ((Number(ch.paper) || 0) + 1) + ' | ' + ch.bn + ' | ' + (ch.pdf || '')));
   });
   if (c.streams && c.streams.length) c.streams.forEach(st => { out.push('[বিভাগ] ' + st.bn); emit(st.subjects); });
@@ -1806,9 +1845,11 @@ function textToTree(txt){
       sub.chapters.push({id: sub.id + '|' + paper + '|' + cells[1], bn: cells[1], en: cells[1], pdf: cells[2] || '', paper});
       return;
     }
-    if (!cells[0]){ errors.push(`${T[S.lang].tree_err} ${ln}: বিষয়ের নাম নেই`); return; }
+    const grp = /^>/.test(cells[0]);
+    const name = cells[0].replace(/^>\s*/, '');
+    if (!name){ errors.push(`${T[S.lang].tree_err} ${ln}: বিষয়ের নাম নেই`); return; }
     const papers = (cells[1] || '').split(/[;,]/).map(x => x.trim()).filter(Boolean);
-    sub = {id: cells[0], bn: cells[0], en: cells[0], color: SUBJ_COLORS[n++ % SUBJ_COLORS.length], papers, chapters: []};
+    sub = {id: name, bn: name, en: name, group: grp, color: SUBJ_COLORS[n++ % SUBJ_COLORS.length], papers, chapters: []};
     (st ? st.subjects : top).push(sub);
   });
   return {streams, subjects: top, errors};
