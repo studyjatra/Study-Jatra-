@@ -141,13 +141,10 @@ html[data-sky="light"] .tagline,html[data-sky="light"] .sec-h p{color:#334155}
 html[data-sky="dark"] h1,html[data-sky="dark"] .sec-h h2{color:#F8FAFC;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 html[data-sky="dark"] .tagline{color:#E2E8F0;text-shadow:0 2px 12px rgba(0,0,0,.4)}
 html[data-sky="dark"] .sec-h p{color:#CBD5E1;text-shadow:0 2px 10px rgba(0,0,0,.4)}
-/* admin bar sits under the top bar so it never overlaps bottom controls */
-#adminBar{top:74px;bottom:auto}
 /* intro shows only when the real video file is available */
 #intro:not(.use-video) .scene{display:none}
 #intro:not(.use-video) .intro-logo{display:none}
 body.admin-edit [data-edit],body.admin-edit [data-clsedit]{outline:1px dashed var(--primary);outline-offset:6px;border-radius:8px;cursor:text}
-#adminBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;padding:8px;border-radius:999px;background:var(--sheet);border:1px solid var(--border);box-shadow:var(--shadow);max-width:96vw;flex-wrap:wrap;justify-content:center}
 #saveStatus{font-size:.78rem;font-weight:600;color:var(--body);padding:0 8px}
 .sim{position:fixed;left:14px;bottom:14px;z-index:90}
 .sim-panel{position:absolute;left:0;bottom:50px;background:var(--sheet);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow);width:250px}
@@ -391,6 +388,8 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 .sheet{max-height:88vh;overflow-y:auto;border-radius:24px}
 .panel:not(.open){visibility:hidden;pointer-events:none}
 #flash:not([hidden]){display:grid}
+.admin-box{display:grid;gap:10px;padding:14px;border-radius:18px}
+.admin-box .actions{grid-template-columns:1fr 1fr 1fr}
 </style>
 <style id="userCss"></style>
 </head>
@@ -506,12 +505,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
   </div>
 </div>
 
-<div id="adminBar" hidden>
-  <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
-  <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
-  <button class="btn btn-mini" id="adminLogout" type="button" data-k="logout">লগআউট</button>
-  <span id="saveStatus"></span>
-</div>
+
 
 <button class="btn btn-primary admin-only" id="gearBtn" type="button" aria-controls="panel" aria-expanded="false" data-k="settings">সেটিংস</button>
 
@@ -523,6 +517,15 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
     </button>
   </div>
   <div class="p-body">
+    <div id="adminBar" class="sec admin-box" hidden>
+      <span class="lbl" data-k="g_admin">অ্যাডমিন</span>
+      <div class="actions">
+        <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
+        <button class="btn btn-mini" id="addClassBtn" type="button">+ শ্রেণী</button>
+        <button class="btn btn-mini danger" id="adminLogout" type="button" data-k="logout">লগআউট</button>
+      </div>
+      <span id="saveStatus" class="hint"></span>
+    </div>
     <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে।</div>
 
     <details class="sec" open>
@@ -957,7 +960,7 @@ const T = {
        g_colors:'রং ও আকার', set_primary:'প্রাথমিক রং', set_secondary:'দ্বিতীয় রং', set_accent:'অ্যাকসেন্ট', set_radius:'কোণের গোলাকৃতি', set_card:'কার্ডের ধরন', cd_glass:'কাচ', cd_solid:'সলিড', cd_flat:'ফ্ল্যাট', set_density:'ঘনত্ব', dn_comfy:'আরামদায়ক', dn_compact:'ঘন', set_tilt:'3D টিল্ট', set_pill:'আবহাওয়ার ব্যাজ দেখাও',
        g_type:'ফন্ট ও অ্যানিমেশন', set_bnfont:'বাংলা ফন্ট', set_enfont:'English ফন্ট', set_fscale:'লেখার আকার', set_motion:'কম অ্যানিমেশন',
        g_layout:'লেআউট', set_auto:'কোর্স নিজে থেকে সরবে', sec_hero:'হিরো', sec_courses:'কোর্স', sec_features:'সুবিধা', sec_footer:'ফুটার',
-       g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে ব্যাকআপ হবে।', export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
+       g_admin:'অ্যাডমিন', g_css:'কাস্টম CSS', g_data:'ডেটা ও রিসেট', export_hint:'এই JSON কপি করে রাখলে ব্যাকআপ হবে।', export:'এক্সপোর্ট', import:'ইমপোর্ট', reset:'রিসেট', import_bad:'JSON ঠিক নেই', imported:'সেটিংস ইমপোর্ট হয়েছে',
        reset_q:'সব সেটিংস ও কোর্স ডিফল্টে ফিরে যাবে। নিশ্চিত?', reset_ok:'সব রিসেট হয়েছে', add_course:'+ নতুন কোর্স', add:'যোগ', del:'মুছো', vis:'দেখাও', hidden:'লুকানো', new_class:'নতুন শ্রেণী',
        confirm_del_class:'এই শ্রেণী ও এর সব কোর্স মুছবে। নিশ্চিত?', confirm_del_course:'এই কোর্স মুছবে। নিশ্চিত?',
        skip:'বাদ দাও', intro_tag:'আজ থেকে শেখার যাত্রা শুরু', flash_msg:'স্বাগতম', loc_title:'আপনার এলাকার আবহাওয়া দেখুন', loc_yes:'অনুমতি দিন', loc_no:'ঢাকার আবহাওয়া দেখি',
@@ -986,7 +989,7 @@ const T = {
        g_colors:'Colours & shape', set_primary:'Primary colour', set_secondary:'Secondary colour', set_accent:'Accent', set_radius:'Corner radius', set_card:'Card style', cd_glass:'Glass', cd_solid:'Solid', cd_flat:'Flat', set_density:'Density', dn_comfy:'Comfortable', dn_compact:'Compact', set_tilt:'3D tilt', set_pill:'Show weather badge',
        g_type:'Fonts & motion', set_bnfont:'Bangla font', set_enfont:'English font', set_fscale:'Text size', set_motion:'Reduce motion',
        g_layout:'Layout', set_auto:'Auto-slide courses', sec_hero:'Hero', sec_courses:'Courses', sec_features:'Features', sec_footer:'Footer',
-       g_css:'Custom CSS', g_data:'Data & reset', export_hint:'Copy this JSON to keep a backup.', export:'Export', import:'Import', reset:'Reset', import_bad:'Invalid JSON', imported:'Settings imported',
+       g_admin:'Admin', g_css:'Custom CSS', g_data:'Data & reset', export_hint:'Copy this JSON to keep a backup.', export:'Export', import:'Import', reset:'Reset', import_bad:'Invalid JSON', imported:'Settings imported',
        reset_q:'All settings and courses will return to default. Continue?', reset_ok:'Everything has been reset', add_course:'+ New course', add:'Add', del:'Delete', vis:'Show', hidden:'Hidden', new_class:'New class',
        confirm_del_class:'This class and all its courses will be deleted. Continue?', confirm_del_course:'This course will be deleted. Continue?',
        skip:'Skip', intro_tag:'Your learning journey starts today', flash_msg:'Welcome', loc_title:'See your local weather', loc_yes:'Allow', loc_no:'Show Dhaka',
