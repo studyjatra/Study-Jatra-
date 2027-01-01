@@ -1633,7 +1633,7 @@ $('#learnBody').addEventListener('click', async e => {
         at: new Date().toISOString(), status: 'active'});
       toast(tt2.picked_toast);
     }
-  } catch(err){ console.warn(err); toast(tt2.enroll_fail); }
+  } catch(err){ console.warn(err); toast(enrollErr(err)); }
 });
 $('#learnBack').addEventListener('click', () => {
   const p = learnParts() || [];
@@ -1866,7 +1866,7 @@ async function enrollCurrent(){
       streamName: CUR_STREAM ? CUR_STREAM.en : '', streamNameBn: CUR_STREAM ? CUR_STREAM.bn : '',
       color: cur.c, at: new Date().toISOString(), status: 'active'});
     toast(t.enrolled_toast);
-  } catch(err){ console.warn(err); toast(t.enroll_fail); }
+  } catch(err){ console.warn(err); toast(enrollErr(err)); }
 }
 
 /* ===== Course editor (admin) ===== */
@@ -2030,6 +2030,13 @@ function askLocation(u){
 }
 
 /* ===== Enrolment rules, ledger (balance) and student account (admin) ===== */
+function enrollErr(err){
+  const tt2 = T[S.lang];
+  if (err && err.code === 'permission-denied') return S.lang === 'bn'
+    ? 'ইনরোল সংরক্ষণ হয়নি: Firebase Rules এখনো বসানো হয়নি (অ্যাডমিনকে জানান)।'
+    : 'Not saved: Firebase Rules are not set yet (tell the admin).';
+  return tt2.enroll_fail + (err && err.code ? ' [' + err.code + ']' : '');
+}
 const LEDGER_TYPES = {charge:'বিক্রি (চার্জ)', discount:'ডিসকাউন্ট', payment:'জমা'};
 const ledgerEffect = e => (e.type === 'payment' || e.type === 'discount') ? -(Number(e.amount) || 0) : (Number(e.amount) || 0);
 function balanceText(v){
