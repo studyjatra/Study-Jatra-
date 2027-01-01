@@ -407,6 +407,14 @@ body.nav-on nav.top .wrap{padding-left:16px}
   .sidenav button{font-size:.62rem}
 }
 </style>
+<style>
+#learnAdmin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px 14px;border-radius:16px}
+.cstat{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--border);color:var(--heading);z-index:2}
+.cstat.open{background:var(--success-bg);color:var(--success)}
+.cstat.soon{background:var(--warning-bg);color:var(--warning)}
+.cstat.closed{background:var(--error-bg);color:var(--error)}
+.cdemo{position:absolute;bottom:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--primary);color:#fff;z-index:2}
+</style>
 <style id="userCss"></style>
 </head>
 <body data-lang="bn">
@@ -465,6 +473,16 @@ body.nav-on nav.top .wrap{padding-left:16px}
     </div>
   </section>
 
+  <section id="rules" class="wrap" data-sec="guide" style="padding-bottom:8px">
+    <div class="card" style="margin-bottom:8px">
+      <h3 data-k="rules_h">নিয়মগুলো</h3>
+      <p data-k="rules_1">১. শ্রেণি একবার বেছে নিতে হয়। পরে বদলাতে অ্যাডমিনের সাথে যোগাযোগ করতে হবে।</p>
+      <p data-k="rules_2">২. বিভাগ (বিজ্ঞান, মানবিক, ব্যবসায় শিক্ষা) বেছে "ইনরোল করো" চাপলে বাধ্যতামূলক বিষয় খুলবে।</p>
+      <p data-k="rules_3">৩. ঐচ্ছিক বিষয় নিজে যোগ করা যায়। অতিরিক্ত কোর্স (যেমন IELTS, Spoken English) যত খুশি নেওয়া যায়।</p>
+      <p data-k="rules_4">৪. "ডেমো" লেখা কোর্স সবাই বিনামূল্যে দেখতে পারে। "শীঘ্রই" মানে কনটেন্ট এখনো যোগ হয়নি।</p>
+    </div>
+  </section>
+
   <section id="courses" class="wrap" data-sec="courses">
     <div class="sec-h">
       <h2 data-k="courses_h" data-edit="courses_h">আমাদের কোর্স</h2>
@@ -494,6 +512,7 @@ body.nav-on nav.top .wrap{padding-left:16px}
     <div id="learnJourney"></div>
     <h2 class="learn-title" id="learnTitle"></h2>
     <p class="muted" id="learnDesc" style="margin:-8px 0 18px"></p>
+    <div id="learnAdmin" class="admin-box" hidden></div>
     <div id="learnBody" class="my-grid"></div>
   </div>
 </section>
@@ -735,6 +754,8 @@ body.nav-on nav.top .wrap{padding-left:16px}
       </div>
       <label><span>বর্ণনা (বাংলা)</span><textarea id="cDbn" rows="2"></textarea></label>
       <label><span>Description (English)</span><textarea id="cDen" rows="2"></textarea></label>
+      <label><span>কোর্সের ছবির লিংক (https)</span><input type="text" id="cImg"></label>
+      <label class="line"><span>ডেমো কোর্স (সবাই দেখতে পারবে)</span><span class="switch"><input type="checkbox" id="cDemo"><i></i></span></label>
       <label><span>কোর্সের দাম (৳, ০ = ফ্রি)</span><input type="number" id="cPrice" min="0"></label>
       <label><span data-k="tree_label">বিভাগ, বিষয় ও অধ্যায়</span>
         <textarea id="cTree" rows="10" placeholder="[বিভাগ] বিজ্ঞান&#10;বাংলা | ১ম পত্র; ২য় পত্র&#10;  1 | গদ্য সংকলন | https://...&#10;গণিত&#10;[বিভাগ] মানবিক&#10;ইতিহাস"></textarea>
@@ -1080,7 +1101,7 @@ const T = {
        show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
        sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
        qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
-       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', sn_home:'হোম', sn_courses:'কোর্স', sn_me:'আমার পেজ', sn_settings:'সেটিংস', sn_hide:'লুকাও', sn_show:'মেনু', sec_guide:'কীভাবে শুরু', guide_h:'কীভাবে শুরু করবে', g1_h:'শ্রেণি বাছুন', g1_p:'তোমার শ্রেণির কোর্স কার্ডে ক্লিক করো।', g2_h:'বিভাগ ও ইনরোল', g2_p:'বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা বেছে “ইনরোল করো” চাপো। বাধ্যতামূলক বিষয় খুলে যাবে।', g3_h:'বিষয় ও অধ্যায়', g3_p:'বিষয়, পত্র ও অধ্যায় ধরে পড়ো। ঐচ্ছিক বিষয় নিজে যোগ করতে পারো।', g4_h:'প্র্যাকটিস', g4_p:'প্রতিটি অধ্যায়ের নিচে MCQ প্র্যাকটিস করো, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা পাবে।', extra_block:'অতিরিক্ত কোর্স', closed_enr:'ইনরোল এখন বন্ধ', class_taken:'আপনি ইতিমধ্যে অন্য শ্রেণিতে আছেন। শ্রেণি বদলাতে অ্যাডমিনের সাথে যোগাযোগ করুন।', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
+       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', thumb_cls:'ছবি', st_open:'চলছে', st_soon:'শীঘ্রই', st_closed:'ইনরোল বন্ধ', demo_tag:'ডেমো', rules_h:'নিয়মগুলো', rules_1:'১. শ্রেণি একবার বেছে নিতে হয়। পরে বদলাতে অ্যাডমিনের সাথে যোগাযোগ করতে হবে।', rules_2:'২. বিভাগ (বিজ্ঞান, মানবিক, ব্যবসায় শিক্ষা) বেছে “ইনরোল করো” চাপলে বাধ্যতামূলক বিষয় খুলবে।', rules_3:'৩. ঐচ্ছিক বিষয় নিজে যোগ করা যায়। অতিরিক্ত কোর্স (যেমন IELTS, Spoken English) যত খুশি নেওয়া যায়।', rules_4:'৪. “ডেমো” লেখা কোর্স সবাই বিনামূল্যে দেখতে পারে। “শীঘ্রই” মানে কনটেন্ট এখনো যোগ হয়নি।', sn_home:'হোম', sn_courses:'কোর্স', sn_me:'আমার পেজ', sn_settings:'সেটিংস', sn_hide:'লুকাও', sn_show:'মেনু', sec_guide:'কীভাবে শুরু', guide_h:'কীভাবে শুরু করবে', g1_h:'শ্রেণি বাছুন', g1_p:'তোমার শ্রেণির কোর্স কার্ডে ক্লিক করো।', g2_h:'বিভাগ ও ইনরোল', g2_p:'বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা বেছে “ইনরোল করো” চাপো। বাধ্যতামূলক বিষয় খুলে যাবে।', g3_h:'বিষয় ও অধ্যায়', g3_p:'বিষয়, পত্র ও অধ্যায় ধরে পড়ো। ঐচ্ছিক বিষয় নিজে যোগ করতে পারো।', g4_h:'প্র্যাকটিস', g4_p:'প্রতিটি অধ্যায়ের নিচে MCQ প্র্যাকটিস করো, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা পাবে।', extra_block:'অতিরিক্ত কোর্স', closed_enr:'ইনরোল এখন বন্ধ', class_taken:'আপনি ইতিমধ্যে অন্য শ্রেণিতে আছেন। শ্রেণি বদলাতে অ্যাডমিনের সাথে যোগাযোগ করুন।', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
        learn_back:'← ফিরে যাও', learn_enroll_s:'ভর্তি হও', choose_stream:'বিভাগ নির্বাচন করো', choose_subject:'বিষয় নির্বাচন করো', choose_paper:'পত্র নির্বাচন করো', step_course:'কোর্স', step_stream:'বিভাগ', step_subject:'বিষয়', step_paper:'পত্র', step_chapter:'অধ্যায়',
        no_subjects:'এই অংশে বিষয় এখনো যোগ হয়নি। শীঘ্রই আসছে।', no_chapters:'এই পত্রে অধ্যায় এখনো যোগ হয়নি।', pdf_missing:'PDF এখনো যুক্ত হয়নি', open:'খুলুন', not_found:'পাতাটি পাওয়া যায়নি।',
        tree_label:'বিভাগ, বিষয় ও অধ্যায়', tree_hint:'নিয়ম:\n• বিষয়ের দাম লিখতে শেষে @ ও টাকা, যেমন: > ইতিহাস @500\n• ঐচ্ছিক (গ্রুপ) বিষয়ের নামের আগে > লিখুন; শিক্ষার্থী নিজে বেছে নেবে।\n• [বিভাগ] নাম — বিভাগ শুরু। বিভাগ না থাকলে সরাসরি বিষয় লিখুন।\n• বিষয় লাইন: বিষয়ের নাম | ১ম পত্র; ২য় পত্র (পত্র না থাকলে শুধু নাম)।\n• অধ্যায় লাইন: বিষয়ের নিচে দুই স্পেস দিয়ে লিখুন:  পত্র নম্বর | অধ্যায়ের নাম | PDF লিংক\n  (পত্র না থাকলে পত্র নম্বর 1 লিখুন)।', tree_err:'লাইন', saved_tree:'' },
@@ -1109,7 +1130,7 @@ const T = {
        show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
        sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
        qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
-       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', sn_home:'Home', sn_courses:'Courses', sn_me:'My page', sn_settings:'Settings', sn_hide:'Hide', sn_show:'Menu', sec_guide:'How to start', guide_h:'How to start', g1_h:'Choose your class', g1_p:'Open your class course card.', g2_h:'Group & enrolment', g2_p:'Pick Science, Humanities or Business Studies, then press “Enrol”. Compulsory subjects open up.', g3_h:'Subjects & chapters', g3_p:'Read by subject, paper and chapter. Add optional subjects yourself.', g4_h:'Practice', g4_p:'Practise MCQs under each chapter, with answers and explanations straight away.', extra_block:'Extra courses', closed_enr:'Enrolment closed', class_taken:'You are already enrolled in another class. Contact the admin to change it.', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
+       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', thumb_cls:'Picture', st_open:'Running', st_soon:'Coming soon', st_closed:'Enrolment closed', demo_tag:'Demo', rules_h:'Rules', rules_1:'1. Choose your class once. To change it later, contact the admin.', rules_2:'2. Pick a group (Science, Humanities or Business Studies) and press “Enrol”. Compulsory subjects open up.', rules_3:'3. You can add optional subjects yourself. Take as many extra courses (e.g. IELTS, Spoken English) as you like.', rules_4:'4. Courses marked “Demo” are free for everyone to look at. “Coming soon” means no content has been added yet.', sn_home:'Home', sn_courses:'Courses', sn_me:'My page', sn_settings:'Settings', sn_hide:'Hide', sn_show:'Menu', sec_guide:'How to start', guide_h:'How to start', g1_h:'Choose your class', g1_p:'Open your class course card.', g2_h:'Group & enrolment', g2_p:'Pick Science, Humanities or Business Studies, then press “Enrol”. Compulsory subjects open up.', g3_h:'Subjects & chapters', g3_p:'Read by subject, paper and chapter. Add optional subjects yourself.', g4_h:'Practice', g4_p:'Practise MCQs under each chapter, with answers and explanations straight away.', extra_block:'Extra courses', closed_enr:'Enrolment closed', class_taken:'You are already enrolled in another class. Contact the admin to change it.', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
        learn_back:'← Back', learn_enroll_s:'Enrol', choose_stream:'Choose your group', choose_subject:'Choose a subject', choose_paper:'Choose a paper', step_course:'Course', step_stream:'Group', step_subject:'Subject', step_paper:'Paper', step_chapter:'Chapter',
        no_subjects:'No subjects have been added here yet. Coming soon.', no_chapters:'No chapters have been added for this paper yet.', pdf_missing:'PDF not added yet', open:'Open', not_found:'Page not found.',
        tree_label:'Groups, subjects & chapters', tree_hint:'Rules:\n• Add @ and the price at the end of a subject line, e.g. > History @500\n• Put > before an optional (group) subject; students choose it themselves.\n• [বিভাগ] Name — starts a group. If there are no groups, write subjects directly.\n• Subject line: Subject name | 1st Paper; 2nd Paper (just the name if no papers).\n• Chapter line: under a subject, indented with two spaces: paper number | chapter name | PDF link\n  (write 1 as the paper number if there are no papers).', tree_err:'Line', saved_tree:'' }
@@ -1392,12 +1413,27 @@ function renderLayout(){
     </div>`).join('');
 }
 function matchQ(c, q){ return !q || (c.bn + ' ' + c.en + ' ' + c.code + ' ' + (c.subs||[]).join(' ')).toLowerCase().includes(q); }
+/* Thumbnail: the picture if one is set, otherwise the letter/code on a colour */
+function thumbHTML(img, letter, color){
+  const ok = img && /^https:\/\//.test(img);
+  const bg = ok ? `background:url('${img.replace(/'/g, '%27').replace(/\)/g, '%29')}') center/cover;` : '';
+  return `<span class="badge" style="${esc('--c:' + (color || '#2347E6') + ';' + bg)}">${ok ? '' : esc(letter)}</span>`;
+}
+function courseStatus(c){
+  const tt2 = T[S.lang];
+  if (c.closed) return {k:'closed', t: tt2.st_closed};
+  const has = (c.streams || []).some(st => (st.subjects || []).length) || (c.subjects || []).length
+    || (S.qbank || []).some(q => q.course === c.id);
+  return has ? {k:'open', t: tt2.st_open} : {k:'soon', t: tt2.st_soon};
+}
 function cardHTML(c, E){
   const l = S.lang;
   // Card shows the next level only: the streams for classes that have them, otherwise the subjects.
   const subs = (c.streams || []).length ? c.streams.map(st => st[l] || st.bn) : (c.subs || []);
   return `<button class="card tilt" data-id="${esc(c.id)}" style="--c:${esc(c.c)}" type="button">
-    <span class="badge">${esc(c.code)}</span>
+    ${thumbHTML((S.classes.find(x => x.id === c.cls) || {}).img || c.img, c.code, c.c)}
+    <span class="cstat ${courseStatus(c).k}">${courseStatus(c).t}</span>
+    ${c.demo ? `<span class="cdemo">${T[S.lang].demo_tag}</span>` : ''}
     ${E ? `<span class="edit-dot">${ICO_PEN}</span>` : ''}
     ${E && c.vis === false ? `<span class="hidden-tag">${T[l].hidden}</span>` : ''}
     <h3>${esc(c[l])}</h3>
@@ -1433,7 +1469,7 @@ function renderCourses(q = ''){
     html += block(cl[l], items, {
       ri: 'c' + cl.id, cls: cl.id,
       editAttr: E ? `data-clsedit="${esc(cl.id)}" contenteditable="true"` : '',
-      del: E ? `<button class="btn btn-mini danger" type="button" data-clsdel="${esc(cl.id)}">${tt2.del}</button>` : ''
+      del: E ? `<button class="btn btn-mini" type="button" data-act="thumb-class" data-cls="${esc(cl.id)}">${tt2.thumb_cls}</button> <button class="btn btn-mini danger" type="button" data-clsdel="${esc(cl.id)}">${tt2.del}</button>` : ''
     });
   });
   const extras = S.courses.filter(c => c.cls === '__extra' && (E || c.vis !== false) && matchQ(c, ql));
@@ -1487,12 +1523,17 @@ function subjectsOf(course, stream){
   if (course.subjects && course.subjects.length) return course.subjects;
   return (course.subs || []).map((n, i) => ({id:n, bn:n, en:n, color:SUBJ_COLORS[i % SUBJ_COLORS.length], papers:[], chapters:[], soon:true}));
 }
-function lcard(href, color, title, sub, soon){
-  const tag = `<span class="badge" style="--c:${esc(color)}">${esc(String(title).charAt(0))}</span>`;
+function lcard(href, color, title, sub, soon, img){
+  const tag = thumbHTML(img, String(title).charAt(0), color);
   if (soon || !href) return `<div class="card lcard soon" style="--c:${esc(color)}">${tag}<h3>${esc(title)}</h3><p>${esc(sub || T[S.lang].soon)}</p></div>`;
   return `<a class="card lcard" href="${esc(href)}" style="--c:${esc(color)}">${tag}<h3>${esc(title)}</h3><p>${esc(sub || '')}</p></a>`;
 }
+let LP = null;
 function renderLearn(){
+  renderLearnCore();
+  renderLearnTools();
+}
+function renderLearnCore(){
   const p = learnParts();
   if (!p){ if (!$('#learnView').hidden) showLearn(false); return; }
   const l = S.lang, tt2 = T[l];
@@ -1516,9 +1557,10 @@ function renderLearn(){
   let stream = null, idx = 1;
   if (streams.length){
     if (p[1] === undefined){
-      jr.innerHTML = journey([...crumbs, {label: tt2.step_stream}]);
+      LP = {course, stream: null, subj: null, paper: 0, level: 'streams'};
+    jr.innerHTML = journey([...crumbs, {label: tt2.step_stream}]);
       title.textContent = tt2.choose_stream;
-      body.innerHTML = streams.map(st => lcard(learnHref([course.id, st.id]), color, st[l] || st.bn, '', false)).join('');
+      body.innerHTML = streams.map(st => lcard(learnHref([course.id, st.id]), color, st[l] || st.bn, '', false, st.img)).join('');
       return;
     }
     stream = streams.find(s => s.id === p[1]);
@@ -1531,6 +1573,7 @@ function renderLearn(){
   /* 2) subject (বিষয়) */
   const subjects = subjectsOf(course, stream);
   if (p[idx] === undefined){
+    LP = {course, stream, subj: null, paper: 0, level: 'subjects'};
     jr.innerHTML = journey([...crumbs, {label: tt2.step_subject}]);
     title.textContent = tt2.choose_subject;
     body.innerHTML = subjects.length
@@ -1538,7 +1581,7 @@ function renderLearn(){
           const base = [...p.slice(0, idx)];
           if (s.group) return groupCard(course, stream, s, base, tt2);
           const sub = [s.papers && s.papers.length ? s.papers.length + ' ' + (l === 'bn' ? 'টি পত্র' : 'papers') : '', s.soon ? '' : tt2.compulsory_tag].filter(Boolean).join(' · ');
-          return lcard(s.soon ? '' : learnHref([...base, s.id]), s.color || color, s[l] || s.bn, sub, !!s.soon);
+          return lcard(s.soon ? '' : learnHref([...base, s.id]), s.color || color, s[l] || s.bn, sub, !!s.soon, s.img);
         }).join('')
       : `<p class="empty">${tt2.no_subjects}</p>`;
     return;
@@ -1551,9 +1594,10 @@ function renderLearn(){
   let paperIdx = 0;
   if (subj.papers && subj.papers.length){
     if (p[idx + 1] === undefined){
-      jr.innerHTML = journey([...crumbs, {label: tt2.step_paper}]);
+      LP = {course, stream, subj, paper: 0, level: 'papers'};
+    jr.innerHTML = journey([...crumbs, {label: tt2.step_paper}]);
       title.textContent = tt2.choose_paper;
-      body.innerHTML = subj.papers.map((pp, i) => lcard(learnHref([...p.slice(0, idx + 1), String(i)]), subj.color || color, pp, '', false)).join('');
+      body.innerHTML = subj.papers.map((pp, i) => lcard(learnHref([...p.slice(0, idx + 1), String(i)]), subj.color || color, pp, '', false, (subj.paperImgs || [])[i])).join('');
       return;
     }
     paperIdx = Number(p[idx + 1]);
@@ -1563,6 +1607,7 @@ function renderLearn(){
 
   /* 4) chapters (অধ্যায় / PDF) */
   const chapters = (subj.chapters || []).filter(ch => (Number(ch.paper) || 0) === paperIdx);
+  LP = {course, stream, subj, paper: paperIdx, level: 'chapters'};
   jr.innerHTML = journey([...crumbs, {label: tt2.step_chapter}]);
   title.textContent = subj[l] || subj.bn;
   body.className = 'lrows';
@@ -1592,7 +1637,7 @@ function groupCard(course, stream, s, base, tt2){
   const picked = MY_IDS.has(key);
   const name = s[l] || s.bn;
   return `<div class="card lcard" style="--c:${esc(col)}">
-    <span class="badge" style="--c:${esc(col)}">${esc(String(name).charAt(0))}</span>
+    ${thumbHTML(s.img, String(name).charAt(0), col)}
     <h3>${esc(name)}</h3>
     <p>${picked ? tt2.picked : tt2.optional}${s.price ? ' · ৳ ' + s.price : ''}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -1680,6 +1725,13 @@ grid.addEventListener('click', e => {
     const row = grid.querySelector(`.row-scroll[data-ri="${arr.dataset.ri}"]`);
     const w = (row && row.querySelector('.card') ? row.querySelector('.card').offsetWidth : 260) + 20;
     row?.scrollBy({left: Number(arr.dataset.arr) * w, behavior:'smooth'});
+    return;
+  }
+  const th = t2.closest('[data-act="thumb-class"]');
+  if (th && isAdmin && editMode){
+    const cl = S.classes.find(x => x.id === th.dataset.cls); if (!cl) return;
+    const v = prompt(S.lang === 'bn' ? 'শ্রেণির ছবির লিংক (https)' : 'Class image link (https)', cl.img || '');
+    if (v !== null){ cl.img = v.trim(); save(); renderCourses($('#q').value.trim().toLowerCase()); }
     return;
   }
   if (!(isAdmin && editMode)){
@@ -2035,10 +2087,10 @@ async function enrollCurrent(){
 function treeToText(c){
   const out = [];
   const emit = list => (list || []).forEach(s => {
-    out.push((s.group ? '> ' : '') + s.bn + (s.papers && s.papers.length ? ' | ' + s.papers.join('; ') : '') + (s.price ? ' @' + s.price : ''));
+    out.push((s.group ? '> ' : '') + s.bn + (s.papers && s.papers.length ? ' | ' + s.papers.join('; ') : '') + (s.img ? ' ~' + s.img : '') + (s.price ? ' @' + s.price : ''));
     (s.chapters || []).forEach(ch => out.push('  ' + ((Number(ch.paper) || 0) + 1) + ' | ' + ch.bn + ' | ' + (ch.pdf || '')));
   });
-  if (c.streams && c.streams.length) c.streams.forEach(st => { out.push('[বিভাগ] ' + st.bn); emit(st.subjects); });
+  if (c.streams && c.streams.length) c.streams.forEach(st => { out.push('[বিভাগ] ' + st.bn + (st.img ? ' ~' + st.img : '')); emit(st.subjects); });
   else emit(c.subjects);
   return out.join('\n');
 }
@@ -2050,9 +2102,12 @@ function textToTree(txt){
     if (!t || t[0] === '#') return;
     const ln = i + 1;
     if (/^\[[^\]]+\]/.test(t)){
-      const name = t.replace(/^\[[^\]]+\]/, '').trim();
+      const raw0 = t.replace(/^\[[^\]]+\]/, '').trim();
+      const im0 = raw0.match(/\s~\s*(https?:\/\/\S+)\s*$/);
+      const img0 = im0 ? im0[1] : '';
+      const name = (im0 ? raw0.slice(0, im0.index) : raw0).trim();
       if (!name){ errors.push(`${T[S.lang].tree_err} ${ln}: নাম নেই`); return; }
-      st = {id:name, bn:name, en:name, subjects:[]};
+      st = {id:name, bn:name, en:name, img: img0, subjects:[]};
       streams.push(st); sub = null; return;
     }
     const cells = t.split('|').map(x => x.trim());
@@ -2069,12 +2124,15 @@ function textToTree(txt){
     }
     const pm = t.match(/\s@\s*(\d+)\s*$/);
     const price = pm ? Number(pm[1]) : 0;
-    const head = (pm ? t.slice(0, pm.index) : t).split('|').map(x => x.trim());
+    const base0 = pm ? t.slice(0, pm.index) : t;
+    const im = base0.match(/\s~\s*(https?:\/\/\S+)\s*$/);
+    const simg = im ? im[1] : '';
+    const head = (im ? base0.slice(0, im.index) : base0).split('|').map(x => x.trim());
     const grp = /^>/.test(head[0]);
     const name = head[0].replace(/^>\s*/, '');
     if (!name){ errors.push(`${T[S.lang].tree_err} ${ln}: বিষয়ের নাম নেই`); return; }
     const papers = (head[1] || '').split(/[;,]/).map(x => x.trim()).filter(Boolean);
-    sub = {id: name, bn: name, en: name, group: grp, price, color: SUBJ_COLORS[n++ % SUBJ_COLORS.length], papers, chapters: []};
+    sub = {id: name, bn: name, en: name, group: grp, price, img: simg, paperImgs: papers.map(() => ''), color: SUBJ_COLORS[n++ % SUBJ_COLORS.length], papers, chapters: []};
     (st ? st.subjects : top).push(sub);
   });
   return {streams, subjects: top, errors};
@@ -2094,6 +2152,8 @@ function openCourseEditor(id, clsId){
   $('#cTree').value = treeToText(editing);
   $('#cVis').checked = editing.vis !== false;
   $('#cClosed').checked = !!editing.closed;
+  $('#cImg').value = editing.img || '';
+  $('#cDemo').checked = !!editing.demo;
   $('#cDel').hidden = editingIsNew;
   $('#cUp').hidden = editingIsNew; $('#cDown').hidden = editingIsNew;
   $('#cmodal').classList.add('open');
@@ -2103,6 +2163,14 @@ $('#cCancel').addEventListener('click', closeCourseEditor);
 $('#cmodal').addEventListener('click', e => { if (e.target.id === 'cmodal') closeCourseEditor(); });
 $('#cSave').addEventListener('click', () => {
   const tr = textToTree($('#cTree').value);
+  const carry = (news, olds) => (news || []).forEach(ns => {
+    const os = (olds || []).find(x => x.id === ns.id);
+    if (!os) return;
+    if (!ns.img && os.img) ns.img = os.img;
+    if (os.paperImgs) ns.paperImgs = ns.papers.map((_, i) => os.paperImgs[i] || '');
+  });
+  tr.streams.forEach(st => { const os = (editing.streams || []).find(x => x.id === st.id); if (!st.img && os && os.img) st.img = os.img; carry(st.subjects, os ? os.subjects : []); });
+  carry(tr.subjects, editing.subjects || []);
   const lang = S.lang;
   if (tr.errors.length){ alert(tr.errors.slice(0, 3).join('\n')); return; }
   if (tr.streams.length && tr.subjects.length){
@@ -2120,7 +2188,9 @@ $('#cSave').addEventListener('click', () => {
     streams: tr.streams,
     vis: $('#cVis').checked,
     price: Number($('#cPrice').value) || 0,
-    closed: $('#cClosed').checked
+    closed: $('#cClosed').checked,
+    img: $('#cImg').value.trim(),
+    demo: $('#cDemo').checked
   };
   if (editingIsNew) S.courses.push(c);
   else { const i = S.courses.findIndex(x => x.id === c.id); if (i >= 0) S.courses[i] = c; }
@@ -2472,6 +2542,67 @@ $('#grList').addEventListener('click', async e => {
   catch(err){ toast('বাতিল হয়নি: ' + (err.code || err.message)); }
 });
 $('#qAdd').addEventListener('click', qImport);
+
+/* ===== Admin tools inside the learning path (only the level the admin is on) ===== */
+function renderLearnTools(){
+  const box = $('#learnAdmin'); if (!box) return;
+  if (!(isAdmin && editMode) || !LP || !LP.course){ box.hidden = true; box.innerHTML = ''; return; }
+  const bn = S.lang === 'bn';
+  const b = (act, bl) => `<button class="btn btn-mini" type="button" data-act="${act}">${bl}</button>`;
+  let btns = '';
+  if (LP.level === 'streams') btns = b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image') + b('add-stream', bn ? '+ বিভাগ যোগ' : '+ Group');
+  else if (LP.level === 'subjects') btns = (LP.stream ? b('thumb-stream', bn ? 'বিভাগের ছবি' : 'Group image') : b('thumb-course', bn ? 'কোর্সের ছবি' : 'Course image')) + b('add-subj', bn ? '+ বিষয় যোগ' : '+ Subject');
+  else if (LP.level === 'papers') btns = b('thumb-subj', bn ? 'বিষয়ের ছবি' : 'Subject image') + b('add-paper', bn ? '+ পত্র যোগ' : '+ Paper') + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF');
+  else if (LP.level === 'chapters') btns = (LP.subj && LP.subj.papers.length ? b('thumb-paper', bn ? 'পত্রের ছবি' : 'Paper image') : '') + b('add-chapter', bn ? '+ অধ্যায় ও PDF' : '+ Chapter & PDF');
+  box.innerHTML = btns + `<span class="hint" style="flex-basis:100%">${bn
+    ? 'ছবির জন্য https দিয়ে শুরু হওয়া লিংক দিন (যেমন Google Drive বা imgur-এর সরাসরি লিংক)। প্রশ্ন যোগ করতে: সেটিংস → প্রশ্ন ব্যাংক।'
+    : 'Images need an https link (e.g. a direct Google Drive or imgur link). To add questions: Settings → Question bank.'}</span>`;
+  box.hidden = false;
+}
+$('#learnAdmin').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !LP || !LP.course) return;
+  const c = LP.course, act = b.dataset.act, bn = S.lang === 'bn';
+  const ask = (m, d = '') => prompt(m, d);
+  const norm = v => (v || '').trim();
+  let changed = false;
+  if (act === 'thumb-course'){ const v = ask(bn ? 'কোর্সের ছবির লিংক (https)' : 'Course image link (https)', c.img || ''); if (v !== null){ c.img = norm(v); changed = true; } }
+  if (act === 'thumb-stream' && LP.stream){ const v = ask(bn ? 'বিভাগের ছবির লিংক (https)' : 'Group image link (https)', LP.stream.img || ''); if (v !== null){ LP.stream.img = norm(v); changed = true; } }
+  if (act === 'thumb-subj' && LP.subj && !LP.subj.soon){ const v = ask(bn ? 'বিষয়ের ছবির লিংক (https)' : 'Subject image link (https)', LP.subj.img || ''); if (v !== null){ LP.subj.img = norm(v); changed = true; } }
+  if (act === 'thumb-paper' && LP.subj){ const v = ask(bn ? 'পত্রের ছবির লিংক (https)' : 'Paper image link (https)', (LP.subj.paperImgs || [])[LP.paper] || ''); if (v !== null){ LP.subj.paperImgs = LP.subj.papers.map((_, i) => (LP.subj.paperImgs || [])[i] || ''); LP.subj.paperImgs[LP.paper] = norm(v); changed = true; } }
+  if (act === 'add-stream'){
+    if ((c.subjects || []).length){ toast(bn ? 'আগে কোর্সের বিষয়গুলো বিভাগের ভেতরে সরান।' : 'Move the subjects into a group first.'); return; }
+    const n = norm(ask(bn ? 'বিভাগের নাম (যেমন: বিজ্ঞান)' : 'Group name')); if (n){ c.streams = c.streams || []; c.streams.push({id: n, bn: n, en: n, img: '', subjects: []}); changed = true; }
+  }
+  if (act === 'add-subj'){
+    const n = norm(ask(bn ? 'বিষয়ের নাম' : 'Subject name'));
+    if (n){
+      const papers = norm(ask(bn ? 'পত্রের নাম (কমা দিয়ে, না থাকলে খালি রাখো)' : 'Paper names (comma separated, or leave empty)', '')).split(/[;,]/).map(x => x.trim()).filter(Boolean);
+      const target = LP.stream ? (LP.stream.subjects = LP.stream.subjects || []) : (c.subjects = c.subjects || []);
+      target.push({id: n, bn: n, en: n, color: SUBJ_COLORS[target.length % SUBJ_COLORS.length], group: false, price: 0, img: '', papers, paperImgs: papers.map(() => ''), chapters: []});
+      changed = true;
+    }
+  }
+  const sj = LP.subj && !LP.subj.soon ? LP.subj : null;
+  if (act === 'add-paper' && sj){
+    const n = norm(ask(bn ? 'পত্রের নাম (যেমন: ১ম পত্র)' : 'Paper name')); if (n){ sj.paperImgs = sj.papers.map((_, i) => (sj.paperImgs || [])[i] || ''); sj.papers.push(n); sj.paperImgs.push(''); changed = true; }
+  }
+  if (act === 'add-chapter'){
+    if (!sj){ toast(bn ? 'আগে একটি বিষয় বেছে নাও।' : 'Open a subject first.'); return; }
+    let paper = LP.paper;
+    if (LP.level === 'papers' && sj.papers.length){
+      const v = Number(ask(bn ? 'কোন পত্রে? (১, ২ ...)' : 'Which paper? (1, 2 ...)', '1'));
+      if (!(v >= 1 && v <= sj.papers.length)){ toast(bn ? 'পত্র নম্বর ঠিক নেই।' : 'Wrong paper number.'); return; }
+      paper = v - 1;
+    }
+    if (!sj.papers.length) paper = 0;
+    const n = norm(ask(bn ? 'অধ্যায়ের নাম' : 'Chapter name')); if (!n) return;
+    const pdf = norm(ask(bn ? 'PDF লিংক (ঐচ্ছিক, https)' : 'PDF link (optional, https)', ''));
+    sj.chapters = sj.chapters || [];
+    sj.chapters.push({id: sj.id + '|' + paper + '|' + n, bn: n, en: n, pdf, paper});
+    changed = true;
+  }
+  if (changed){ save(); renderLearn(); }
+});
 
 /* ===== Toast & keys ===== */
 let tt;
