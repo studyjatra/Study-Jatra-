@@ -391,12 +391,37 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 .admin-box{display:grid;gap:10px;padding:14px;border-radius:18px}
 .admin-box .actions{grid-template-columns:1fr 1fr 1fr}
 </style>
+<style>
+/* Side menu: shown/hidden by the admin; students can hide it only if the admin allows */
+.sidenav{position:fixed;left:0;top:0;bottom:0;width:78px;z-index:60;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:84px 8px 16px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:1px solid var(--border)}
+.sidenav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:0;background:none;color:var(--body);font-size:.72rem;font-weight:700;cursor:pointer}
+.sidenav button:hover{background:var(--border);color:var(--heading)}
+.sidenav button.on{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.sidenav .sn-ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.nav-on{padding-left:78px}
+body.nav-on nav.top .wrap{padding-left:16px}
+#navTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:60;writing-mode:vertical-rl;padding:14px 8px;border-radius:0 12px 12px 0;border:1px solid var(--border);border-left:0;background:var(--card);color:var(--heading);font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+@media (max-width:720px){
+  .sidenav{width:64px;padding-top:76px}
+  body.nav-on{padding-left:64px}
+  .sidenav button{font-size:.62rem}
+}
+</style>
 <style id="userCss"></style>
 </head>
 <body data-lang="bn">
 
 <div class="sky" id="sky"></div>
 <canvas id="wx" aria-hidden="true"></canvas>
+
+<aside class="sidenav" id="sideNav" aria-label="মেনু" hidden>
+  <button type="button" data-sn="home"><svg class="sn-ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-k="sn_home">হোম</span></button>
+  <button type="button" data-sn="courses"><svg class="sn-ic" viewBox="0 0 24 24"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/></svg><span data-k="sn_courses">কোর্স</span></button>
+  <button type="button" data-sn="me" hidden><svg class="sn-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-k="sn_me">আমার পেজ</span></button>
+  <button type="button" data-sn="settings"><svg class="sn-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-k="sn_settings">সেটিংস</span></button>
+  <button type="button" data-sn="hide" style="margin-top:auto"><svg class="sn-ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span data-k="sn_hide">লুকাও</span></button>
+</aside>
+<button type="button" id="navTab" hidden data-k="sn_show">মেনু</button>
 
 <nav class="top">
   <div class="wrap nav-in">
@@ -429,6 +454,16 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       <div class="search"><input id="q" type="search" data-ph="search_ph" placeholder="কোর্স খুঁজুন…" aria-label="Search courses" /></div>
     </div>
   </header>
+
+  <section id="guide" class="wrap" data-sec="guide">
+    <div class="sec-h"><h2 data-k="guide_h">কীভাবে শুরু করবে</h2></div>
+    <div class="feat">
+      <div class="card"><span class="badge" style="--c:#2347E6">১</span><h3 data-k="g1_h">শ্রেণি বাছুন</h3><p data-k="g1_p">তোমার শ্রেণির কোর্স কার্ডে ক্লিক করো।</p></div>
+      <div class="card"><span class="badge" style="--c:#0EA5A4">২</span><h3 data-k="g2_h">বিভাগ ও ইনরোল</h3><p data-k="g2_p">বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা বেছে “ইনরোল করো” চাপো। বাধ্যতামূলক বিষয় খুলে যাবে।</p></div>
+      <div class="card"><span class="badge" style="--c:#FF7A59">৩</span><h3 data-k="g3_h">বিষয় ও অধ্যায়</h3><p data-k="g3_p">বিষয়, পত্র ও অধ্যায় ধরে পড়ো। ঐচ্ছিক বিষয় নিজে যোগ করতে পারো।</p></div>
+      <div class="card"><span class="badge" style="--c:#7C3AED">৪</span><h3 data-k="g4_h">প্র্যাকটিস</h3><p data-k="g4_p">প্রতিটি অধ্যায়ের নিচে MCQ প্র্যাকটিস করো, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা পাবে।</p></div>
+    </div>
+  </section>
 
   <section id="courses" class="wrap" data-sec="courses">
     <div class="sec-h">
@@ -518,7 +553,33 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
     </button>
   </div>
   <div class="p-body">
+    <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে।</div>
+    <details class="sec" open>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>আমার পছন্দ</span></summary>
+      <div class="sec-b">
+          <div class="line" id="navMeRow" hidden><span>বাম মেনু লুকাও</span><label class="switch"><input type="checkbox" data-set="navHidden"><i></i></label></div>
+        <div><span class="lbl" data-k="set_lang">ভাষা</span>
+          <div class="seg">
+            <button type="button" data-seg="lang" data-val="bn">বাংলা</button>
+            <button type="button" data-seg="lang" data-val="en">English</button>
+          </div></div>
+        <div><span class="lbl" data-k="set_theme">থিম</span>
+          <div class="seg">
+            <button type="button" data-seg="theme" data-val="auto" data-k="th_auto">স্বয়ংক্রিয়</button>
+            <button type="button" data-seg="theme" data-val="light" data-k="th_light">Light</button>
+            <button type="button" data-seg="theme" data-val="dark" data-k="th_dark">Dark</button>
+          </div></div>
+      </div>
+    </details>
+    <details class="sec sharedsec" open>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>বাম মেনু (অ্যাডমিন)</span></summary>
+      <div class="sec-b">
+        <div class="line"><span>মেনু সবার জন্য দেখাও</span><label class="switch"><input type="checkbox" data-set="navShow"><i></i></label></div>
+        <div class="line"><span>শিক্ষার্থী নিজে মেনু লুকাতে পারবে</span><label class="switch"><input type="checkbox" data-set="navStudent"><i></i></label></div>
+      </div>
+    </details>
     <div id="adminBar" class="sec admin-box" hidden>
+      <span class="lbl">কোর্স ও শ্রেণি (এডিট)</span>
       <span class="lbl" data-k="g_admin">অ্যাডমিন</span>
       <div class="actions">
         <button class="btn btn-primary btn-mini" id="editToggle" type="button">এডিট মোড: বন্ধ</button>
@@ -528,8 +589,17 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
       <span id="saveStatus" class="hint"></span>
     </div>
+    <details class="sec admin-box" id="qBox" hidden>
+      <summary>প্রশ্ন ব্যাংক (MCQ) — আপলোড</summary>
+      <div class="sec-b">
+        <span class="hint">প্রতি লাইনে একটি প্রশ্ন। ১২টি ঘর, | দিয়ে আলাদা:<br>কোর্স | বিভাগ | বিষয় | পত্র | অধ্যায় | প্রশ্ন | ক | খ | গ | ঘ | উত্তর (ক/খ/গ/ঘ) | ব্যাখ্যা<br>বিভাগ না থাকলে ফাঁকা রাখুন। পত্র না থাকলে 1।</span>
+        <textarea id="qIn" rows="8" placeholder="নবম শ্রেণি | বিজ্ঞান | পদার্থবিজ্ঞান | 1 | তড়িৎ | ... | ক | খ | গ | ঘ | খ | ব্যাখ্যা"></textarea>
+        <button class="btn btn-mini btn-primary" id="qAdd" type="button">যাচাই করে যোগ করো</button>
+        <div id="qReport" class="hint"></div>
+      </div>
+    </details>
     <details class="sec admin-box" id="acctBox" hidden>
-      <summary>শিক্ষার্থী হিসাব</summary>
+      <summary>শিক্ষার্থী হিসাব — ব্যালেন্স ও লেনদেন</summary>
       <div class="sec-b">
         <input type="email" id="accEmail" placeholder="শিক্ষার্থীর ইমেইল">
         <button class="btn btn-mini" id="accFind" type="button">খুঁজুন</button>
@@ -552,7 +622,7 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
       </div>
     </details>
     <details class="sec admin-box" id="grBox" hidden>
-      <summary>অ্যাক্সেস (কোর্স ইনরোল / শুধু প্র্যাকটিস)</summary>
+      <summary>অ্যাক্সেস — ইনরোল বা শুধু প্র্যাকটিস</summary>
       <div class="sec-b">
         <span class="hint">আগে উপরে শিক্ষার্থীর ইমেইল খুঁজুন।</span>
         <select id="grScope" class="ed" style="width:100%;padding:9px;border-radius:12px">
@@ -567,36 +637,8 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         <div id="grList" class="hint"></div>
       </div>
     </details>
-    <details class="sec admin-box" id="qBox" hidden>
-      <summary>প্রশ্ন ব্যাংক (আপলোড)</summary>
-      <div class="sec-b">
-        <span class="hint">প্রতি লাইনে একটি প্রশ্ন। ১২টি ঘর, | দিয়ে আলাদা:<br>কোর্স | বিভাগ | বিষয় | পত্র | অধ্যায় | প্রশ্ন | ক | খ | গ | ঘ | উত্তর (ক/খ/গ/ঘ) | ব্যাখ্যা<br>বিভাগ না থাকলে ফাঁকা রাখুন। পত্র না থাকলে 1।</span>
-        <textarea id="qIn" rows="8" placeholder="নবম শ্রেণি | বিজ্ঞান | পদার্থবিজ্ঞান | 1 | তড়িৎ | ... | ক | খ | গ | ঘ | খ | ব্যাখ্যা"></textarea>
-        <button class="btn btn-mini btn-primary" id="qAdd" type="button">যাচাই করে যোগ করো</button>
-        <div id="qReport" class="hint"></div>
-      </div>
-    </details>
-    <div class="lock-note" id="lockNote" hidden>শুধু অ্যাডমিন এই সেটিংস বদলাতে পারবে।</div>
-
-    <details class="sec" open>
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span data-k="g_lang">ভাষা ও থিম</span></summary>
-      <div class="sec-b">
-        <div><span class="lbl" data-k="set_lang">ভাষা</span>
-          <div class="seg">
-            <button type="button" data-seg="lang" data-val="bn">বাংলা</button>
-            <button type="button" data-seg="lang" data-val="en">English</button>
-          </div></div>
-        <div><span class="lbl" data-k="set_theme">থিম</span>
-          <div class="seg">
-            <button type="button" data-seg="theme" data-val="auto" data-k="th_auto">স্বয়ংক্রিয়</button>
-            <button type="button" data-seg="theme" data-val="light" data-k="th_light">Light</button>
-            <button type="button" data-seg="theme" data-val="dark" data-k="th_dark">Dark</button>
-          </div></div>
-      </div>
-    </details>
-
     <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg></span><span data-k="g_bg">ব্যাকগ্রাউন্ড</span></summary>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg></span><span>ব্যাকগ্রাউন্ড ও রং</span></summary>
       <div class="sec-b">
         <div><span class="lbl" data-k="set_bgmode">ধরন</span>
           <div class="seg">
@@ -612,19 +654,8 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         <div><span class="lbl" data-k="set_img">ছবির লিংক (https)</span><input type="text" data-set="imageUrl" placeholder="https://..."></div>
       </div>
     </details>
-
     <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span><span data-k="g_fx">আবহাওয়ার প্রভাব</span></summary>
-      <div class="sec-b">
-        <div class="line"><span data-k="set_fx">প্রভাব দেখাও</span><label class="switch"><input type="checkbox" data-set="fxOn"><i></i></label></div>
-        <div class="line"><span data-k="set_fxint">তীব্রতা</span><div class="range"><input type="range" min="0" max="200" data-set="fxIntensity"><output data-for="fxIntensity"></output></div></div>
-        <div class="line"><span data-k="set_wxpublic">আবহাওয়ার ব্যাজ সবাইকে দেখাও</span><label class="switch"><input type="checkbox" data-set="wxPublic"><i></i></label></div>
-        <div class="line"><span data-k="set_live">লাইভ আবহাওয়া ব্যবহার</span><label class="switch"><input type="checkbox" data-set="liveWeather"><i></i></label></div>
-      </div>
-    </details>
-
-    <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg></span><span data-k="g_colors">রং ও আকার</span></summary>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg></span><span>কার্ড ও আকার</span></summary>
       <div class="sec-b">
         <div class="line"><span data-k="set_primary">প্রাথমিক রং</span><input type="color" data-set="primary"></div>
         <div class="line"><span data-k="set_secondary">দ্বিতীয় রং</span><input type="color" data-set="secondary"></div>
@@ -645,9 +676,24 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         <div class="line"><span data-k="set_pill">আবহাওয়ার ব্যাজ দেখাও</span><label class="switch"><input type="checkbox" data-set="showPill"><i></i></label></div>
       </div>
     </details>
-
     <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span><span data-k="g_type">ফন্ট ও অ্যানিমেশন</span></summary>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span><span>আবহাওয়ার প্রভাব</span></summary>
+      <div class="sec-b">
+        <div class="line"><span data-k="set_fx">প্রভাব দেখাও</span><label class="switch"><input type="checkbox" data-set="fxOn"><i></i></label></div>
+        <div class="line"><span data-k="set_fxint">তীব্রতা</span><div class="range"><input type="range" min="0" max="200" data-set="fxIntensity"><output data-for="fxIntensity"></output></div></div>
+        <div class="line"><span data-k="set_wxpublic">আবহাওয়ার ব্যাজ সবাইকে দেখাও</span><label class="switch"><input type="checkbox" data-set="wxPublic"><i></i></label></div>
+        <div class="line"><span data-k="set_live">লাইভ আবহাওয়া ব্যবহার</span><label class="switch"><input type="checkbox" data-set="liveWeather"><i></i></label></div>
+      </div>
+    </details>
+    <details class="sec sharedsec">
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></span><span>হোম পেজের ক্রম</span></summary>
+      <div class="sec-b">
+        <div class="line"><span data-k="set_auto">কোর্স নিজে থেকে সরবে</span><label class="switch"><input type="checkbox" data-set="autoSlide"><i></i></label></div>
+        <div id="layoutList"></div>
+      </div>
+    </details>
+    <details class="sec sharedsec">
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span><span>ফন্ট ও অ্যানিমেশন</span></summary>
       <div class="sec-b">
         <div class="line"><span data-k="set_bnfont">বাংলা ফন্ট</span><div class="sel"><select data-set="bnFont"><option>Hind Siliguri</option><option>Noto Sans Bengali</option><option>system-ui</option></select></div></div>
         <div class="line"><span data-k="set_enfont">English ফন্ট</span><div class="sel"><select data-set="enFont"><option>Inter</option><option>Manrope</option><option>system-ui</option></select></div></div>
@@ -655,22 +701,12 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
         <div class="line"><span data-k="set_motion">কম অ্যানিমেশন</span><label class="switch"><input type="checkbox" data-set="reduceMotion"><i></i></label></div>
       </div>
     </details>
-
     <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></span><span data-k="g_layout">লেআউট</span></summary>
-      <div class="sec-b">
-        <div class="line"><span data-k="set_auto">কোর্স নিজে থেকে সরবে</span><label class="switch"><input type="checkbox" data-set="autoSlide"><i></i></label></div>
-        <div id="layoutList"></div>
-      </div>
-    </details>
-
-    <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></span><span data-k="g_css">কাস্টম CSS</span></summary>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></span><span>কাস্টম CSS</span></summary>
       <div class="sec-b"><textarea data-set="customCss" placeholder=".card{border-width:2px}"></textarea></div>
     </details>
-
     <details class="sec sharedsec">
-      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span data-k="g_data">ডেটা ও রিসেট</span></summary>
+      <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span>ব্যাকআপ ও রিসেট</span></summary>
       <div class="sec-b">
         <span class="hint" data-k="export_hint">এই JSON কপি করে রাখলে ব্যাকআপ হবে।</span>
         <textarea id="ioBox" rows="5"></textarea>
@@ -904,8 +940,9 @@ const DEFAULTS = {
   primary:'#2347E6', secondary:'#0EA5A4', accent:'#FF7A59', radius:20,
   cardStyle:'glass', density:'comfortable', tilt:true, showPill:true,
   bnFont:'Hind Siliguri', enFont:'Inter', fontScale:100,
-  sec:{hero:true, courses:true, features:true, footer:true},
-  order:['hero','courses','features','footer'],
+  sec:{hero:true, guide:true, courses:true, features:true, footer:true},
+  navShow:true, navStudent:true, navHidden:false,
+  order:['hero','guide','courses','features','footer'],
   autoSlide:false,
   texts:{bn:{}, en:{}},
   customCss:'',
@@ -913,7 +950,7 @@ const DEFAULTS = {
   courses: DEFAULT_COURSES,
   lang:'bn', theme:'auto', reduceMotion:false, dataVersion: 2
 };
-const PERSONAL = ['lang','theme','reduceMotion'];
+const PERSONAL = ['lang','theme','reduceMotion','navHidden'];
 const DATA_VERSION = 2;
 /* Saved data from an older version has the old class/course list; replace only those two lists. */
 function migrate(raw){
@@ -933,6 +970,9 @@ function normalize(o){
   o.classes = Array.isArray(o.classes) && o.classes.length ? o.classes : structuredClone(DEFAULT_CLASSES);
   o.courses = Array.isArray(o.courses) ? o.courses : [];
   o.qbank = Array.isArray(o.qbank) ? o.qbank : [];
+  o.order = o.order || [];
+  if (!o.order.includes('guide')){ const i = o.order.indexOf('hero'); o.order.splice(i < 0 ? 0 : i + 1, 0, 'guide'); }
+  o.sec = Object.assign({guide: true}, o.sec || {});
   o.courses.forEach(c => { c.streams = c.streams || []; c.subjects = c.subjects || []; c.subs = c.subs || []; });
   return o;
 }
@@ -1040,7 +1080,7 @@ const T = {
        show_pass:'পাসওয়ার্ড দেখাও', hide_pass:'পাসওয়ার্ড লুকাও', logout:'লগআউট', soon:'শীঘ্রই', soon_msg:'এই ফিচারটি শীঘ্রই চালু হবে।', view_site:'ওয়েবসাইট', view_me:'আমার পেজ',
        sv_hi:'স্বাগতম', sv_courses:'আমার কোর্স', sv_lessons:'সম্পন্ন পাঠ', sv_streak:'দিনের ধারা', sv_exam:'পরীক্ষা', sv_mycourses:'আমার কোর্স', sv_quick:'দ্রুত প্রবেশ',
        qk_courses:'কোর্স ব্রাউজ করো', qk_courses_s:'সব কোর্স দেখো ও ভর্তি হও', qk_exam:'পরীক্ষা', qk_exam_s:'MCQ ও CQ পরীক্ষা', qk_assign:'অ্যাসাইনমেন্ট', qk_assign_s:'বাড়ির কাজ জমা দাও', qk_site:'ওয়েবসাইট দেখো', qk_site_s:'হোম পেজে ফিরে যাও',
-       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', extra_block:'অতিরিক্ত কোর্স', closed_enr:'ইনরোল এখন বন্ধ', class_taken:'আপনি ইতিমধ্যে অন্য শ্রেণিতে আছেন। শ্রেণি বদলাতে অ্যাডমিনের সাথে যোগাযোগ করুন।', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
+       empty_courses:'এখনো কোনো কোর্সে ভর্তি হওনি।', browse:'কোর্স দেখো', enrolled_on:'ভর্তি:', verify_first:'আগে ইমেইল যাচাই করো।', enrolled:'ভর্তি সম্পন্ন হয়েছে। “আমার পেজ”-এ দেখো।', enroll_fail:'ভর্তি হওয়া যায়নি। আবার চেষ্টা করো।', pick:'যোগ করো', unpick:'সরাও', enroll_btn:'ইনরোল করো', enrolled_done:'✓ ইনরোল করা আছে', choose_stream_first:'আগে বিভাগ বেছে নাও।', enroll_first:'বিষয় যোগ করতে আগে ইনরোল করো।', locked:'দেখতে ইনরোল বা বিষয় নির্বাচন দরকার', compulsory_tag:'বাধ্যতামূলক', balance:'হিসাব', due:'বাকি', credit:'অতিরিক্ত জমা', zero:'বাকি নেই ৳ ০', enrolled_toast:'ইনরোল সম্পন্ন হয়েছে।', class_enr:'ইনরোল', sn_home:'হোম', sn_courses:'কোর্স', sn_me:'আমার পেজ', sn_settings:'সেটিংস', sn_hide:'লুকাও', sn_show:'মেনু', sec_guide:'কীভাবে শুরু', guide_h:'কীভাবে শুরু করবে', g1_h:'শ্রেণি বাছুন', g1_p:'তোমার শ্রেণির কোর্স কার্ডে ক্লিক করো।', g2_h:'বিভাগ ও ইনরোল', g2_p:'বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা বেছে “ইনরোল করো” চাপো। বাধ্যতামূলক বিষয় খুলে যাবে।', g3_h:'বিষয় ও অধ্যায়', g3_p:'বিষয়, পত্র ও অধ্যায় ধরে পড়ো। ঐচ্ছিক বিষয় নিজে যোগ করতে পারো।', g4_h:'প্র্যাকটিস', g4_p:'প্রতিটি অধ্যায়ের নিচে MCQ প্র্যাকটিস করো, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা পাবে।', extra_block:'অতিরিক্ত কোর্স', closed_enr:'ইনরোল এখন বন্ধ', class_taken:'আপনি ইতিমধ্যে অন্য শ্রেণিতে আছেন। শ্রেণি বদলাতে অ্যাডমিনের সাথে যোগাযোগ করুন।', practice:'প্র্যাকটিস', no_q:'এই অধ্যায়ে প্রশ্ন এখনো যোগ হয়নি।', practice_locked:'প্র্যাকটিসের অ্যাক্সেস নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।', correct:'✓ সঠিক', wrong:'✗ ভুল', answer_is:'সঠিক উত্তর', explanation:'ব্যাখ্যা', back_ch:'← অধ্যায়ে ফিরুন', score:'স্কোর', practice_grant:'প্র্যাকটিস অ্যাক্সেস', course_grant:'কোর্স অ্যাক্সেস', until:'মেয়াদ:', lifetime:'আজীবন', picked:'✓ তোমার নির্বাচনে আছে', optional:'ঐচ্ছিক (গ্রুপ) বিষয়', open_subject:'খুলুন', picked_toast:'বিষয়টি আমার কোর্সে যোগ হয়েছে।', unpicked_toast:'বিষয়টি আমার কোর্স থেকে সরানো হয়েছে।',
        learn_back:'← ফিরে যাও', learn_enroll_s:'ভর্তি হও', choose_stream:'বিভাগ নির্বাচন করো', choose_subject:'বিষয় নির্বাচন করো', choose_paper:'পত্র নির্বাচন করো', step_course:'কোর্স', step_stream:'বিভাগ', step_subject:'বিষয়', step_paper:'পত্র', step_chapter:'অধ্যায়',
        no_subjects:'এই অংশে বিষয় এখনো যোগ হয়নি। শীঘ্রই আসছে।', no_chapters:'এই পত্রে অধ্যায় এখনো যোগ হয়নি।', pdf_missing:'PDF এখনো যুক্ত হয়নি', open:'খুলুন', not_found:'পাতাটি পাওয়া যায়নি।',
        tree_label:'বিভাগ, বিষয় ও অধ্যায়', tree_hint:'নিয়ম:\n• বিষয়ের দাম লিখতে শেষে @ ও টাকা, যেমন: > ইতিহাস @500\n• ঐচ্ছিক (গ্রুপ) বিষয়ের নামের আগে > লিখুন; শিক্ষার্থী নিজে বেছে নেবে।\n• [বিভাগ] নাম — বিভাগ শুরু। বিভাগ না থাকলে সরাসরি বিষয় লিখুন।\n• বিষয় লাইন: বিষয়ের নাম | ১ম পত্র; ২য় পত্র (পত্র না থাকলে শুধু নাম)।\n• অধ্যায় লাইন: বিষয়ের নিচে দুই স্পেস দিয়ে লিখুন:  পত্র নম্বর | অধ্যায়ের নাম | PDF লিংক\n  (পত্র না থাকলে পত্র নম্বর 1 লিখুন)।', tree_err:'লাইন', saved_tree:'' },
@@ -1069,7 +1109,7 @@ const T = {
        show_pass:'Show password', hide_pass:'Hide password', logout:'Log out', soon:'Soon', soon_msg:'This feature is coming soon.', view_site:'Website', view_me:'My page',
        sv_hi:'Welcome', sv_courses:'My courses', sv_lessons:'Lessons done', sv_streak:'Day streak', sv_exam:'Exams', sv_mycourses:'My courses', sv_quick:'Quick access',
        qk_courses:'Browse courses', qk_courses_s:'See all courses and enrol', qk_exam:'Exams', qk_exam_s:'MCQ and CQ exams', qk_assign:'Assignments', qk_assign_s:'Submit homework', qk_site:'Visit website', qk_site_s:'Back to the home page',
-       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', extra_block:'Extra courses', closed_enr:'Enrolment closed', class_taken:'You are already enrolled in another class. Contact the admin to change it.', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
+       empty_courses:'You have not enrolled in any course yet.', browse:'Browse courses', enrolled_on:'Enrolled:', verify_first:'Verify your email first.', enrolled:'Enrolment complete. See it under “My page”.', enroll_fail:'Could not enrol. Please try again.', pick:'Add', unpick:'Remove', enroll_btn:'Enrol', enrolled_done:'✓ Enrolled', choose_stream_first:'Choose a group first.', enroll_first:'Enrol first to add a subject.', locked:'Enrolment or subject selection needed', compulsory_tag:'Compulsory', balance:'Balance', due:'Due', credit:'Credit', zero:'Due ৳ 0', enrolled_toast:'Enrolment complete.', class_enr:'Enrolled', sn_home:'Home', sn_courses:'Courses', sn_me:'My page', sn_settings:'Settings', sn_hide:'Hide', sn_show:'Menu', sec_guide:'How to start', guide_h:'How to start', g1_h:'Choose your class', g1_p:'Open your class course card.', g2_h:'Group & enrolment', g2_p:'Pick Science, Humanities or Business Studies, then press “Enrol”. Compulsory subjects open up.', g3_h:'Subjects & chapters', g3_p:'Read by subject, paper and chapter. Add optional subjects yourself.', g4_h:'Practice', g4_p:'Practise MCQs under each chapter, with answers and explanations straight away.', extra_block:'Extra courses', closed_enr:'Enrolment closed', class_taken:'You are already enrolled in another class. Contact the admin to change it.', practice:'Practice', no_q:'No questions added to this chapter yet.', practice_locked:'No practice access. Contact the admin.', correct:'✓ Correct', wrong:'✗ Wrong', answer_is:'Correct answer', explanation:'Explanation', back_ch:'← Back to chapter', score:'Score', practice_grant:'Practice access', course_grant:'Course access', until:'Valid until', lifetime:'Lifetime', picked:'✓ In your selection', optional:'Optional (group) subject', open_subject:'Open', picked_toast:'Subject added to My page.', unpicked_toast:'Subject removed from My page.',
        learn_back:'← Back', learn_enroll_s:'Enrol', choose_stream:'Choose your group', choose_subject:'Choose a subject', choose_paper:'Choose a paper', step_course:'Course', step_stream:'Group', step_subject:'Subject', step_paper:'Paper', step_chapter:'Chapter',
        no_subjects:'No subjects have been added here yet. Coming soon.', no_chapters:'No chapters have been added for this paper yet.', pdf_missing:'PDF not added yet', open:'Open', not_found:'Page not found.',
        tree_label:'Groups, subjects & chapters', tree_hint:'Rules:\n• Add @ and the price at the end of a subject line, e.g. > History @500\n• Put > before an optional (group) subject; students choose it themselves.\n• [বিভাগ] Name — starts a group. If there are no groups, write subjects directly.\n• Subject line: Subject name | 1st Paper; 2nd Paper (just the name if no papers).\n• Chapter line: under a subject, indented with two spaces: paper number | chapter name | PDF link\n  (write 1 as the paper number if there are no papers).', tree_err:'Line', saved_tree:'' }
@@ -1302,6 +1342,11 @@ function applyAll(){
   applyLayout();
   applyText();
   updateAuthUI();
+  const showNav = isAdmin ? S.navShow : (S.navShow && !(S.navStudent && S.navHidden));
+  document.body.classList.toggle('nav-on', showNav);
+  $('#sideNav').hidden = !showNav;
+  $('#navTab').hidden = showNav || !(isAdmin || (S.navShow && S.navStudent && S.navHidden));
+  updateNavActive();
   updateWxText();
   setActiveSim(state.source === 'live' ? 'live' : state.lastDemo);
   seed();
@@ -1396,7 +1441,15 @@ function renderCourses(q = ''){
   grid.innerHTML = html || `<p class="empty">${tt2.no_result}</p>`;
   if (E) grid.insertAdjacentHTML('beforeend', `<div class="m-actions" style="justify-content:flex-start"><button class="btn btn-primary btn-mini" type="button" data-addclass="1">${tt2.new_class} +</button></div>`);
 }
+function updateNavActive(){
+  const learn = !$('#learnView').hidden;
+  const on = viewMode === 'student' ? 'me' : learn ? 'courses' : 'home';
+  $$('#sideNav [data-sn]').forEach(b => b.classList.toggle('on', b.dataset.sn === on));
+  $('#sideNav [data-sn="me"]').hidden = !currentUser || isAdmin;
+  $('#sideNav [data-sn="hide"]').hidden = !(isAdmin || S.navStudent);
+}
 function syncPanel(){
+  $('#navMeRow').hidden = isAdmin || !S.navStudent;
   $$('[data-set]').forEach(el => {
     const v = S[el.dataset.set];
     if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
@@ -1710,6 +1763,36 @@ window.addEventListener('hashchange', () => {
   if (/^#(courses|features|footer)$/.test(location.hash)){
     setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}), 60);
   }
+});
+
+/* ===== Side menu ===== */
+$('#sideNav').addEventListener('click', e => {
+  const b = e.target.closest('[data-sn]'); if (!b) return;
+  const k = b.dataset.sn;
+  if (k === 'home'){
+    setView('site');
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (!$('#learnView').hidden) showLearn(false);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } else if (k === 'courses'){
+    setView('site');
+    if (learnParts()) location.hash = '#courses';
+    else document.querySelector('#courses').scrollIntoView({behavior: 'smooth'});
+  } else if (k === 'me'){
+    if (!currentUser){ openAuth('in'); return; }
+    setView(viewMode === 'student' ? 'site' : 'student');
+  } else if (k === 'settings'){
+    togglePanel(true);
+  } else if (k === 'hide'){
+    if (isAdmin){ S.navShow = false; save(); }
+    else { S.navHidden = true; savePersonal(); }
+    applyAll();
+  }
+});
+$('#navTab').addEventListener('click', () => {
+  if (isAdmin){ S.navShow = true; save(); }
+  else { S.navHidden = false; savePersonal(); }
+  applyAll();
 });
 
 /* ===== Top bar & admin ===== */
