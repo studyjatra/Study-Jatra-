@@ -1681,7 +1681,11 @@ function renderLearnCore(){
   if (GRADE_OPEN && GRADE_OPEN.path === location.hash){ renderGrade(); return; }
   if (ASSESS_OPEN && ASSESS_OPEN.path === location.hash){ renderAssess(); return; }
   if (LESSON && LESSON.path === location.hash){ renderLessons(); return; }
-  body.innerHTML = chapters.length
+  body.innerHTML = (window.SJClassUI ? window.SJClassUI.render({
+      chapters, lang: l, bnL: bnOn(), openOK, esc, lessonLinkHtml,
+      qn: ch => qbankFor({course: course.id, stream: sid, subject: subj.id, paper: paperIdx, chapter: ch.bn}).length,
+      noChapters: tt2.no_chapters, lockedLbl: tt2.locked, pdfMissing: tt2.pdf_missing, practiceLbl: tt2.practice
+    }) : null) || (chapters.length
     ? chapters.map(ch => {
         const qn = qbankFor({course: course.id, stream: sid, subject: subj.id, paper: paperIdx, chapter: ch.bn}).length;
         const bnL = bnOn();
@@ -1706,7 +1710,7 @@ function renderLearnCore(){
             </div>
           </div></div>`;
       }).join('')
-    : `<p class="empty">${tt2.no_chapters}</p>`;
+    : `<p class="empty">${tt2.no_chapters}</p>`);
 }
 function groupCard(course, stream, s, base, tt2){
   const l = S.lang, col = s.color || course.c || '#2347E6';
