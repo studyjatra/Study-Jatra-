@@ -536,6 +536,8 @@ body.adm .adm-only{display:inline-flex!important}
       <button class="btn btn-soft btn-sm" id="changeName">বদলান</button></div>
     <div class="set-row"><div><b style="color:var(--heading)">এডমিন মোড</b><small>চালু করলে আপলোড লিস্ট, লাইভ নিয়ন্ত্রণ ও মন্তব্য মোছার বাটন দেখাবে</small></div>
       <label class="switch"><input type="checkbox" id="admOn"><span></span></label></div>
+    <div class="set-row"><div><b style="color:var(--heading)">এডমিন সাইন-ইন (Google)</b><small id="loginTxt">এডমিন হিসেবে লাইভ নিয়ন্ত্রণ ও মোছার জন্য সাইটের Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন</small></div>
+      <button class="btn btn-soft btn-sm" id="loginBtn">Google সাইন-ইন</button></div>
     <div class="set-row" id="uidRow" hidden><div><b style="color:var(--heading)">এডমিন UID</b><small id="uidTxt" style="font-family:var(--font-en);word-break:break-all"></small></div></div>
     <div class="sec-t">পেমেন্ট নম্বর (এনরোলের জন্য)</div>
     <div class="fld"><label for="payBkash">bKash</label><input id="payBkash" inputmode="numeric" placeholder="01XXXXXXXXX"></div>
@@ -1356,9 +1358,26 @@ function updateLiveMeta(){
 }
 setInterval(updateLiveMeta, 1000);
 
+/* Admin sign-in with the site's Google account (required for live controls and moderation) */
+async function loginAdminGoogle(){
+  if(!fauth) return toast('Firebase চালু নেই');
+  try{
+    const prov = new firebase.auth.GoogleAuthProvider();
+    await fauth.signInWithPopup(prov);
+    toast('সাইন ইন হয়েছে');
+  }catch(_){ toast('সাইন ইন হয়নি। আবার চেষ্টা করুন।'); }
+}
+$('#loginBtn').addEventListener('click', loginAdminGoogle);
+function showAuthState(u){
+  const t = $('#loginTxt');
+  if(!t) return;
+  t.textContent = u && !u.isAnonymous ? ('সাইন ইন: ' + (u.email || u.displayName || 'Google অ্যাকাউন্ট')) : 'এডমিন হিসেবে লাইভ নিয়ন্ত্রণ ও মোছার জন্য সাইটের Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন';
+}
+
 /* Firebase auth: anonymous sign-in so students can post without a full account */
 if(initFirebase()){
   fauth.onAuthStateChanged(u => {
+    showAuthState(u);
     if(u){ ME = u; $('#uidTxt').textContent = u.uid; $('#uidRow').hidden = !SET.admin; renderChat(true); startLive(); fillLiveAdmin(); }
     else fauth.signInAnonymously().catch(() => toast('লাইভ আলোচনার সংযোগ হয়নি'));
   });
