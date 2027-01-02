@@ -2954,6 +2954,19 @@ function renderLessons(){
   const {ch} = findLesson(LESSON.cp, null);
   if (!ch){ body.innerHTML = `<p class="empty">${T[S.lang].not_found}</p>`; return; }
   const ok = lessonAccess(LESSON.cp);
+  if (window.SJClassUI){
+    body.innerHTML = backBar(`${esc(ch.bn)} · ${bn ? 'ক্লাস ও পরীক্ষা' : 'Lessons & tests'}`, 'data-lback="1"') +
+      window.SJClassUI.renderLessons({
+        lessons: ch.lessons || [], openOK: ok, isAdmin: !!isAdmin, bnL: bn, esc, lessonLinkHtml, lang: S.lang,
+        onBulkSave: rows => {
+          const cur = getChapter(LESSON.cp); if (!cur) return;
+          cur.lessons = cur.lessons || [];
+          rows.forEach(r => cur.lessons.push({id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: r.title, topics: r.topics || '', url: r.url || '', pdf: r.pdf || '', img: '', assess: null}));
+          save(); renderLessons();
+        }
+      });
+    return;
+  }
   const top = backBar(`${esc(ch.bn)} · ${bn ? 'ক্লাস ও পরীক্ষা' : 'Lessons & tests'}`, 'data-lback="1"')
     .replace('</div>', (isAdmin ? `<button class="pbtn add" type="button" data-lact="add-lesson">${bn ? '+ ক্লাস যোগ' : '+ Lesson'}</button>` : '') + '</div>');
   const list = (ch.lessons || []).map(ls => lessonHTML(ls, ok)).join('');
